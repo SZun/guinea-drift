@@ -81,6 +81,27 @@ export function ScenarioControls({ research, meta, config: c, edit }: Props) {
       {dual && (
         <>
           <h3>{c.mode === "debris" ? "Sources" : "Spawning sites"}</h3>
+          {c.mode === "debris" && (
+            <div className="rivers">
+              <p>Offshore approximations for site A</p>
+              {e >= 0.68 && n >= 5.7 && (
+                <button
+                  type="button"
+                  onClick={() => edit({ lon: 0.68, lat: 5.7 })}
+                >
+                  Volta · Ada
+                </button>
+              )}
+              {e >= 6.07 && s <= 4.19 && (
+                <button
+                  type="button"
+                  onClick={() => edit({ lon: 6.07, lat: 4.19 })}
+                >
+                  Nun · Niger Delta
+                </button>
+              )}
+            </div>
+          )}
           <label className="check">
             <input
               type="checkbox"

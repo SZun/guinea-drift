@@ -6,6 +6,7 @@ import Inspector from "./Inspector";
 import Controls from "./Controls";
 import { modes, settings } from "./Experiments";
 import type { Mode } from "./types";
+import Lessons from "./Lessons";
 import Map from "./Map";
 
 function timestamp(iso: string) {
@@ -33,10 +34,12 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export default function App() {
+  const [lesson, showLesson] = useState(false);
   const [research, setResearch] = useState(false);
   const [present, setPresent] = useState(false);
   const [meta, setMeta] = useState<Metadata>();
   const [config, setConfig] = useState<Run>();
+  const [pinned, pin] = useState<Result>();
   const [result, setResult] = useState<Result>();
   const [index, setIndex] = useState(0);
   const [error, setError] = useState("");
@@ -138,6 +141,19 @@ export default function App() {
               ? "Depth lab"
               : "Search and rescue · Passive surface markers"}
         </span>
+        <button onClick={() => showLesson(true)}>Lessons</button>
+        {lesson && (
+          <Lessons
+            defaults={meta.defaults}
+            close={() => showLesson(false)}
+            apply={(r) => {
+              edit(r);
+              setResearch(true);
+              setPresent(false);
+              showLesson(false);
+            }}
+          />
+        )}
         <time>{timestamp(frame?.time || config.start || meta.start)}</time>
         <button onClick={() => setPresent(!present)}>
           {present ? <Minimize /> : <Maximize />}
@@ -160,6 +176,23 @@ export default function App() {
         )}
         <div className="ocean">
           <Map
+            comparison={
+              pinned && result && pinned !== result
+                ? pinned.frames[index]
+                : undefined
+            }
+            second={
+              config.second_lon != null && config.second_lat != null
+                ? [config.second_lon, config.second_lat]
+                : undefined
+            }
+            habitats={result?.habitats}
+            memberIds={
+              config.mode === "ensemble" ? result?.member_ids : undefined
+            }
+            sourceIds={
+              config.second_lon != null ? result?.source_ids : undefined
+            }
             frame={frame}
             history={result?.frames.slice(0, index + 1) ?? []}
             bounds={meta.bounds}
@@ -175,6 +208,13 @@ export default function App() {
         </div>
         {!present && (
           <Inspector
+            pinned={pinned}
+            pin={pin}
+            restore={(c) => {
+              edit(c);
+              setResearch(true);
+              void run(c);
+            }}
             meta={meta}
             config={config}
             result={result}

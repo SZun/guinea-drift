@@ -270,3 +270,66 @@ test("switches experiments without leaking previous results or parameters", asyn
   change("Experiment", "rescue");
   expect(screen.queryByLabelText("Windage")).toBeNull();
 });
+test("pinning preserves an earlier frame, restoring a run clears the pin on request", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  click("Pin run");
+  change("Seed", "111");
+  api.mockResolvedValueOnce(response({ ...defaults, seed: 111 }));
+  click("Run simulation");
+  await screen.findByText(/10:00 UTC/);
+  expect(screen.getByText(/Pinned seed 42/)).toBeTruthy();
+  click("Clear comparison");
+  expect(screen.queryByText(/Pinned seed 42/)).toBeNull();
+  expect(screen.getByText("Save & export")).toBeTruthy();
+});
+test("source accounting separates scheduled markers from represented release mass", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  change("Experiment", "debris");
+  const cfg = { ...defaults, mode: "debris", count: 2 };
+  api.mockResolvedValueOnce(
+    Response.json({
+      config: cfg,
+      source_ids: [0, 0],
+      weight_per_particle: 50,
+      frames: [
+        {
+          ...frame,
+          status: ["stranded", "unreleased"],
+          stats: { ...frame.stats, active: 0, stranded: 1, unreleased: 1 },
+        },
+      ],
+    }),
+  );
+  click("Run simulation");
+  expect(await screen.findByText("Released mass")).toBeTruthy();
+  expect(screen.getAllByText("50.00 kg").length).toBeGreaterThan(0);
+});
+test("offers guided predictions, a tidal benchmark and analytics for a run", async () => {
+  mount();
+  await screen.findByText(/10:00 UTC/);
+  click("Lessons");
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  change("Lesson", "4");
+  expect(screen.getByText(/Cosine tide/i)).toBeTruthy();
+  change("Tide phase (h)", "3");
+  expect(screen.getByText(/6.88 km/)).toBeTruthy();
+  click("Close lessons");
+  click("Research");
+  expect(screen.getByText("Numerical checks")).toBeTruthy();
+});
+test("only offers sources inside the available regional grid", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  change("Experiment", "debris");
+  expect(screen.queryByText("Nun · Niger Delta")).toBeNull();
+  click("Volta · Ada");
+  api.mockResolvedValueOnce(response());
+  click("Run simulation");
+  expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
+    lat: 5.7,
+    lon: 0.68,
+  });
+  await screen.findByText(/10:00 UTC/);
+});

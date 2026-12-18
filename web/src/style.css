@@ -455,3 +455,102 @@ form .primary {
     display: none;
   }
 }
+.pair {
+  display: contents;
+}
+.pair dt {
+  text-transform: capitalize;
+}
+.inspector table {
+  font-size: 0.86rem;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.7rem 0;
+}
+.inspector caption {
+  text-align: left;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+.inspector th,
+.inspector td {
+  text-align: right;
+  padding: 0.34rem 0.15rem;
+  border-bottom: 1px solid var(--line);
+}
+.inspector th:first-child {
+  text-align: left;
+  color: var(--cyan);
+}
+.compare button {
+  margin: 0.4rem 0;
+  width: 100%;
+}
+.inspector small {
+  font-size: 0.8rem;
+}
+dialog {
+  background: var(--navy);
+  color: var(--text);
+  border: 1px solid #46758e;
+  border-radius: 0.6rem;
+  max-width: min(94vw, 33rem);
+  padding: 2rem;
+}
+dialog::backdrop {
+  background: #021021bd;
+}
+dialog label {
+  display: block;
+  margin-top: 1rem;
+}
+dialog select,
+dialog input {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  color: var(--text);
+  background: #11324a;
+  font: inherit;
+}
+dialog button {
+  margin-top: 0.8rem;
+  width: 100%;
+}
+dialog summary {
+  color: var(--cyan);
+  cursor: pointer;
+}
+.rivers button {
+  font-size: 0.85rem;
+  display: inline-flex;
+  margin: 0.15rem 0.2rem 0.25rem 0;
+  padding: 0.45rem;
+}
+.rivers p {
+  margin-bottom: 0.3rem;
+}
+header .mode {
+  font-weight: 650;
+  color: var(--cyan);
+}
+@media (max-width: 1550px) {
+  header .experiment {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  header {
+    gap: 0.3rem;
+    padding: 0.5rem;
+  }
+  header h1 {
+    font-size: 1.1rem;
+  }
+  main {
+    grid-template-columns: 17rem 1fr 16rem;
+  }
+  aside {
+    padding: 0.7rem;
+  }
+}

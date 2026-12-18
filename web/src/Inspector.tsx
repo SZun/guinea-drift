@@ -1,5 +1,7 @@
 import type { Run, Result, Metadata } from "./types";
 import { ChartNoAxesCombined } from "lucide-react";
+import Exchange from "./Exchange";
+import { Outcomes, Comparison } from "./Outcomes";
 import Depth from "./Depth";
 
 function coordinate(n: number | null, axis: string) {
@@ -8,12 +10,18 @@ function coordinate(n: number | null, axis: string) {
     : Math.abs(n).toFixed(3) + "° " + axis[Number(n >= 0)];
 }
 export default function Inspector({
+  pinned,
+  pin,
+  restore,
   meta,
   config,
   result,
   index,
   research,
 }: {
+  pinned?: Result;
+  pin: (r?: Result) => void;
+  restore: (c: Run) => void;
   meta: Metadata;
   config: Run;
   result?: Result;
@@ -50,6 +58,8 @@ export default function Inspector({
           </span>
         )}
       </p>
+      <Exchange {...{ result, meta, index, restore }} />
+      {result && <Outcomes result={result} index={index} />}
       {research && (
         <details>
           <summary>Method &amp; data</summary>
@@ -76,9 +86,10 @@ export default function Inspector({
             scaled by diffusivity K (m²/s).
           </p>
           <p>
-            OpenDrift {meta.engine} moves markers on WGS84. The local RK4
-            calculation places the last velocity sample a full step ahead,
-            correcting the half-step placement in version 1.14.13.
+            OpenDrift {meta.engine} moves markers on WGS84.{" "}
+            {config.method === "euler"
+              ? "Euler uses velocity at the start of each step."
+              : "The local RK4 calculation places the last velocity sample a full step ahead, correcting the half-step placement in version 1.14.13."}
           </p>
           <h3>Depth and support</h3>
           <p>
@@ -91,6 +102,45 @@ export default function Inspector({
             currents. Missing interpolation support stops a track. Cloud
             statistics include active particles only. A straight step can miss a
             curved path across land.
+          </p>
+        </details>
+      )}
+      {research && (
+        <details>
+          <summary>Numerical checks</summary>
+          <p>
+            Controlled tests · 500 m rotation radius. One orbit with
+            fourth-order Runge–Kutta.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>End error</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                [600, 30.528],
+                [300, 1.957],
+                [150, 0.119],
+              ].map(([s, m]) => (
+                <tr key={s}>
+                  <td>{s} s</td>
+                  <td>{m} m</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            Recorded regression results, December 2026. No observational
+            validation.
+          </p>
+          <p>
+            Still-water prediction for this K, from one point after {index} h ·
+            √(4Kt) ={" "}
+            {(Math.sqrt(4 * config.kh_m2_s * index * 3600) / 1000).toFixed(2)}{" "}
+            km RMS. Real runs can include initial spread and shear.
           </p>
         </details>
       )}
@@ -142,6 +192,7 @@ export default function Inspector({
       ) : (
         <p>Run the simulation to inspect the cloud.</p>
       )}
+      <Comparison {...{ result, index, pinned, pin }} />
     </aside>
   );
 }
