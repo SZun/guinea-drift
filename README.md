@@ -81,6 +81,13 @@ The 30 m marker’s small westward displacement is less than the distance betwee
 
 In the [browser lab](https://szun.github.io/guinea-drift/), open **Python → Compare depths**. In the highlighted editor, change the first line to `depths = [0, 10, 30]` and select **Run Python**. Then change `hours = 24` to `hours = 12` and run again.
 
+<details>
+<summary>See the highlighted Python editor and the 24-hour output</summary>
+
+![The Compare depths editor with the 10 m marker added. Run Python prints two positive longitude changes and a negative change at 30 m.](docs/media/python-editor.png)
+
+</details>
+
 | Change in longitude | Surface | 10 m | 30 m |
 | --- | ---: | ---: | ---: |
 | 24 hours | +0.36316° | +0.27077° | −0.01287° |

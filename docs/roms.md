@@ -4,13 +4,28 @@ Use a trusted, local NetCDF subset small enough to fit in memory. Ask the projec
 
 For the browser workflow in the tour, open [Guinea Drift](https://szun.github.io/guinea-drift/), choose **Python → ROMS**, select the history file and any separate grid, then choose **Convert currents**. Save the download as `currents.nc` for the Python example below. The tour uses a [synthetic fixture](../walkthrough/examples.py). Conversion leaves the map on HYCOM.
 
+### Reproduce the tour
+
+After [local setup](../README.md#run-locally), create the same synthetic file from the repository root.
+
+```sh
+mkdir -p walkthrough/assets
+(cd walkthrough && ../.venv/bin/python examples.py)
+```
+
+Select `walkthrough/assets/history.nc` in the browser converter. This file includes its own grid. For the equivalent local conversion, use `uv run --offline --frozen python -m scripts.roms walkthrough/assets/history.nc currents.nc`.
+
+### Use your own history and grid
+
 For the command line, run the following from the repository root. Omit `--grid grid.nc` if the history includes the grid. Choose an unused output filename. The CLI refuses to overwrite files and embeds input SHA-256 digests.
 
 ```sh
 uv run --offline --frozen python -m scripts.roms history.nc currents.nc --grid grid.nc
 ```
 
-Open a Python session in the project environment. Replace the example release with a supported wet location in the Gulf of Guinea and check that the file spans at least one hour. The application shoreline is clipped to this region. Use the Python interface because the browser's cached demonstration has HYCOM-specific provenance.
+### Follow a marker in the converted currents
+
+Open a Python session in the project environment. The release below works with the synthetic file. After one hour, its reference reaches 4.28464° N at longitude 0°. This is a test of the conversion. For your own file, choose a supported wet location in the Gulf of Guinea and check that the file spans at least one hour. The application shoreline is clipped to this region. Use the Python interface because the browser's cached demonstration has HYCOM-specific provenance.
 
 ```python
 import xarray as xr
@@ -19,7 +34,7 @@ from drift.model import simulate
 
 ds = xr.load_dataset("currents.nc")
 print(ds, ds.attrs)
-run = Run(lon=-0.2, lat=5.16, start=ds.time[0].values.astype("datetime64[s]").item().isoformat() + "Z",
+run = Run(lon=0.0, lat=4.2, start=ds.time[0].values.astype("datetime64[s]").item().isoformat() + "Z",
           hours=1, count=1, spread_m=0, kh_m2_s=0, seed=212)
 tracks = simulate(run, ds)
 print(tracks.reference, tracks.reference_status)
