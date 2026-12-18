@@ -128,3 +128,58 @@ it("draws historical velocity and track layers and clears them on reset", () => 
   expect(screen.queryByLabelText("Reference trajectory")).toBeNull();
   expect(screen.queryByLabelText("1 active particle positions")).toBeNull();
 });
+
+function sample(status: string[]) {
+  return {
+    time: "2022-05-08T09:00:00Z",
+    lon: status.map((_, i) => i * 0.01),
+    lat: status.map(() => 5.1),
+    status,
+    depth_m: status.map(() => 0),
+    reference: release,
+    reference_status: "active",
+    stats: {
+      lon: 0,
+      lat: 5.1,
+      active: status.filter((x) => x === "active").length,
+      missing: 0,
+      stranded: status.filter((x) => x === "stranded").length,
+      exited: 0,
+      rms_m: 0,
+    },
+    vectors: [[0, 5, 0.12, -0.1] as [number, number, number, number]],
+  };
+}
+
+it("switches from particles to density and reports achieved empirical coverage", () => {
+  const frame = sample(["active", "active", "active", "stranded"]);
+  render(<Map {...props} frame={frame} history={[frame]} />);
+  fireEvent.click(screen.getByText("Layers"));
+  for (const name of ["Currents", "Particles", "Trails", "Density"])
+    fireEvent.click(screen.getByLabelText(name));
+  expect(screen.queryByLabelText("3 active particle positions")).toBeNull();
+  expect(screen.queryByLabelText("Sampled particle trajectories")).toBeNull();
+  expect(screen.queryByText(/East 0.12/)).toBeNull();
+  expect(screen.getByLabelText("Active density")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Containment"), {
+    target: { value: "50" },
+  });
+  expect(screen.getByText("3 / 3 active · 100% · 3 km²")).toBeTruthy();
+  expect(screen.getByLabelText("50% empirical region")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Grid spacing"), {
+    target: { value: "5" },
+  });
+  expect(screen.getByText("3 / 3 active · 100% · 25 km²")).toBeTruthy();
+});
+it("shows a clear empty state for containment and relative stranded occupancy", () => {
+  const frame = sample(["stranded", "missing"]);
+  render(<Map {...props} frame={frame} history={[frame]} />);
+  fireEvent.click(screen.getByText("Layers"));
+  fireEvent.change(screen.getByLabelText("Containment"), {
+    target: { value: "95" },
+  });
+  expect(screen.getByText("No active particles")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Stranding hotspots"));
+  expect(screen.getByText("Peak cell · 1 / 1 stranded")).toBeTruthy();
+  expect(screen.getByLabelText("Stranded occupancy")).toBeTruthy();
+});

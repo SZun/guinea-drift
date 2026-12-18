@@ -1,3 +1,4 @@
+import { useLayers } from "./ChartLayers";
 import { useRef, useEffect, useState, useLayoutEffect } from "react";
 import { Crosshair, Plus, Minus } from "lucide-react";
 import "./map.css";
@@ -83,6 +84,7 @@ export default function Map({
   frame,
   history,
 }: Props) {
+  const layers = useLayers(frame);
   const [west, south, east, north] = bounds;
   const container = useRef<HTMLDivElement>(null);
   const [[width, height], setSize] = useState<Point>([800, 500]);
@@ -136,7 +138,7 @@ export default function Map({
   );
   const moved = useRef(false);
   return (
-    <div className="chart" ref={container}>
+    <div className="chart" data-chart="" ref={container}>
       <svg
         width="100%"
         height="100%"
@@ -208,65 +210,72 @@ export default function Map({
         />
         {frame && (
           <>
-            <g
-              className="velocities"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {frame.vectors.map(([lon, lat, u, v]) => {
-                const x = X(lon),
-                  y = Y(lat),
-                  speed = Math.hypot(u, v);
-                if (speed === 0 || x < 0 || x > width || y < 0 || y > height)
-                  return null;
-                const length = 60 * speed;
-                return (
-                  <g
-                    key={lon + "," + lat}
-                    transform={`translate(${x} ${y}) rotate(${(Math.atan2(-v, u) * 180) / Math.PI})`}
-                  >
-                    <title>{`East ${signed(u)}, North ${signed(v)} m/s`}</title>
-                    <path d={`M0 0H${length}m-4 -3 4 3 -4 3`} />
-                  </g>
-                );
-              })}
-            </g>
-            <g
-              aria-label="Sampled particle trajectories"
-              fill="none"
-              stroke="#67eaff"
-              strokeOpacity=".34"
-            >
-              {Array.from(
-                { length: Math.min(frame.lon.length, 24) },
-                (_, i) => {
-                  const id = Math.floor(
-                    (i * frame.lon.length) / Math.min(frame.lon.length, 24),
-                  );
+            {layers.overlay(X, Y)}
+            {layers.currents && (
+              <g
+                className="velocities"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {frame.vectors.map(([lon, lat, u, v]) => {
+                  const x = X(lon),
+                    y = Y(lat),
+                    speed = Math.hypot(u, v);
+                  if (speed === 0 || x < 0 || x > width || y < 0 || y > height)
+                    return null;
+                  const length = 60 * speed;
                   return (
-                    <polyline
-                      key={id}
-                      points={history
-                        .map((f) => `${X(f.lon[id])},${Y(f.lat[id])}`)
-                        .join(" ")}
-                    />
+                    <g
+                      key={lon + "," + lat}
+                      transform={`translate(${x} ${y}) rotate(${(Math.atan2(-v, u) * 180) / Math.PI})`}
+                    >
+                      <title>{`East ${signed(u)}, North ${signed(v)} m/s`}</title>
+                      <path d={`M0 0H${length}m-4 -3 4 3 -4 3`} />
+                    </g>
                   );
-                },
-              )}
-            </g>
-            <foreignObject
-              x="0"
-              y="0"
-              width={width}
-              height={height}
-              pointerEvents="none"
-            >
-              <canvas
-                ref={canvas}
-                aria-label={`${frame.stats.active} active particle positions`}
-                style={{ width, height }}
-              />
-            </foreignObject>
+                })}
+              </g>
+            )}
+            {layers.trails && (
+              <g
+                aria-label="Sampled particle trajectories"
+                fill="none"
+                stroke="#67eaff"
+                strokeOpacity=".34"
+              >
+                {Array.from(
+                  { length: Math.min(frame.lon.length, 24) },
+                  (_, i) => {
+                    const id = Math.floor(
+                      (i * frame.lon.length) / Math.min(frame.lon.length, 24),
+                    );
+                    return (
+                      <polyline
+                        key={id}
+                        points={history
+                          .map((f) => `${X(f.lon[id])},${Y(f.lat[id])}`)
+                          .join(" ")}
+                      />
+                    );
+                  },
+                )}
+              </g>
+            )}
+            {layers.particles && (
+              <foreignObject
+                x="0"
+                y="0"
+                width={width}
+                height={height}
+                pointerEvents="none"
+              >
+                <canvas
+                  ref={canvas}
+                  aria-label={`${frame.stats.active} active particle positions`}
+                  style={{ width, height }}
+                />
+              </foreignObject>
+            )}
             <polyline
               aria-label="Reference trajectory"
               stroke="#ffbf58"
@@ -325,27 +334,33 @@ export default function Map({
           <text y="-10">{km} km</text>
         </g>
       </svg>
+      {layers.controls}
       <div className="chart-key" aria-label="Map legend">
         <span>
           <b>⊕</b> Release
         </span>
+        {layers.particles && (
+          <span className="active-key">
+            <b>●</b> Active
+          </span>
+        )}
         <span>
-          <b>●</b> Active
+          <b style={{ color: "#ffbf58" }}>◆</b> Reference
         </span>
-        <span>
-          <b>◆</b> Reference
-        </span>
-        <span>
-          <svg aria-hidden="true" width="32" height="12">
-            <path
-              stroke="#a9d5e5"
-              strokeWidth="1.6"
-              fill="none"
-              d="M1 6H31m-4 -3 4 3 -4 3"
-            />
-          </svg>{" "}
-          Current 0.5 m/s
-        </span>
+        {layers.currents && (
+          <span>
+            <svg aria-hidden="true" width="32" height="12">
+              <path
+                stroke="#a9d5e5"
+                strokeWidth="1.6"
+                fill="none"
+                d="M1 6H31m-4 -3 4 3 -4 3"
+              />
+            </svg>{" "}
+            Current 0.5 m/s
+          </span>
+        )}
+        {frame && layers.legend}
       </div>
       <div className="chart-tools">
         <button

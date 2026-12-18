@@ -102,9 +102,87 @@
   font-size: 16px;
   line-height: 20px;
 }
-.chart-key span:nth-child(2) b {
+.chart-key .active-key b {
   color: #65f2ff;
 }
-.chart-key span:nth-child(3) b {
-  color: #ffbf58;
+.chart-key .contour {
+  color: #e2ceff;
+}
+.chart-key .hotspots {
+  color: #ffb287;
+}
+.chart-key .density-scale {
+  width: 56px;
+  height: 10px;
+  border: 1px solid #ddd;
+}
+.chart-layers {
+  position: absolute;
+  left: 12px;
+  top: 32px;
+  max-height: calc(100% - 86px);
+  overflow: auto;
+  background: #081c30f7;
+  border: 1px solid #90bfdb4d;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #effaff;
+  z-index: 2;
+}
+.chart-layers summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+.chart-layers summary svg {
+  vertical-align: middle;
+  margin: 0 5px 2px 1px;
+}
+.chart-layers summary:focus-visible {
+  outline: 2px solid #ffbf58;
+  outline-offset: -2px;
+}
+.layer-options {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px;
+  width: 222px;
+  padding: 8px 12px 13px;
+  border-top: 1px solid #355067;
+}
+.layer-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: inherit;
+}
+.layer-options input {
+  appearance: auto;
+  accent-color: #65f2ff;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  margin: 0;
+}
+.layer-options select {
+  min-width: 0;
+  width: 96px;
+  background: #102f48;
+  font: inherit;
+  color: inherit;
+  padding: 4px;
+  border: 1px solid #557889;
+}
+.layer-options label:nth-child(n + 5),
+.layer-options small {
+  grid-column: 1/-1;
+}
+.layer-options label:has(select) {
+  justify-content: space-between;
+}
+.layer-options small {
+  color: #b9d3e2;
+  font-size: 12px;
 }
