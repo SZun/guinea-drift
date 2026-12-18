@@ -216,14 +216,16 @@ export default function Map({
               </text>
             </g>
           ))}
-          {ticks(cy, height, sy).map((lat) => (
-            <g key={lat} transform={`translate(0 ${Y(lat)})`}>
-              <path d={`M0 0H${width}`} />
-              <text x={10} y={-5}>
-                {Math.abs(lat)}°{lat < 0 ? "S" : "N"}
-              </text>
-            </g>
-          ))}
+          {ticks(cy, height, sy)
+            .filter((lat) => Y(lat) > 20 && Y(lat) < height - 43)
+            .map((lat) => (
+              <g key={lat} transform={`translate(0 ${Y(lat)})`}>
+                <path d={`M0 0H${width}`} />
+                <text x={10} y={-5}>
+                  {Math.abs(lat)}°{lat < 0 ? "S" : "N"}
+                </text>
+              </g>
+            ))}
         </g>
         <path
           fill="none"

@@ -269,3 +269,9 @@ it("fits the entire regional grid and identifies the West African coast", () => 
     expect(screen.getByText(city)).toBeTruthy();
   }
 });
+
+it("keeps latitude labels clear of the scale bar", () => {
+  render(<Map {...props} release={[-0.2, 5.16]} />);
+  expect(screen.getByText("5°N")).toBeTruthy();
+  expect(screen.queryByText("4.5°N")).toBeNull();
+});
