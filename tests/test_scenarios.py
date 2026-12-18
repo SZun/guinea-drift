@@ -205,3 +205,13 @@ def test_ensemble_preserves_remainder_and_cohort_provenance():
     )
     with pytest.raises(ValueError, match="member"):
         run(mode="ensemble", members=4, count=3)
+
+
+def test_unequal_ensemble_sizes_still_pair_release_and_diffusion_draws():
+    from drift.scenarios import experiment
+
+    config = run(mode="ensemble", count=11, spread_m=100, kh_m2_s=5, current_range=0)
+    t, info = experiment(config, uniform(1))
+    assert info["member_ids"][-3:] == [2, 2, 2]
+    for field in (t.lon, t.lat):
+        np.testing.assert_array_equal(field[:, :3], field[:, -3:])

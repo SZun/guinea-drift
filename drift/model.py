@@ -88,7 +88,7 @@ def schedule(c: Run) -> tuple[np.ndarray, np.ndarray]:
     return index % sources, hours[(index // sources) % len(hours)]
 
 
-def release(c, field, seconds):
+def release(c, field, seconds, retained):
     def wet(t, x, y):
         return (~is_land(x, y)) & np.isfinite(field.sample(t, x, y, c.depth_m)[..., 0])
 
@@ -115,7 +115,7 @@ def release(c, field, seconds):
                 np.hypot(dx, dy),
             )
             pending = pending[~wet(times[pending], x[pending], y[pending])]
-            rejected += len(pending)
+            rejected += int(np.count_nonzero(pending < retained))
             if not len(pending):
                 break
         if len(pending):
@@ -123,11 +123,15 @@ def release(c, field, seconds):
     return x, y, rejected, hours
 
 
-def simulate(config: Run, ds: xr.Dataset) -> Tracks:
+def simulate(config: Run, ds: xr.Dataset, *, pad_member: bool = False) -> Tracks:
+    """Pad a smaller ensemble member by one to pair draws with larger members.
+
+    Padding contributes neither trajectories nor rejected draws to the result.
+    """
     with _lock:
         state = np.random.get_state()
         try:
-            return _simulate(config, ds)
+            return _simulate(config, ds, pad_member)
         finally:
             np.random.set_state(state)
 
@@ -135,10 +139,13 @@ def simulate(config: Run, ds: xr.Dataset) -> Tracks:
 _lock = Lock()
 
 
-def _simulate(config, ds):
+def _simulate(config, ds, pad_member):
     o = OceanDrift(loglevel=50, seed=config.seed)
     o.time = config.start.astimezone(UTC).replace(tzinfo=None)
     o.time_step = timedelta(seconds=config.step_s)
+    retained = config.count
+    if pad_member:
+        config = config.model_copy(update={"count": retained + 1})
     n = config.count + 1
     field = reader(ds)
     start = float(
@@ -151,7 +158,7 @@ def _simulate(config, ds):
         or 3600 % config.step_s
     ):
         raise ValueError("Use whole steps within the available historical period")
-    x, y, rejected, released = release(config, field, start)
+    x, y, rejected, released = release(config, field, start, retained)
     o.elements = o.ElementType(ID=np.arange(n), lon=x, lat=y, z=np.zeros(n))
     o.elements.lon = x
     o.elements.lat = y
@@ -185,7 +192,7 @@ def _simulate(config, ds):
         e = o.elements
         if i * config.step_s % 3600 == 0:
             stages.status[release_seconds == i * config.step_s] = "active"
-            depths.append(-e.z[:-1])
+            depths.append(-e.z[:retained])
             statuses.append(stages.status.copy())
             frames.append(np.stack([e.lon, e.lat], axis=1))
         if i * config.step_s == config.hours * 3600:
@@ -224,10 +231,10 @@ def _simulate(config, ds):
         o.time += o.time_step
     coords = np.stack(frames)
     return Tracks(
-        coords[:, :-1, 0],
-        coords[:, :-1, 1],
+        coords[:, :retained, 0],
+        coords[:, :retained, 1],
         coords[:, -1, :],
-        np.stack(statuses)[:, :-1],
+        np.stack(statuses)[:, :retained],
         np.stack(statuses)[:, -1],
         rejected,
         np.stack(depths),

@@ -27,7 +27,7 @@ def experiment(config: Run, ds: xr.Dataset) -> tuple[Tracks, dict]:
         )
         for i, factor in enumerate(factors)
     ]
-    members = [simulate(run, ds) for run in runs]
+    members = [simulate(run, ds, pad_member=run.count < runs[0].count) for run in runs]
     tracks = members[0] if len(members) == 1 else _combine(config, ds, members)
     schedules = [schedule(run) for run in runs]
     source = np.concatenate([a for a, _ in schedules])
