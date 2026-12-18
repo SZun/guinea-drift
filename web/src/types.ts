@@ -1,4 +1,24 @@
+export type Mode = "rescue" | "debris" | "larvae" | "ensemble";
 export interface Run {
+  mode?: Mode;
+  method?: "rk4" | "euler";
+  wind_u?: number;
+  wind_v?: number;
+  windage?: number;
+  mass_kg?: number;
+  second_lon?: number | null;
+  second_lat?: number | null;
+  release_every_h?: number;
+  current_factor?: number;
+  members?: number;
+  current_range?: number;
+  mortality_h?: number;
+  settle_start_h?: number;
+  lifetime_h?: number;
+  settle_probability?: number;
+  habitat_lon?: number;
+  habitat_lat?: number;
+  habitat_radius_km?: number;
   lon: number;
   lat: number;
   start: string;
@@ -40,11 +60,23 @@ export interface Frame {
     stranded: number;
     missing: number;
     exited: number;
+    settled?: number;
+    expired?: number;
+    unreleased?: number;
   };
   vectors: [number, number, number, number][];
 }
 
 export interface Result {
+  source_ids?: number[];
+  released_hour?: number[];
+  member_ids?: number[];
+  settlement_ids?: number[];
+  habitats?: [number, number, number][];
+  weight_per_particle?: number;
+  member_factors?: number[];
+  sha256?: string;
+  engine?: string;
   rejected: number;
   config: Run;
   frames: Frame[];

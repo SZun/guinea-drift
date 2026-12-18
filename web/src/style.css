@@ -427,3 +427,31 @@ footer span:last-child {
     margin-top: 0.15rem;
   }
 }
+.mode {
+  background: #11324a;
+  color: var(--text);
+  font: inherit;
+  border: 1px solid #42728a;
+  padding: 0.55rem;
+  border-radius: 0.35rem;
+  max-width: 15rem;
+}
+.check {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0.6rem 0;
+}
+.numerical {
+  margin-top: 0.7rem;
+}
+form .primary {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 0.5rem 1rem var(--navy);
+}
+@media (max-width: 1350px) {
+  .experiment {
+    display: none;
+  }
+}

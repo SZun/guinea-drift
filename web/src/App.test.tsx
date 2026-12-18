@@ -247,3 +247,26 @@ test("a failed mixed run exits presentation to expose the reason and retry contr
   expect(screen.getByRole("alert").textContent).toContain("Outside water");
   expect(screen.getByRole("button", { name: "Run simulation" })).toBeTruthy();
 });
+
+test("switches experiments without leaking previous results or parameters", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  change("Experiment", "debris");
+  expect(screen.queryByText("Active cloud")).toBeNull();
+  change("Mass (kg)", "20");
+  change("Windage", "0.02");
+  api.mockResolvedValueOnce(response());
+  click("Run simulation");
+  await screen.findByText(/10:00 UTC/);
+  expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
+    mode: "debris",
+    mass_kg: 20,
+    windage: 0.02,
+  });
+  change("Experiment", "larvae");
+  expect(screen.getByLabelText("Lifetime (h)")).toBeTruthy();
+  change("Experiment", "ensemble");
+  expect(screen.getByLabelText("Members")).toBeTruthy();
+  change("Experiment", "rescue");
+  expect(screen.queryByLabelText("Windage")).toBeNull();
+});

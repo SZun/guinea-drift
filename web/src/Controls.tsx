@@ -1,4 +1,5 @@
 import type { Run, Metadata } from "./types";
+import { ScenarioControls } from "./Experiments";
 import { LocateFixed, Play } from "lucide-react";
 
 type Props = {
@@ -47,7 +48,9 @@ export default function Controls({
             min={min}
             max={max}
             step={step}
-            value={Number.isFinite(value) ? value : ""}
+            value={
+              typeof value === "number" && Number.isFinite(value) ? value : ""
+            }
             onChange={(event) => edit({ [name]: event.target.valueAsNumber })}
           />
         </label>
@@ -58,7 +61,9 @@ export default function Controls({
             min={min}
             max={max}
             step={name === "spread_m" ? 1 : 0.1}
-            value={Number.isFinite(value) ? value : 0}
+            value={
+              typeof value === "number" && Number.isFinite(value) ? value : 0
+            }
             onChange={(event) => edit({ [name]: event.target.valueAsNumber })}
           />
         )}
@@ -100,7 +105,9 @@ export default function Controls({
         {field("spread_m", "Spread σ (m)", 0, 3000)}
         {field("kh_m2_s", "Horizontal K (m²/s)", 0, 100)}
         {field("seed", "Seed", 0, 2147483647, 1)}
-        {research && field("depth_m", "Depth (m)", 0, 30)}
+        {research &&
+          config.mode !== "debris" &&
+          field("depth_m", "Depth (m)", 0, 30)}
         {research &&
           config.depth_m > 0 &&
           field("kz_m2_s", "Vertical Kz (m²/s)", 0, 0.005)}
@@ -118,7 +125,10 @@ export default function Controls({
           </label>
         )}
       </div>
-      {research && <p>Illustrative Kz. No vertical advection.</p>}
+      <ScenarioControls {...{ research, meta, config, edit }} />
+      {research && config.mode !== "debris" && (
+        <p>Illustrative Kz. No vertical advection.</p>
+      )}
       <button className="primary" disabled={busy}>
         <Play size={15} fill="currentColor" />
         {busy ? "Computing…" : "Run simulation"}

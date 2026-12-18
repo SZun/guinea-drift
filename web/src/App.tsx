@@ -4,6 +4,8 @@ import { Waves, Maximize, Minimize } from "lucide-react";
 import Timeline from "./Timeline";
 import Inspector from "./Inspector";
 import Controls from "./Controls";
+import { modes, settings } from "./Experiments";
+import type { Mode } from "./types";
 import Map from "./Map";
 
 function timestamp(iso: string) {
@@ -115,10 +117,26 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <select
+          className="mode"
+          aria-label="Experiment"
+          value={config.mode ?? "rescue"}
+          onChange={(event) =>
+            edit(settings(meta.defaults, event.target.value as Mode))
+          }
+        >
+          {Object.entries(modes).map(([key, title]) => (
+            <option value={key} key={key}>
+              {title}
+            </option>
+          ))}
+        </select>
         <span className="experiment">
-          {config.depth_m
-            ? "Depth lab"
-            : "Search and rescue · Passive surface markers"}
+          {config.mode && config.mode !== "rescue"
+            ? "Illustrative experiment"
+            : config.depth_m
+              ? "Depth lab"
+              : "Search and rescue · Passive surface markers"}
         </span>
         <time>{timestamp(frame?.time || config.start || meta.start)}</time>
         <button onClick={() => setPresent(!present)}>
