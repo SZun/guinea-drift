@@ -52,6 +52,7 @@ export default function App() {
   const [config, setConfig] = useState<Run>();
   const [pinned, pin] = useState<Result>();
   const [result, setResult] = useState<Result>();
+  const [previewTime, setPreviewTime] = useState<string>();
   const [index, setIndex] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -63,6 +64,12 @@ export default function App() {
       ...changes,
       ...(changes.depth_m === 0 ? { kz_m2_s: 0 } : {}),
     });
+    // Keep the displayed currents while discarding obsolete particle results.
+    setPreviewTime(
+      changes.start !== undefined && changes.start !== config?.start
+        ? undefined
+        : fieldTime,
+    );
     setIndex(0);
     setResult(undefined);
     setError("");
@@ -122,6 +129,7 @@ export default function App() {
       <p>Loading historical data…</p>
     );
   const frame = result?.frames[index];
+  const fieldTime = frame?.time || previewTime || config.start || meta.start;
   return (
     <>
       <header>
@@ -180,7 +188,7 @@ export default function App() {
         <span className="archive">Historical replay</span>
         <time>
           <Clock3 aria-hidden="true" />
-          {timestamp(frame?.time || config.start || meta.start)}
+          {timestamp(fieldTime)}
         </time>
         <button
           className="expand"
@@ -212,6 +220,7 @@ export default function App() {
           <div className="ocean">
             <Map
               field={{
+                time: fieldTime,
                 depth: config.depth_m,
                 factor: config.current_factor ?? 1,
                 digest: meta.sha256,
@@ -246,12 +255,18 @@ export default function App() {
               }}
             />
           </div>
-          {result && (
+          {result ? (
             <Timeline
               index={index}
               end={result.frames.length - 1}
               seek={setIndex}
             />
+          ) : (
+            <div className="timeline">
+              {busy
+                ? "Running simulation…"
+                : "Run a simulation to enable playback."}
+            </div>
           )}
         </div>
         {!present && (

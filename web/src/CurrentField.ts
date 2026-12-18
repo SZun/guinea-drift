@@ -50,6 +50,7 @@ export function velocityAt(grid: CurrentGrid, time: string, factor: number) {
 }
 
 export interface FieldSpec {
+  time?: string;
   depth: number;
   factor: number;
   digest: string;

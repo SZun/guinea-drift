@@ -140,7 +140,8 @@ export default function Map({
   const grid = useCurrentGrid(field);
   const ocean = useRef<HTMLCanvasElement>(null);
   const factor = field?.factor,
-    time = frame?.time;
+    time = frame?.time ?? field?.time;
+  const showTexture = layers.texture && !!time && !!grid;
   const [west, south, east, north] = bounds;
   const container = useRef<HTMLDivElement>(null);
   const [[width, height], setSize] = useState<Point>([800, 500]);
@@ -269,7 +270,7 @@ export default function Map({
             onRelease(lon, lat);
         }}
       >
-        {layers.texture && frame && grid && (
+        {showTexture && (
           <foreignObject
             width={width}
             height={height}
@@ -535,7 +536,7 @@ export default function Map({
             <b style={{ color: "#ffbe67" }}>━</b> Reference
           </span>
         )}
-        {layers.texture && grid && frame && (
+        {showTexture && (
           <span>
             <b style={{ color: "#84ede8" }}>↗</b> Current · {field?.depth} m
           </span>
