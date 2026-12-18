@@ -1,0 +1,49 @@
+<template>
+<div id="root" class="film-page" data-composition-id="larvae" data-width="1920" data-height="1080">
+<div class="mast"><div class="brand">GUINEA DRIFT</div><div class="chap"><span class="num">03 / 04</span>Fish larvae</div></div>
+<div class="product">
+<img class="clip" id="larvae-hour-0" data-start="0" data-duration="3" data-track-index="0" src="assets/stills/larvae-00.png" alt="Fish larvae at hour 0">
+<img class="clip" id="larvae-hour-1" data-start="3.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-01.png" alt="Fish larvae at hour 1">
+<img class="clip" id="larvae-hour-2" data-start="3.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-02.png" alt="Fish larvae at hour 2">
+<img class="clip" id="larvae-hour-3" data-start="4.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-03.png" alt="Fish larvae at hour 3">
+<img class="clip" id="larvae-hour-4" data-start="4.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-04.png" alt="Fish larvae at hour 4">
+<img class="clip" id="larvae-hour-5" data-start="5.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-05.png" alt="Fish larvae at hour 5">
+<img class="clip" id="larvae-hour-6" data-start="5.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-06.png" alt="Fish larvae at hour 6">
+<img class="clip" id="larvae-hour-7" data-start="6.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-07.png" alt="Fish larvae at hour 7">
+<img class="clip" id="larvae-hour-8" data-start="6.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-08.png" alt="Fish larvae at hour 8">
+<img class="clip" id="larvae-hour-9" data-start="7.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-09.png" alt="Fish larvae at hour 9">
+<img class="clip" id="larvae-hour-10" data-start="7.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-10.png" alt="Fish larvae at hour 10">
+<img class="clip" id="larvae-hour-11" data-start="8.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-11.png" alt="Fish larvae at hour 11">
+<img class="clip" id="larvae-hour-12" data-start="8.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-12.png" alt="Fish larvae at hour 12">
+<img class="clip" id="larvae-hour-13" data-start="9.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-13.png" alt="Fish larvae at hour 13">
+<img class="clip" id="larvae-hour-14" data-start="9.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-14.png" alt="Fish larvae at hour 14">
+<img class="clip" id="larvae-hour-15" data-start="10.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-15.png" alt="Fish larvae at hour 15">
+<img class="clip" id="larvae-hour-16" data-start="10.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-16.png" alt="Fish larvae at hour 16">
+<img class="clip" id="larvae-hour-17" data-start="11.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-17.png" alt="Fish larvae at hour 17">
+<img class="clip" id="larvae-hour-18" data-start="11.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-18.png" alt="Fish larvae at hour 18">
+<img class="clip" id="larvae-hour-19" data-start="12.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-19.png" alt="Fish larvae at hour 19">
+<img class="clip" id="larvae-hour-20" data-start="12.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-20.png" alt="Fish larvae at hour 20">
+<img class="clip" id="larvae-hour-21" data-start="13.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-21.png" alt="Fish larvae at hour 21">
+<img class="clip" id="larvae-hour-22" data-start="13.5" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-22.png" alt="Fish larvae at hour 22">
+<img class="clip" id="larvae-hour-23" data-start="14.0" data-duration="0.5" data-track-index="0" src="assets/stills/larvae-23.png" alt="Fish larvae at hour 23">
+<img class="clip" id="larvae-hour-24" data-start="14.5" data-duration="5.5" data-track-index="0" src="assets/stills/larvae-24.png" alt="Fish larvae at hour 24">
+</div>
+<div id="larvae-note-0" class="clip thought" data-start="0" data-duration="6.5" data-track-index="2">
+<div id="larvae-note-0-ink"><h2>Two spawning sites</h2><p>Now the ring follows a passive larva. Green circles mark possible habitats.</p></div></div>
+<div id="larvae-note-1" class="clip thought" data-start="6.5" data-duration="8" data-track-index="2">
+<div id="larvae-note-1-ink"><h2>A chance to settle</h2><p>From hour four, surviving larvae in a habitat have a 30% chance to settle each hour.</p></div></div>
+<div id="larvae-note-2" class="clip thought" data-start="14.5" data-duration="5.5" data-track-index="2">
+<div id="larvae-note-2-ink"><h2>Hour 15</h2><p>Our marker settles in H1. By day’s end, 1,177 of 2,000 have settled across both habitats.</p></div></div>
+<div class="progress"><b id="larvae-bar"></b></div>
+<div class="base"><span class="source">HYCOM GOFS 3.1   /   8–9 MAY 2022   /   GHANA</span><span>Illustrative biology and habitats</span></div>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#larvae-bar",{scaleX:0},{scaleX:1,ease:"none",duration:20},0);
+tl.fromTo("#larvae-note-0-ink",{y:16,opacity:0},{y:0,opacity:1,ease:"power2.out",duration:0.4},0);
+tl.fromTo("#larvae-note-1-ink",{y:16,opacity:0},{y:0,opacity:1,ease:"power2.out",duration:0.4},6.5);
+tl.fromTo("#larvae-note-2-ink",{y:16,opacity:0},{y:0,opacity:1,ease:"power2.out",duration:0.4},14.5);
+window.__timelines["larvae"]=tl;
+})()
+</script></template>

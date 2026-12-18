@@ -2,7 +2,7 @@
 
 An independent student project for exploring Lagrangian transport off Ghana. Historical HYCOM model currents drive four experiments in rescue drift, marine plastic, passive larvae and forcing sensitivity. The application provides no operational rescue predictions or emergency guidance. No university, instructor or partner organization endorses this work.
 
-[Four-mode walkthrough](docs/platform.md) · [Measurements](docs/labs-validation.md) · [Teaching materials](docs/lessons.md) · [Interview guide and backup views](docs/interview.md) · [Methods and API](docs/methods.md) · [Validation](docs/validation.md) · [Research and sources](docs/research.md)
+[80-second demo and replay instructions](film/README.md) · [Four-mode walkthrough](docs/platform.md) · [Measurements](docs/labs-validation.md) · [Teaching materials](docs/lessons.md) · [Interview guide and backup views](docs/interview.md) · [Methods and API](docs/methods.md) · [Validation](docs/validation.md) · [Research and sources](docs/research.md)
 
 ## Run the prepared demo
 

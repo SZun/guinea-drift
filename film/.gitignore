@@ -1,0 +1,10 @@
+.hyperframes/
+renders/
+assets/stills/
+assets/undertow.wav
+assets/gsap.min.js
+node_modules/
+.DS_Store
+
+.thumbnails/
+.waveform-cache/

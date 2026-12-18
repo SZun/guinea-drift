@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Guinea Drift • Follow the ring</title>
+<meta name="viewport" content="width=1920,height=1080">
+<script src="assets/gsap.min.js"></script><style>
+*{box-sizing:border-box;margin:0}
+body,html,#root{width:1920px;height:1080px;overflow:hidden;background:#061a2a;color:#ebf6fa;font-family:Inter,sans-serif}
+.film-page{position:absolute;inset:0;background:#061a2a}
+.mast,.base{position:absolute;left:98px;right:98px;display:flex;align-items:center;justify-content:space-between}
+.mast{top:87px;height:76px;border-bottom:1px solid #436378;padding-bottom:22px}
+.brand{font-size:43px;font-weight:700;letter-spacing:-1.4px}
+.chap{font-size:32px;font-weight:700}
+.num{font:24px 'IBM Plex Mono',monospace;color:#7aebf9;margin-right:28px}
+.base{top:928px;font-size:23px;color:#c3d8df}
+.source{font-family:'IBM Plex Mono',monospace;font-size:21px}
+.product{position:absolute;left:98px;top:190px;width:1250px;height:703.125px}
+.product img{position:absolute;inset:0;width:1250px;height:703.125px}
+.thought{position:absolute;left:1396px;top:192px;width:418px;height:700px;display:flex;align-items:center}
+.thought h2{font:700 60px/1.08 Inter,sans-serif;letter-spacing:-2px;color:#ffc470;margin-bottom:35px}
+.thought p{font:400 35px/1.34 Inter,sans-serif;letter-spacing:-.65px}
+.progress{position:absolute;top:906px;height:4px;left:98px;width:1724px;background:#153951}
+.progress b{display:block;width:100%;height:100%;background:#7aebf9;transform-origin:left center}
+</style></head>
+<body><div id="root" data-composition-id="main" data-start="0" data-duration="80" data-width="1920" data-height="1080">
+<div id="rescue" class="clip" data-composition-id="rescue" data-composition-src="compositions/rescue.html" data-start="0" data-duration="20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+<div id="debris" class="clip" data-composition-id="debris" data-composition-src="compositions/debris.html" data-start="20" data-duration="20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+<div id="larvae" class="clip" data-composition-id="larvae" data-composition-src="compositions/larvae.html" data-start="40" data-duration="20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+<div id="ensemble" class="clip" data-composition-id="ensemble" data-composition-src="compositions/ensemble.html" data-start="60" data-duration="20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+<audio class="clip" id="score" data-start="0" data-duration="80" data-track-index="0" src="assets/undertow.wav"></audio>
+</div><script>window.__timelines=window.__timelines||{};window.__timelines.main=gsap.timeline({paused:true});</script></body></html>
