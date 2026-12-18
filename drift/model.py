@@ -80,16 +80,28 @@ class Stages:
         self.status[~np.isfinite(uv[:, 0]) & (self.status == "active")] = "missing"
 
 
-def release(c, field, seconds):
-    def wet(x, y):
-        return (~is_land(x, y)) & np.isfinite(
-            field.sample(seconds, x, y, c.depth_m)[..., 0]
-        )
+def schedule(c: Run) -> tuple[np.ndarray, np.ndarray]:
+    """Allocate in round-robin order across sources, then release hours."""
+    index = np.arange(c.count)
+    sources = 1 if c.second_lon is None else 2
+    hours = np.arange(0, c.hours, c.release_every_h or c.hours)
+    return index % sources, hours[(index // sources) % len(hours)]
 
-    if not wet(c.lon, c.lat):
-        raise ValueError("Select open water inside the historical current grid.")
+
+def release(c, field, seconds):
+    def wet(t, x, y):
+        return (~is_land(x, y)) & np.isfinite(field.sample(t, x, y, c.depth_m)[..., 0])
+
+    source, hours = schedule(c)
     x = np.full(c.count + 1, c.lon)
     y = np.full(c.count + 1, c.lat)
+    second = np.flatnonzero(source)
+    if second.size:
+        x[second], y[second] = c.second_lon, c.second_lat
+    times = seconds + 3600 * hours
+    if not wet(times, x[:-1], y[:-1]).all():
+        raise ValueError("Select open water inside the historical current grid.")
+    origin_x, origin_y = x.copy(), y.copy()
     pending = np.arange(c.count)
     rejected = 0
     rng = np.random.default_rng(c.seed)
@@ -97,18 +109,18 @@ def release(c, field, seconds):
         for _ in range(40):
             dx, dy = rng.normal(0, c.spread_m, (2, len(pending)))
             x[pending], y[pending], _ = Geod(ellps="WGS84").fwd(
-                np.full(len(pending), c.lon),
-                np.full(len(pending), c.lat),
+                origin_x[pending],
+                origin_y[pending],
                 np.degrees(np.arctan2(dx, dy)),
                 np.hypot(dx, dy),
             )
-            pending = pending[~wet(x[pending], y[pending])]
+            pending = pending[~wet(times[pending], x[pending], y[pending])]
             rejected += len(pending)
             if not len(pending):
                 break
         if len(pending):
             raise ValueError("Release spread exceeds available wet area")
-    return x, y, rejected
+    return x, y, rejected, hours
 
 
 def simulate(config: Run, ds: xr.Dataset) -> Tracks:
@@ -139,7 +151,7 @@ def _simulate(config, ds):
         or 3600 % config.step_s
     ):
         raise ValueError("Use whole steps within the available historical period")
-    x, y, rejected = release(config, field, start)
+    x, y, rejected, released = release(config, field, start)
     o.elements = o.ElementType(ID=np.arange(n), lon=x, lat=y, z=np.zeros(n))
     o.elements.lon = x
     o.elements.lat = y
@@ -162,7 +174,9 @@ def _simulate(config, ds):
         }
     depths = []
     stages = Stages(field, config)
-    stages.status = np.full(n, "active", dtype="U8")
+    stages.status = np.full(n, "active", dtype="U10")
+    release_seconds = np.r_[released * 3600, 0]
+    stages.status[release_seconds > 0] = "unreleased"
     statuses = []
     # We own the time loop and environment, OpenDrift owns the transport kernels.
     o.mode = Mode.Run
@@ -170,6 +184,7 @@ def _simulate(config, ds):
     for i in range(config.hours * 3600 // config.step_s + 1):
         e = o.elements
         if i * config.step_s % 3600 == 0:
+            stages.status[release_seconds == i * config.step_s] = "active"
             depths.append(-e.z[:-1])
             statuses.append(stages.status.copy())
             frames.append(np.stack([e.lon, e.lat], axis=1))

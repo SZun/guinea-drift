@@ -32,10 +32,21 @@ class Run(BaseModel):
     wind_v: float = Field(default=0, ge=-50, le=50)
     windage: float = Field(default=0, ge=0, le=0.1)
 
+    second_lon: float | None = Field(default=None, ge=-180, le=180)
+    second_lat: float | None = Field(default=None, ge=-90, le=90)
+    release_every_h: int = Field(default=0, ge=0, le=48)
+    mass_kg: float = Field(default=100, gt=0, le=1e9)
+
     @model_validator(mode="after")
     def validate_scenario(self) -> Self:
         if self.windage and (self.mode != "debris" or self.depth_m):
             raise ValueError("Windage is only available for surface debris")
+        if (self.second_lon is None) != (self.second_lat is None):
+            raise ValueError("Provide both coordinates for the second source")
+        cohorts = len(range(0, self.hours, self.release_every_h or self.hours))
+        sources = 1 if self.second_lon is None else 2
+        if self.count < cohorts * sources:
+            raise ValueError("Include at least one marker per source and release hour")
         return self
 
     @field_validator("start")

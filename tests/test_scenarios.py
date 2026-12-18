@@ -31,3 +31,53 @@ def test_windage_and_current_factor_are_applied_to_all_stages():
 def test_windage_is_limited_to_floating_debris(args):
     with pytest.raises(ValueError, match="surface debris"):
         run(windage=0.05, **args)
+
+
+def test_debris_sources_release_in_cohorts_with_conserved_mass():
+    from drift.scenarios import experiment
+    from drift.stats import summarize
+
+    c = run(
+        mode="debris",
+        hours=3,
+        count=13,
+        mass_kg=26,
+        second_lon=0.25,
+        second_lat=4.1,
+        release_every_h=1,
+    )
+    t, info = experiment(c, uniform(1))
+    assert t.status.shape == t.lon.shape == t.depth_m.shape == (4, 13)
+    assert info["weight_per_particle"] == 2
+    assert info["member_ids"] == [0] * 13
+    assert info["settlement_ids"] == [-1] * 13
+    assert info["habitats"] == []
+    for h, row in enumerate(summarize(t)):
+        pending = np.array(info["released_hour"]) > h
+        np.testing.assert_array_equal(t.status[h] == "unreleased", pending)
+        assert row["unreleased"] == pending.sum()
+        assert row["active"] + row["unreleased"] == 13
+        assert row["expired"] == row["settled"] == 0
+        for source, lon in enumerate((0, 0.25)):
+            released = (np.array(info["source_ids"]) == source) & (
+                np.array(info["released_hour"]) == h
+            )
+            if h < 3:
+                assert released.any()
+                np.testing.assert_allclose(t.lon[h, released], lon)
+    assert t.reference[0].tolist() == [0, 4]
+    assert t.reference[-1, 0] == pytest.approx(0.0972, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"second_lon": 0.1},
+        {"second_lat": 4.1},
+        {"count": 1, "second_lon": 0.1, "second_lat": 4.1},
+        {"hours": 3, "count": 2, "release_every_h": 1},
+    ],
+)
+def test_reject_incomplete_release_schedule(args):
+    with pytest.raises(ValueError, match="source"):
+        run(**args)

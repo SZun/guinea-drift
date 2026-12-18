@@ -10,7 +10,15 @@ def summarize(tracks) -> list[dict]:
         active = status == "active"
         row = {
             key: int(np.sum(status == key))
-            for key in ("active", "stranded", "missing", "exited")
+            for key in (
+                "active",
+                "stranded",
+                "missing",
+                "exited",
+                "unreleased",
+                "settled",
+                "expired",
+            )
         }
         row.update(lon=None, lat=None, rms_m=None)
         if active.any():
