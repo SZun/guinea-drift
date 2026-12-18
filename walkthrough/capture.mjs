@@ -1,3 +1,4 @@
+import { site } from "./site.mjs";
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -10,6 +11,7 @@ const page = await browser.newPage({
   deviceScaleFactor: 1.75,
 });
 const button = (name) => page.getByRole("button", { name, exact: true });
+page.setDefaultTimeout(60000);
 const lab = page.getByRole("dialog");
 const slider = lab.getByRole("slider");
 const grab = async (name) =>
@@ -32,7 +34,7 @@ async function slide(prefix, from, to) {
 }
 try {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
-  await page.goto("http://127.0.0.1:8000/");
+  await page.goto(site);
   await button("Play").waitFor();
   await page
     .locator('[aria-label="Natural Earth shoreline"]')

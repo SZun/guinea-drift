@@ -16,13 +16,20 @@ for key, _, _, lines in chapters:
         if path.exists():
             continue
         speech = line
-        override = "buoy" in line.lower()
+        override = "buoy" in line.lower() or "covariance" in line.lower()
         if override:
             speech = spoken(model.tokenizer.phonemize(line, "en-us"))
-            assert "bˈuːi" in speech, speech
+            if "buoy" in line.lower():
+                assert "bˈuːi" in speech, speech
+            if "covariance" in line.lower():
+                assert "kˌoʊvˈɛɹiəns" in speech, speech
             print(speech, flush=True)
         audio, rate = model.create(
-            speech, is_phonemes=override, voice="af_heart", speed=0.99, lang="en-us"
+            speech,
+            is_phonemes=override,
+            voice="af_heart",
+            speed=1.01 if "covariance" in line.lower() else 0.99,
+            lang="en-us",
         )
         assert rate == 24000 and np.isfinite(audio).all() and len(audio) > rate
         print(key, round(len(audio) / rate, 1), line, flush=True)

@@ -97,9 +97,9 @@ chapters = [
     (
         "roms",
         "Bring in another ocean model",
-        "The separate Python importer converts a synthetic ROMS history file to NetCDF. The grid has two times, three depths and five rows and columns.",
+        "In the browser, the Python menu opens the ROMS converter. A synthetic history file is selected and Convert currents produces a NetCDF download.",
         [
-            "There's a separate Python tool for ocean model files.",
+            "Open Python, then choose the ROMS converter.",
             "Here it converts a small synthetic test case from the ROMS format.",
         ],
     ),
@@ -166,9 +166,9 @@ chapters = [
     (
         "python",
         "Run your own Python experiment",
-        "The Depth lesson downloads 03_depth.ipynb. In the notebook loop, 10 is inserted between 0 and 30. Execution returns two positive longitude changes and one negative change. At 12 hours, all three are positive.",
+        "The browser’s Python editor opens Compare depths. The narrator adds 10 between 0 and 30 and selects Run Python. At 24 hours, two longitude changes are positive and one is negative. At 12 hours, all three are positive.",
         [
-            "Back in the depth lesson, download the Python notebook.",
+            "Open Python and choose Compare depths in the editor.",
             "I'll add ten metres to the list and run the loop.",
             "Two positive changes and one negative. We reproduced the reversal.",
             "Now change the duration. Does the answer hold after just twelve hours?",

@@ -1,3 +1,4 @@
+import { site } from "./site.mjs";
 import { createRequire } from "node:module";
 import { strict as assert } from "node:assert";
 import { writeFileSync } from "node:fs";
@@ -9,7 +10,7 @@ const p = await browser.newPage({
   viewport: { width: 1280, height: 640 },
   deviceScaleFactor: 1.6,
 });
-p.setDefaultTimeout(12000);
+p.setDefaultTimeout(60000);
 const button = (name) => p.getByRole("button", { name, exact: true });
 const label = (name) => p.getByLabel(name, { exact: true }).first();
 const text = (name) => p.getByText(name, { exact: true }).first();
@@ -41,7 +42,7 @@ async function open(name, image) {
   await snap(image, control.locator(".."));
 }
 try {
-  await p.goto("http://127.0.0.1:8000/");
+  await p.goto(site);
   await p.getByLabel("Elapsed hours").waitFor({ timeout: 60000 });
   await p.evaluate(() => document.fonts.ready);
   await snap("home");
@@ -114,7 +115,7 @@ try {
   }
   await snap("json", button("Run JSON"));
   await choose("rescue");
-  const input = p.locator("input[type=file]");
+  const input = p.getByLabel("Load run JSON");
   if (!(await input.isVisible())) await text("Save & export").click();
   await input.setInputFiles({
     name: "currents.json",

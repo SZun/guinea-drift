@@ -121,105 +121,105 @@ take the data into Python.
 I'll save the run settings and load
 them back into Guinea Drift.
 
-00:02:06.500 --> 00:02:09.900
-There's a separate Python tool
-for ocean model files.
+00:02:06.500 --> 00:02:09.600
+Open Python, then choose the
+ROMS converter.
 
-00:02:10.100 --> 00:02:14.200
+00:02:09.800 --> 00:02:13.900
 Here it converts a small synthetic test
 case from the ROMS format.
 
-00:02:15.000 --> 00:02:18.100
+00:02:14.700 --> 00:02:17.800
 For a class, choose from ten
 guided experiments.
 
-00:02:18.300 --> 00:02:21.900
+00:02:18.000 --> 00:02:21.600
 Would four times the diffusivity
 give four times the radius?
 
-00:02:22.100 --> 00:02:25.300
+00:02:21.800 --> 00:02:25.000
 Load the settings, run the
 model, and test that idea.
 
-00:02:25.500 --> 00:02:29.300
+00:02:25.200 --> 00:02:29.000
 Going from five to twenty roughly
 doubles the radius here.
 
-00:02:30.100 --> 00:02:34.100
+00:02:29.800 --> 00:02:33.800
 Lesson five isolates a tide.
 Slide forward three hours.
 
-00:02:34.300 --> 00:02:38.100
+00:02:34.000 --> 00:02:37.800
 The marker moved east. Three hours
 later it's back at the start.
 
-00:02:38.900 --> 00:02:42.800
+00:02:38.600 --> 00:02:42.500
 Now let's return to that cloud off
 Ghana. Open the field lab.
 
-00:02:43.000 --> 00:02:46.700
+00:02:42.700 --> 00:02:46.400
 Does the current go east thirty
 metres down? I'll predict yes.
 
-00:02:47.500 --> 00:02:51.000
+00:02:47.200 --> 00:02:50.700
 Same place, same day. All we're
 changing here is depth.
 
-00:02:51.200 --> 00:02:55.500
+00:02:50.900 --> 00:02:55.200
 The surface marker heads east. At ten
 metres it travels less far.
 
-00:02:55.700 --> 00:02:59.800
+00:02:55.400 --> 00:02:59.500
 Look left of the white dot. The deepest
 marker actually went west.
 
-00:03:00.600 --> 00:03:03.300
+00:03:00.200 --> 00:03:02.900
 Can we check the model against
 a real buoy?
 
-00:03:03.500 --> 00:03:07.100
+00:03:03.100 --> 00:03:06.700
 This is a different day. I'll start
 at the observed position.
 
-00:03:07.900 --> 00:03:11.000
+00:03:07.500 --> 00:03:10.600
 Six hours in, they're about
 two kilometres apart.
 
-00:03:11.200 --> 00:03:14.500
+00:03:10.800 --> 00:03:14.100
 The buoy bends north. The
 model keeps going east.
 
-00:03:14.700 --> 00:03:17.700
+00:03:14.300 --> 00:03:17.300
 The final gap is nearly
 seventeen kilometres.
 
-00:03:17.900 --> 00:03:21.200
+00:03:17.500 --> 00:03:20.800
 Leaving the marker at the start
 would miss by forty-one.
 
-00:03:21.400 --> 00:03:25.100
+00:03:21.000 --> 00:03:24.700
 The buoy had lost its drag device,
 so wind could matter here.
 
-00:03:25.900 --> 00:03:29.200
-Back in the depth lesson,
-download the Python notebook.
+00:03:25.500 --> 00:03:28.800
+Open Python and choose Compare
+depths in the editor.
 
-00:03:29.400 --> 00:03:32.300
+00:03:29.000 --> 00:03:31.900
 I'll add ten metres to the
 list and run the loop.
 
-00:03:32.500 --> 00:03:37.100
+00:03:32.100 --> 00:03:36.700
 Two positive changes and one negative.
 We reproduced the reversal.
 
-00:03:37.300 --> 00:03:41.900
+00:03:36.900 --> 00:03:41.500
 Now change the duration. Does the answer
 hold after just twelve hours?
 
-00:03:42.100 --> 00:03:46.000
+00:03:41.700 --> 00:03:45.600
 All three are east. When you stop the
 clock changes the answer.
 
-00:03:46.800 --> 00:03:49.000
+00:03:46.400 --> 00:03:49.000
 [Music fades]

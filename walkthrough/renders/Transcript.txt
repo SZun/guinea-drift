@@ -60,18 +60,18 @@ Save the chart, export tracks, or take the data into Python.
 I'll save the run settings and load them back into Guinea Drift.
 
 2:06  Bring in another ocean model
-Visual description — The separate Python importer converts a synthetic ROMS history file to NetCDF. The grid has two times, three depths and five rows and columns.
-There's a separate Python tool for ocean model files.
+Visual description — In the browser, the Python menu opens the ROMS converter. A synthetic history file is selected and Convert currents produces a NetCDF download.
+Open Python, then choose the ROMS converter.
 Here it converts a small synthetic test case from the ROMS format.
 
-2:15  Ten guided experiments
+2:14  Ten guided experiments
 Visual description — Lessons opens a selector with ten experiments. Increase diffusion includes a prediction and a discussion prompt. The radius rises from 1.35 to 2.71 kilometres after increasing diffusivity.
 For a class, choose from ten guided experiments.
 Would four times the diffusivity give four times the radius?
 Load the settings, run the model, and test that idea.
 Going from five to twenty roughly doubles the radius here.
 
-2:30  An idealized tide
+2:29  An idealized tide
 Visual description — The phase slider advances from zero through three to six hours. Eastward displacement rises and returns to zero in a separate idealized tide.
 Lesson five isolates a tide. Slide forward three hours.
 The marker moved east. Three hours later it's back at the start.
@@ -101,8 +101,8 @@ Leaving the marker at the start would miss by forty-one.
 The buoy had lost its drag device, so wind could matter here.
 
 3:25  Run your own Python experiment
-Visual description — The Depth lesson downloads 03_depth.ipynb. In the notebook loop, 10 is inserted between 0 and 30. Execution returns two positive longitude changes and one negative change. At 12 hours, all three are positive.
-Back in the depth lesson, download the Python notebook.
+Visual description — The browser’s Python editor opens Compare depths. The narrator adds 10 between 0 and 30 and selects Run Python. At 24 hours, two longitude changes are positive and one is negative. At 12 hours, all three are positive.
+Open Python and choose Compare depths in the editor.
 I'll add ten metres to the list and run the loop.
 Two positive changes and one negative. We reproduced the reversal.
 Now change the duration. Does the answer hold after just twelve hours?

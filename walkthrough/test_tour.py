@@ -31,9 +31,17 @@ class Tour(unittest.TestCase):
         self.assertEqual(len(keys), len(chapters))
         self.assertTrue(any("buoy" in line for *_, lines in chapters for line in lines))
 
+    def test_browser_tools(self):
+        for key in ("python", "roms"):
+            _, _, description, narration = next(c for c in chapters if c[0] == key)
+            self.assertIn("browser", description.lower())
+            self.assertNotIn("notebook", " ".join(narration))
+        self.assertIn("Run Python", chapters[-1][2])
+
     def test_speech(self):
         from pronunciation import spoken
 
         self.assertEqual(spoken("ðə bˈɔɪ hæd"), "ðə bˈuːi hæd")
         self.assertEqual(spoken("ðə bˈɔɪ."), "ðə bˈuːi.")
+        self.assertEqual(spoken("kˈɑːvɛɹˌiəns"), "kˌoʊvˈɛɹiəns")
         self.assertEqual(spoken("dɹˈɪft"), "dɹˈɪft")

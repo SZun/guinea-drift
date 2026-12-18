@@ -6,6 +6,7 @@ from pathlib import Path
 
 shots, cues = json.loads(Path("timing.json").read_text())
 targets = json.loads(Path("targets.json").read_text())
+targets.update(json.loads(Path("assets/editor-targets.json").read_text()))
 styles = """
 body{margin:0;background:#00172f;color:white}
 .page,.screen,.cue,.viewport,.camera,.pointer,.progress{position:absolute;top:0;left:0}
@@ -149,8 +150,11 @@ def chapter(shot):
         show(beats[1] + 1.8, "restore", full, (1102, 155), 0.68)
         frame(beats[1] + 2.65, "restored")
     elif key == "roms":
-        show(start, "command", full, (775, 162))
-        show(beats[1], "converted", full, (742, 331), 0.85)
+        show(start, "pythonMenu", full, "openPython")
+        show(start + 1.0, "original", (1.9, -255, -136), "romsTab", 0.6)
+        show(start + 2.3, "command", (1.94, -280, -321), (352, 393), 0.6)
+        point(beats[1] + 0.3, 0.85, "convert")
+        show(beats[1] + 1.8, "converted", (2.35, -488, -596), "downloadRoms", 0.7)
     elif key == "lessons":
         show(start, "guide", centre, (735, 214))
         show(beats[1], "discuss", centre, (604, 393), 0.75)
@@ -202,16 +206,29 @@ def chapter(shot):
         cam(end - 1.5, 1.35, 1.6, -64, -50)
         point(end - 1.4, 1.28, "lesson")
     elif key == "python":
-        show(start, "hour24", (1.6, -64, -50), "lesson")
-        show(start + 0.52, "link", (1.66, -99, -493), (532, 544))
-        point(start + 0.7, 1.33, "download")
-        show(beats[1] - 0.62, "original", full, (227, 149))
-        frame(beats[1] + 0.8, "edited")
-        frame(beats[2] - 0.28, "editedRun")
-        point(beats[2], 1.77, (377, 447))
-        show(beats[3], "shorter", full, (259, 181), 0.9)
-        frame(beats[4] - 0.53, "shorterRun")
-        point(beats[4] - 0.41, 1.23, (375, 447))
+        code = (2.33, -500, -642)
+        output = (3.45, -746, -1518)
+        show(start, "pythonMenu", full, "openPython")
+        show(start + 1.1, "original", (1.95, -288, -201), (493, 220), 0.6)
+        cam(start + 2.15, 0.95, *code)
+        point(start + 2.2, 0.8, (450, 335))
+        for i in range(4):
+            frame(beats[1] + 0.21 + i * 0.15, "insert" + str(i))
+        point(beats[1] + 0.96, 0.8, "execute")
+        frame(beats[1] + 1.94, "editedRunBusy")
+        cam(beats[1] + 1.98, 0.83, *output)
+        frame(beats[2] - 0.15, "editedRun")
+        point(beats[2], 1.4, (480, 668))
+        cam(beats[3] - 0.6, 0.8, *code)
+        point(beats[3] - 0.6, 0.8, (368, 311))
+        frame(beats[3] + 0.4, "selectHours")
+        frame(beats[3] + 1.1, "firstHourDigit")
+        frame(beats[3] + 1.33, "shorter")
+        point(beats[3] + 1.35, 1.15, "execute")
+        frame(beats[3] + 2.75, "shorterRunBusy")
+        cam(beats[3] + 2.83, 1.0, *output)
+        frame(beats[4] - 0.4, "shorterRun")
+        point(beats[4] - 0.36, 1.1, (480, 668))
         show(end - 2.26, "home", full, (714, 337))
     else:
         raise ValueError(key)
