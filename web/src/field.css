@@ -1,0 +1,44 @@
+dialog.field-lab {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0 clamp(0.8rem, 2vw, 2rem) 1.5rem;
+  line-height: 1.5;
+}
+.field-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: var(--navy);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.25rem;
+}
+.field-tools button {
+  width: auto;
+  margin: 0;
+}
+.field-lab :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  scroll-margin-top: 7rem;
+}
+@media (max-width: 1650px) {
+  header .experiment {
+    display: none;
+  }
+}
+@media (max-width: 1150px) {
+  header {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  header time {
+    display: none;
+  }
+}

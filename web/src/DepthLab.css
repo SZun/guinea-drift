@@ -1,0 +1,96 @@
+.depth-lab {
+  display: grid;
+  gap: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.depth-lab h3 {
+  font-size: 1.55rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.depth-lab p {
+  max-width: 75ch;
+  color: var(--muted);
+}
+.depth-lab a,
+.depth-lab [role="status"] {
+  color: var(--cyan);
+}
+.depth-lab [role="status"]:empty {
+  display: none;
+}
+.depth-lab fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.depth-lab legend {
+  padding: 0;
+  font-weight: 650;
+}
+.depth-lab fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  margin: 0.55rem 1rem 0 0;
+  min-height: 44px;
+}
+.depth-lab input[type="radio"] {
+  margin: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  accent-color: var(--cyan);
+}
+.depth-lab button {
+  justify-self: start;
+  min-height: 44px;
+}
+.depth-lab button:not(:disabled) {
+  background: var(--cyan);
+  color: #051626;
+}
+.depth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  align-items: center;
+}
+.depth-grid svg {
+  width: 100%;
+  height: auto;
+  background: #051b2b;
+  border: 1px solid var(--line);
+}
+.depth-grid input[type="range"] {
+  width: 100%;
+  accent-color: var(--cyan);
+  min-height: 32px;
+  margin: 0;
+}
+.depth-grid table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.depth-grid caption {
+  text-align: left;
+  font-weight: bold;
+}
+.depth-grid td,
+.depth-grid th {
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.depth-grid th:first-child {
+  text-align: left;
+}
+.depth-grid p {
+  font-size: 0.9rem;
+  margin-top: 0.55rem;
+}

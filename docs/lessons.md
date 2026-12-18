@@ -146,7 +146,7 @@ Record the seed, release coordinates, active count, center, and RMS radius. Save
 
 ## Repeat the notebooks
 
-Use a Python kernel with the repository dependencies. Both notebooks prefer the verified local regional cache and fall back to the prepared Ghana cache. The first output records the file digest and available dates. The cached examples start at 09:00 UTC on 8 May 2022. The [methods](methods.md) explain source processing and the model limits.
+Use a Python kernel with the repository dependencies. The first two notebooks prefer the verified local regional cache and fall back to the prepared Ghana cache. The first output records the file digest and available dates. The cached examples start at 09:00 UTC on 8 May 2022. The [methods](methods.md) explain source processing and the model limits.
 
 To replay all cells without a notebook server, run this from the repository root.
 
@@ -155,7 +155,7 @@ uv run --offline --frozen python - <<'PY'
 import json
 from pathlib import Path
 
-for path in sorted(Path("notebooks").glob("0[12]_*.ipynb")):
+for path in sorted(Path("notebooks").glob("0[123]_*.ipynb")):
     namespace = {}
     for cell in json.loads(path.read_text())["cells"]:
         if cell["cell_type"] == "code":

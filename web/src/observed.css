@@ -1,0 +1,57 @@
+.observed {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.observed h2 {
+  font-size: 1.7rem;
+}
+.observed a,
+.observed summary {
+  color: var(--cyan);
+  cursor: pointer;
+}
+.observed .comparison {
+  display: grid;
+  grid-template-columns: 2fr minmax(270px, 1fr);
+  gap: 1rem;
+}
+.comparison > div {
+  background: #061726;
+  border: 1px solid var(--line);
+  padding: 1rem;
+  border-radius: 0.6rem;
+}
+.comparison svg {
+  width: 100%;
+  display: block;
+}
+.observed output {
+  display: block;
+  font-size: 1.7rem;
+  color: var(--gold);
+  font-weight: 650;
+}
+.observed label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--cyan);
+}
+.observed input {
+  flex: 1;
+  accent-color: var(--cyan);
+}
+.observed details {
+  overflow: auto;
+}
+.observed td,
+.observed th {
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 780px) {
+  .observed .comparison {
+    grid-template-columns: 1fr;
+  }
+}

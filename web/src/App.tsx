@@ -1,3 +1,4 @@
+import { FieldLab } from "./FieldLab";
 import { useEffect, useState, useRef } from "react";
 import type { Metadata, Run, Result } from "./types";
 import { Waves, Maximize, Minimize } from "lucide-react";
@@ -142,6 +143,7 @@ export default function App() {
               ? "Depth lab"
               : "Search and rescue · Passive surface markers"}
         </span>
+        <FieldLab />
         <button onClick={() => showLesson(true)}>Lessons</button>
         {lesson && (
           <Lessons
