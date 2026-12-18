@@ -29,7 +29,7 @@ class Stages:
     def __init__(self, currents: CurrentReader):
         self.currents = currents
 
-    def get_environment(self, variables, time, lon, lat, z, **kwargs):
+    def velocity(self, time, lon, lat, z):
         seconds = float(
             (np.datetime64(time, "us") - self.currents.start) / np.timedelta64(1, "s")
         )
@@ -38,11 +38,31 @@ class Stages:
         # A failed RK stage invalidates the entire proposed step. Keep the
         # scratch arrays finite until we restore the last accepted position.
         uv[self.status != "active"] = 0
-        return (
-            dict(x_sea_water_velocity=uv[:, 0], y_sea_water_velocity=uv[:, 1]),
-            None,
-            ~np.isfinite(uv[:, 0]),
-        )
+        return uv
+
+    def advect(self, ocean: OceanDrift):
+        """Classical RK4 stage positions on WGS84.
+
+        In OpenDrift 1.14.13 advect_ocean_current uses dt/2 for dist3.
+        The last stage needs a full dt displacement for classical RK4.
+        """
+        e = ocean.elements
+        dt = ocean.time_step
+        geod = Geod(ellps="WGS84")
+
+        def stage(velocity, fraction):
+            u, v = velocity.T
+            angle = np.degrees(np.arctan2(u, v))
+            lon, lat, _ = geod.fwd(
+                e.lon, e.lat, angle, np.hypot(u, v) * dt.total_seconds() * fraction
+            )
+            return self.velocity(ocean.time + fraction * dt, lon, lat, e.z)
+
+        k1 = self.velocity(ocean.time, e.lon, e.lat, e.z)
+        k2 = stage(k1, 0.5)
+        k3 = stage(k2, 0.5)
+        k4 = stage(k3, 1.0)
+        ocean.update_positions(*((k1 + 2 * k2 + 2 * k3 + k4) / 6).T)
 
     def check(self, uv, lon, lat):
         _, _, y, x = self.currents.axes
@@ -96,7 +116,6 @@ _lock = Lock()
 
 def _simulate(config, ds):
     o = OceanDrift(loglevel=50, seed=config.seed)
-    o.set_config("drift:advection_scheme", "runge-kutta4")
     o.time = config.start.astimezone(timezone.utc).replace(tzinfo=None)
     o.time_step = timedelta(seconds=config.step_s)
     n = config.count + 1
@@ -131,7 +150,6 @@ def _simulate(config, ds):
     stages = Stages(field)
     stages.status = np.full(n, "active", dtype="U8")
     statuses = []
-    o.env.get_environment = stages.get_environment
     # We own the time loop and environment, OpenDrift owns the transport kernels.
     o.mode = Mode.Run
     frames = []
@@ -144,11 +162,10 @@ def _simulate(config, ds):
         if i * config.step_s == config.hours * 3600:
             break
         prev = np.column_stack([e.lon, e.lat])
-        env, _, _ = stages.get_environment([], o.time, e.lon, e.lat, e.z)
         o.environment = SimpleNamespace(
-            **env, horizontal_diffusivity=np.r_[np.full(n - 1, config.kh_m2_s), 0.0]
+            horizontal_diffusivity=np.r_[np.full(n - 1, config.kh_m2_s), 0.0]
         )
-        o.advect_ocean_current()
+        stages.advect(o)
         o.horizontal_diffusion()
         old_z = e.z.copy()
         if config.kz_m2_s:
