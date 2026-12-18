@@ -7,17 +7,20 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .config import Run
+from .exports import netcdf
 from .forcing import load
-from .model import simulate
 from .reader import reader
+from .scenarios import experiment
 from .stats import summarize
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / "data/hycom.nc"
+CACHE = ROOT / "data/regional.nc"
+if not CACHE.exists():
+    CACHE = ROOT / "data/hycom.nc"
 
 
 def instant(t):
@@ -81,11 +84,10 @@ def create_app(ds=None, path: Path = CACHE) -> FastAPI:
             ROOT / "data/land.geojson", media_type="application/geo+json"
         )
 
-    @app.post("/runs")
-    def runs(c: Run):
+    def compute(c: Run):
         available()
         try:
-            t = simulate(c, ds)
+            t, details = experiment(c, ds)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         grid = reader(ds)
@@ -97,6 +99,7 @@ def create_app(ds=None, path: Path = CACHE) -> FastAPI:
             uv = grid.sample(
                 (time - instant(ds.time.values[0])).total_seconds(), x, y, c.depth_m
             )
+            uv *= c.current_factor
             arrows = np.column_stack([x, y, uv])[np.isfinite(uv[:, 0])]
             frames.append(
                 {
@@ -111,22 +114,30 @@ def create_app(ds=None, path: Path = CACHE) -> FastAPI:
                     "vectors": arrows.tolist(),
                 }
             )
-        return JSONResponse(
-            {
-                "config": c.model_dump(mode="json"),
-                "frames": frames,
-                "rejected": t.rejected,
-                "sha256": ds.attrs.get("sha256", ""),
-                "engine": version("opendrift"),
-                "scheme": "RK4 + horizontal random walk"
-                + (" + vertical mixing" if c.kz_m2_s else ""),
-                "source": "HYCOM GOFS 3.1 · 93.0",
-                "particle_ids": list(range(c.count)),
-                "reference_depth_m": c.depth_m,
-                "crs": "EPSG:4326",
-                "model": "0.1.0",
-            }
-        )
+        return {
+            **details,
+            "config": c.model_dump(mode="json"),
+            "frames": frames,
+            "rejected": t.rejected,
+            "sha256": ds.attrs.get("sha256", ""),
+            "engine": version("opendrift"),
+            "scheme": c.method.upper()
+            + " + horizontal random walk"
+            + (" + vertical mixing" if c.kz_m2_s else ""),
+            "source": "HYCOM GOFS 3.1 · 93.0",
+            "particle_ids": list(range(c.count)),
+            "reference_depth_m": c.depth_m,
+            "crs": "EPSG:4326",
+            "model": "0.2.0",
+        }
+
+    @app.post("/runs")
+    def runs(c: Run):
+        return JSONResponse(compute(c))
+
+    @app.post("/netcdf")
+    def export_run(c: Run):
+        return Response(netcdf(compute(c)), media_type="application/x-netcdf")
 
     if (ROOT / "web/dist").exists():
         app.mount("/", StaticFiles(directory=ROOT / "web/dist", html=True))

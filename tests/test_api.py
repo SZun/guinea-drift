@@ -77,3 +77,29 @@ def test_broken_cache(tmp_path):
         assert (
             client.post("/runs", json=run().model_dump(mode="json")).status_code == 503
         )
+
+
+def test_debris_accounting_and_netcdf():
+    import io
+
+    import xarray as xr
+
+    client = TestClient(create_app(uniform(1)))
+    config = run(
+        mode="debris",
+        hours=2,
+        mass_kg=25,
+        release_every_h=1,
+        count=10,
+        current_factor=0.5,
+        method="euler",
+    ).model_dump(mode="json")
+    result = client.post("/runs", json=config).json()
+    assert result["weight_per_particle"] == 2.5
+    assert result["frames"][0]["stats"]["unreleased"] == 5
+    assert result["frames"][0]["vectors"][0][2] == 0.5
+    assert "euler" in result["scheme"].lower()
+    binary = client.post("/netcdf", json=config)
+    assert binary.status_code == 200
+    with xr.open_dataset(io.BytesIO(binary.content), engine="scipy") as ds:
+        assert ds.sizes["particle"] == 10 and ds.sizes["time"] == 3

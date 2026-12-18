@@ -9,3 +9,4 @@ dist/
 test-results/
 .superpowers/
 data/hycom.json
+data/regional.json

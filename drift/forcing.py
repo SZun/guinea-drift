@@ -52,6 +52,7 @@ def _fetch(query: str) -> xr.Dataset:
 def prepare(target: Path, *, grid: str = "native") -> Path:
     """Default to the native 24-hour window to stay within archive read limits."""
     regions = {
+        "regional": ["[1015:1023][0:5:10][2090:2170]"],
         "native": ["[1015:1023][0:5:10][2100:2138]"],
         "compact": [f"[1015:1031][{d}][2075:5:2150]" for d in ("0:5:10", "12")],
         "full": [f"[{i}][0:12][2075:2150]" for i in range(1015, 1032)],
@@ -78,7 +79,7 @@ def prepare(target: Path, *, grid: str = "native") -> Path:
     parts = []
     for region in regions[grid]:
         sides = []
-        for lon in ("4462:4499", "0:25"):
+        for lon in ("4462:4499", "0:125" if grid == "regional" else "0:25"):
             bounds = f"{region}[{lon}]"
             query = f"water_u{bounds},water_v{bounds}"
             queries.append(query)
@@ -130,17 +131,19 @@ def load(path: Path) -> xr.Dataset:
 
 def _validate(ds: xr.Dataset, grid) -> None:
     expected_time = np.datetime64("2022-05-08T09") + np.arange(
-        9 if grid == "native" else 17
+        9 if grid in ("native", "regional") else 17
     ) * np.timedelta64(3, "h")
     if not np.array_equal(ds.time, expected_time):
         raise ValueError("Incomplete HYCOM time axis")
     if ds.depth.attrs.get("positive") != "down" or ds.depth.attrs.get("units") != "m":
         raise ValueError("Expected HYCOM depths in metres positive down")
     expected = {
-        "lat": np.linspace(4, 5.52, 39)
+        "lat": np.linspace(3.6, 6.8, 81)
+        if grid == "regional"
+        else np.linspace(4, 5.52, 39)
         if grid == "native"
         else np.linspace(3, 6, 16 if grid == "compact" else 76),
-        "lon": np.arange(-38, 26) * 0.08,
+        "lon": np.arange(-38, 126 if grid == "regional" else 26) * 0.08,
         "depth": DEPTHS
         if grid == "full"
         else np.array([0, 10, 30, 40] if grid == "compact" else [0, 10, 30]),

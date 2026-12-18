@@ -36,6 +36,10 @@ def archive(monkeypatch):
         lat = np.linspace(4, 5.52, 39)
         time = np.arange(195921, 195946, 3, dtype=float)
         depth = np.array([0.0, 10.0, 30.0])
+        if "2090:2170" in url:
+            lat = np.linspace(3.6, 6.8, 81)
+            if not west:
+                index = np.arange(126)
         if "2075:2150" in url:
             lat = np.linspace(3, 6, 76)
             t = int(url.split("[")[1].split("]")[0])
@@ -169,3 +173,10 @@ def test_compact_subset_retains_time_window_and_profile(tmp_path, archive):
     np.testing.assert_allclose(
         ds.isel(time=0, lat=5, lon=37).v[:3], [-0.178, -0.244, -0.109]
     )
+
+
+def test_regional_historical_grid(tmp_path, archive):
+    ds = load(prepare(tmp_path / "regional.nc", grid="regional"))
+    assert ds.sizes["lon"] == 164
+    np.testing.assert_allclose(ds.lat.values[[0, -1]], [3.6, 6.8])
+    _check_profile(ds.isel(lon=slice(0, 64)))
