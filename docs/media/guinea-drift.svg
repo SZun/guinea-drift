@@ -37,7 +37,28 @@
 <path d="M450 24 Q610 34 710 -46 T1020 -136 T1320 -191" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
 <rect width="1280" height="346" fill="url(#shade)"/>
 <g font-family="Arial, Helvetica, sans-serif">
-<g stroke="#ffcb05" stroke-width="3.4" fill="none" stroke-linecap="round"><path id="ripple" d="M64 69q8 -7 16 0t16 0t16 0"/><path d="M64 78q8 -7 16 0t16 0t16 0M64 87q8 -7 16 0t16 0t16 0"/></g>
+<!-- Waves from Lucide
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<g transform="translate(62 52) scale(2.15)" stroke="#ffcb05" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/>
+  <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/>
+  <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>
+</g>
 <text x="133" y="85" fill="#ffffff" font-size="17" font-weight="bold" letter-spacing="3.5">GULF OF GUINEA</text>
 <text x="59" y="178" font-size="80" font-weight="bold" letter-spacing="-4" fill="#f4fbff">Guinea Drift</text>
 <text x="64" y="230" font-size="25" fill="#d0e9f1">Ocean transport off the coast of Ghana</text>
