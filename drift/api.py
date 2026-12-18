@@ -1,5 +1,6 @@
 """Loopback HTTP adapter. All simulation calls share the notebook interface."""
 
+import logging
 from datetime import UTC, datetime, timedelta
 from importlib.metadata import version
 from pathlib import Path
@@ -26,11 +27,19 @@ def instant(t):
 def create_app(ds=None, path: Path = CACHE) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None)
     if ds is None and path.exists():
-        ds = load(path)
+        try:
+            ds = load(path)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            logging.getLogger(__name__).warning(
+                "Could not open historical cache: %s", exc
+            )
 
     def available():
         if ds is None:
-            raise HTTPException(503, "Historical cache missing. Run make prepare.")
+            raise HTTPException(
+                503,
+                "Historical cache missing or invalid. Run make prepare and restart make demo.",
+            )
 
     @app.get("/metadata")
     def metadata():

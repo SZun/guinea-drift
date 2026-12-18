@@ -56,3 +56,24 @@ def test_extreme_date_and_grid_metadata():
         and meta["grid_step_deg"] == [2, 2]
         and meta["engine"]
     )
+
+
+def test_utc_overflow():
+    client = TestClient(create_app(uniform()))
+    for stamp in ["0001-01-01T00:00:00+01:00", "9999-12-31T23:59:00-01:00"]:
+        payload = run().model_dump(mode="json") | {"start": stamp}
+        assert client.post("/runs", json=payload).status_code == 422
+
+
+def test_broken_cache(tmp_path):
+    path = tmp_path / "hycom.nc"
+    path.write_bytes(b"incomplete")
+    for manifest in [None, "{", "{}", '{"sha256":"invalid"}']:
+        if manifest is not None:
+            path.with_suffix(".json").write_text(manifest)
+        client = TestClient(create_app(path=path))
+        error = client.get("/metadata")
+        assert error.status_code == 503 and "restart" in error.json()["detail"]
+        assert (
+            client.post("/runs", json=run().model_dump(mode="json")).status_code == 503
+        )
