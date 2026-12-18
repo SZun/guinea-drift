@@ -1,8 +1,8 @@
 # Guinea Drift
 
-An independent student project for exploring Lagrangian transport off Ghana. Historical HYCOM model currents drive a passive-marker experiment and a depth lab. The application provides no operational rescue predictions or emergency guidance. No university, instructor or partner organization endorses this work.
+An independent student project for exploring Lagrangian transport off Ghana. Historical HYCOM model currents drive four experiments in rescue drift, marine plastic, passive larvae and forcing sensitivity. The application provides no operational rescue predictions or emergency guidance. No university, instructor or partner organization endorses this work.
 
-[Interview guide and backup views](docs/interview.md) · [Methods and API](docs/methods.md) · [Validation](docs/validation.md) · [Research and sources](docs/research.md)
+[Four-mode walkthrough](docs/platform.md) · [Measurements](docs/labs-validation.md) · [Teaching materials](docs/lessons.md) · [Interview guide and backup views](docs/interview.md) · [Methods and API](docs/methods.md) · [Validation](docs/validation.md) · [Research and sources](docs/research.md)
 
 ## Run the prepared demo
 
@@ -23,7 +23,7 @@ make prepare
 make demo
 ```
 
-Run preparation only when the local cache is absent or needs refreshing. The archive can time out. Keep a local backup of the matching `data/hycom.nc` and `data/hycom.json` pair before traveling. They are excluded from Git. The browser uses local vector land, system fonts and bundled scripts. Nothing needs a cloud account or online map service during replay.
+Run preparation only when the local cache is absent or needs refreshing. The archive can time out. Keep a local backup of the matching `data/regional.nc` and `data/regional.json` pair before traveling. They are excluded from Git. The browser uses local vector land, system fonts and bundled scripts. Nothing needs a cloud account or online map service during replay.
 
 ## Verify
 
@@ -42,6 +42,6 @@ The Playwright test uses installed Google Chrome and a separate loopback server 
 
 ## Scope
 
-The interview build covers a single regional historical period. The teaching question is how depth and unresolved dispersion affect transport. The next scientific steps are independent drifter comparisons, forcing ensembles, empirical containment, river debris accounting and passive larval connectivity. See the [design](docs/superpowers/specs/2026-12-18-guinea-drift-design.md) for the original target and [validation report](docs/validation.md) for the actual scope.
+The interview build covers a single regional historical period. The teaching question is how depth and unresolved dispersion affect transport. Experiments share historical currents, active containment, exports and a timeline. The next scientific steps require longer records and independent observations. See the [design](docs/superpowers/specs/2026-12-18-guinea-drift-design.md) for the original target and [validation report](docs/validation.md) for the actual scope.
 
 Original code uses the BSD 3-Clause license. Dependencies and scientific inputs retain their own terms. See [data notes](docs/methods.md) before sharing anything.

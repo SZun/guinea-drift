@@ -91,18 +91,29 @@ export function Outcomes({ result, index }: { result: Result; index: number }) {
             {sources.map((indices, j) => (
               <tr key={j}>
                 <th>{name(j)}</th>
-                {[0, 1].map((h) => (
-                  <td key={h}>
-                    {
-                      indices.filter(
-                        (i) =>
-                          f.status[i] === "settled" &&
-                          result.settlement_ids?.[i] === h,
-                      ).length
-                    }{" "}
-                    / {indices.length}
-                  </td>
-                ))}
+                {indices.every((i) => f.status[i] === "unreleased") ? (
+                  <>
+                    <td>—</td>
+                    <td>—</td>
+                  </>
+                ) : (
+                  [0, 1].map((h) => (
+                    <td key={h}>
+                      {
+                        indices.filter(
+                          (i) =>
+                            f.status[i] === "settled" &&
+                            result.settlement_ids?.[i] === h,
+                        ).length
+                      }{" "}
+                      /{" "}
+                      {
+                        indices.filter((i) => f.status[i] !== "unreleased")
+                          .length
+                      }
+                    </td>
+                  ))
+                )}
               </tr>
             ))}
           </tbody>
@@ -123,6 +134,12 @@ export function Outcomes({ result, index }: { result: Result; index: number }) {
     return (
       <>
         <h3>Forcing members</h3>
+        <dl>
+          <dt>Within RMS</dt>
+          <dd>{km(f.stats.within_m ?? null)}</dd>
+          <dt>Between RMS</dt>
+          <dd>{km(f.stats.between_m ?? null)}</dd>
+        </dl>
         <table>
           <caption>Mean active position (°)</caption>
           <thead>
@@ -153,7 +170,9 @@ export function Outcomes({ result, index }: { result: Result; index: number }) {
         </table>
         <p>
           The current changes for a whole group. Diffusion separates markers
-          within each group. Arrows show the central current.
+          within each group. Draws are paired between groups. Arrows show the
+          central current. The two squared radii sum to total mean squared
+          spread.
         </p>
       </>
     );

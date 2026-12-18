@@ -94,7 +94,7 @@ def create_app(ds=None, path: Path = CACHE) -> FastAPI:
         x, y = np.meshgrid(ds.lon.values[::3], ds.lat.values[::5])
         x, y = x.ravel(), y.ravel()
         frames = []
-        for i, row in enumerate(summarize(t)):
+        for i, row in enumerate(summarize(t, details["member_ids"])):
             time = c.start.astimezone(UTC) + timedelta(hours=i)
             uv = grid.sample(
                 (time - instant(ds.time.values[0])).total_seconds(), x, y, c.depth_m

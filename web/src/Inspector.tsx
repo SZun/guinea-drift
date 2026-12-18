@@ -174,9 +174,31 @@ export default function Inspector({
             <dt className="gold">◆ Reference</dt>
             <dd>{frame.reference_status}</dd>
           </dl>
+          {research && stats.variance_e_m2 != null && (
+            <details>
+              <summary>Spatial covariance</summary>
+              <p>
+                Active population moments in local east and north coordinates.
+                Positive covariance means the offsets tend to share a sign.
+              </p>
+              <dl>
+                <dt>East variance</dt>
+                <dd>{(stats.variance_e_m2 / 1e6).toFixed(3)} km²</dd>
+                <dt>North variance</dt>
+                <dd>{(stats.variance_n_m2! / 1e6).toFixed(3)} km²</dd>
+                <dt>Covariance</dt>
+                <dd>{(stats.covariance_en_m2! / 1e6).toFixed(3)} km²</dd>
+              </dl>
+            </details>
+          )}
           {sample && (
             <>
-              <h3>Sampled current · {config.depth_m} m</h3>
+              <h3>
+                {(config.current_factor ?? 1) === 1
+                  ? "Sampled current"
+                  : "Scaled current"}{" "}
+                · {config.depth_m} m
+              </h3>
               <p>
                 {coordinate(sample[1], "SN")} · {coordinate(sample[0], "WE")}
               </p>

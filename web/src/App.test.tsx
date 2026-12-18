@@ -333,3 +333,37 @@ test("only offers sources inside the available regional grid", async () => {
   });
   await screen.findByText(/10:00 UTC/);
 });
+
+test("connectivity denominator excludes larvae not yet spawned", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  change("Experiment", "larvae");
+  api.mockResolvedValueOnce(
+    Response.json({
+      config: { ...defaults, mode: "larvae" },
+      source_ids: [0, 0, 1],
+      settlement_ids: [0, -1, -1],
+      frames: [{ ...frame, status: ["settled", "unreleased", "unreleased"] }],
+    }),
+  );
+  click("Run simulation");
+  expect(await screen.findByText("1 / 1")).toBeTruthy();
+  expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
+});
+
+test("presents historical forcing modifications even with inspectors closed", async () => {
+  mount();
+  await screen.findByText(/10:00 UTC/);
+  click("Research");
+  change("Current factor", "0");
+  click("Explore");
+  click("Present");
+  expect(screen.getByRole("contentinfo").textContent).toContain("Current ×0");
+});
+test("choosing a new experiment exits presentation and exposes run controls", async () => {
+  mount();
+  await screen.findByText(/10:00 UTC/);
+  click("Present");
+  change("Experiment", "debris");
+  expect(screen.getByRole("button", { name: "Run simulation" })).toBeTruthy();
+});

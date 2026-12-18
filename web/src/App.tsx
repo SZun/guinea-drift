@@ -124,9 +124,10 @@ export default function App() {
           className="mode"
           aria-label="Experiment"
           value={config.mode ?? "rescue"}
-          onChange={(event) =>
-            edit(settings(meta.defaults, event.target.value as Mode))
-          }
+          onChange={(event) => {
+            setPresent(false);
+            edit(settings(meta.defaults, event.target.value as Mode));
+          }}
         >
           {Object.entries(modes).map(([key, title]) => (
             <option value={key} key={key}>
@@ -231,7 +232,27 @@ export default function App() {
         />
       )}
       <footer>
-        <span title={meta.sha256}>Historical {meta.source}</span>
+        <span title={meta.sha256}>
+          Historical {meta.source}
+          {config.current_factor !== undefined &&
+            config.current_factor !== 1 && (
+              <strong> · Current ×{config.current_factor}</strong>
+            )}
+          {config.mode === "debris" && (
+            <strong>
+              {" "}
+              · Illustrative windage{" "}
+              {Number(((config.windage ?? 0) * 100).toFixed(2))}%
+            </strong>
+          )}
+          {config.mode === "ensemble" && (
+            <strong>
+              {" "}
+              · Flow ±{Number(((config.current_range ?? 0) * 100).toFixed(2))}%
+            </strong>
+          )}
+          {config.mode === "larvae" && <strong> · Illustrative biology</strong>}
+        </span>
         <span>
           {config.depth_m || 0} m ·{" "}
           {config.kz_m2_s

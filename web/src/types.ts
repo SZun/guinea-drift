@@ -56,6 +56,11 @@ export interface Frame {
     lon: number | null;
     lat: number | null;
     rms_m: number | null;
+    within_m?: number | null;
+    between_m?: number | null;
+    variance_e_m2?: number | null;
+    variance_n_m2?: number | null;
+    covariance_en_m2?: number | null;
     active: number;
     stranded: number;
     missing: number;
