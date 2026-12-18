@@ -21,7 +21,65 @@ dialog.browser-lab {
 .browser-lab textarea {
   height: clamp(12rem, 35dvh, 22rem);
   resize: vertical;
+}
+.python-editor {
+  position: relative;
+  margin: 0.5rem 0;
+}
+.python-editor :is(pre, textarea) {
+  margin: 0;
+  white-space: pre;
+  overflow-wrap: normal;
   tab-size: 4;
+  font-variant-ligatures: none;
+}
+.python-editor pre {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.python-editor code {
+  font: inherit;
+}
+.python-editor textarea {
+  position: relative;
+  background: transparent;
+  color: transparent;
+  caret-color: white;
+}
+.python-editor textarea::selection {
+  background: #70baff55;
+}
+.python-editor .tok-keyword {
+  color: #efa2ff;
+}
+.python-editor .tok-number {
+  color: #ffcc78;
+}
+.python-editor .tok-string {
+  color: #90edb9;
+}
+.python-editor .tok-comment {
+  color: #9cb8ce;
+}
+.python-editor .tok-operator {
+  color: #fbadbf;
+}
+.python-editor .tok-propertyName {
+  color: #72e5ff;
+}
+.python-editor .tok-variableName {
+  color: #c7e6ff;
+}
+@media (forced-colors: active) {
+  .python-editor pre {
+    display: none;
+  }
+  .python-editor textarea {
+    color: CanvasText;
+    caret-color: auto;
+  }
 }
 .browser-lab pre:empty {
   display: none;

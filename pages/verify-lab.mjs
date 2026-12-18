@@ -57,6 +57,19 @@ runpy.run_path('tests/test_roms.py')['history'].__wrapped__().to_netcdf(sys.argv
   await editor.fill(
     (await editor.inputValue()).replace("[0, 30]", "[0, 10, 30]"),
   );
+  const highlighted = dialog.locator("code");
+  assert.equal(await highlighted.textContent(), await editor.inputValue());
+  const colors = await highlighted.locator("span").evaluateAll((tokens) =>
+    ["for", "10", '"active"'].map((text) => {
+      const token = tokens.find((t) => t.textContent === text);
+      return getComputedStyle(token).color;
+    }),
+  );
+  assert.equal(
+    new Set(colors).size,
+    3,
+    "Keywords, numbers and strings need distinct colors",
+  );
   async function run() {
     const runButton = dialog.getByRole("button", { name: "Run Python" });
     await runButton.click();

@@ -11,6 +11,8 @@
     "lint": "eslint src"
   },
   "dependencies": {
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/python": "^1.1.22",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

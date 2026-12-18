@@ -100,3 +100,21 @@ test("ROMS conversion uses selected files, retries failed reads and offers a dow
   expect(screen.queryByRole("link")).toBeNull();
   expect(revoke).toHaveBeenCalledWith("blob:converted");
 });
+
+test("Python syntax follows edits and preserves quotes, whitespace and markup as text", () => {
+  openLab();
+  const editor = screen.getByRole("textbox", { name: "Python code" });
+  const source = 'for n in [10]:\n    print("<tag>", n)  # sample\n';
+  fireEvent.change(editor, { target: { value: source } });
+  const highlighted = document.querySelector(".browser-lab code");
+  expect(highlighted?.textContent).toBe(source);
+  expect(highlighted?.querySelector("tag")).toBeNull();
+  const tokens = Array.from(highlighted!.querySelectorAll("span"));
+  const colors = ["for", "10", '"<tag>"', "# sample"].map(
+    (text) => tokens.find((token) => token.textContent === text)?.className,
+  );
+  expect(colors.every(Boolean)).toBe(true);
+  expect(new Set(colors).size).toBe(4);
+  fireEvent.change(editor, { target: { value: "print(" } });
+  expect(highlighted?.textContent).toBe("print(");
+});

@@ -1,3 +1,4 @@
+import PythonEditor from "./PythonEditor";
 import { useRef, useState, useEffect } from "react";
 import { executePython, convertRoms } from "./browserEngine";
 import "./field.css";
@@ -25,7 +26,7 @@ for depth in depths:
   spread: {
     name: "Measure diffusion",
     prompt:
-      "Change diffusivity from 5 to 20 m²/s. How does the simulated radius compare with the theoretical value in still water?",
+      "Compare diffusivities of 5 and 20 m²/s. How does the simulated radius compare with the theoretical value in still water?",
     code: `from drift.stats import summarize
 
 hours = 6
@@ -89,15 +90,7 @@ function PythonExercise() {
         </select>
       </label>
       <p>{exercise.prompt}</p>
-      <label>
-        Python code
-        <textarea
-          value={code}
-          spellCheck={false}
-          readOnly={busy}
-          onChange={(e) => edit(e.target.value)}
-        />
-      </label>
+      <PythonEditor code={code} readOnly={busy} edit={edit} />
       <div className="python-actions">
         <button
           className="primary"
