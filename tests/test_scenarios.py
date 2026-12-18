@@ -151,3 +151,57 @@ def test_seeded_larval_fates_replay_and_preserve_transport_losses():
     assert set(t.status[-1]) == {"active", "settled", "expired"}
     exited, _ = experiment(c.model_copy(update={"lon": 0.999}), uniform(1))
     assert (exited.status[-1] == "exited").all()
+
+
+def test_ensemble_paired_releases_isolate_current_effect():
+    from drift.scenarios import experiment
+
+    c = run(
+        mode="ensemble", count=12, current_range=0.5, members=3, spread_m=100, kh_m2_s=1
+    )
+    t, info = experiment(c, uniform(1))
+    assert info["member_factors"] == [0.5, 1.0, 1.5]
+    assert info["member_ids"] == [0] * 4 + [1] * 4 + [2] * 4
+    for field in (t.lon, t.lat):
+        np.testing.assert_array_equal(field[0, :4], field[0, 4:8])
+        np.testing.assert_array_equal(field[0, :4], field[0, 8:])
+    assert (np.diff(t.lon[-1].reshape(3, 4), axis=0) > 0.015).all()
+    baseline = simulate(run(count=4, spread_m=100, kh_m2_s=1), uniform(1))
+    np.testing.assert_array_equal(t.reference, baseline.reference)
+    np.testing.assert_array_equal(t.lon[:, 4:8], baseline.lon)
+
+
+def test_ensemble_preserves_remainder_and_cohort_provenance():
+    from drift.scenarios import experiment
+
+    c = run(
+        mode="ensemble",
+        count=17,
+        hours=2,
+        release_every_h=1,
+        members=4,
+        second_lon=0.2,
+        second_lat=4.1,
+        current_range=0.2,
+    )
+    t, info = experiment(c, uniform(1))
+    assert t.status.shape == (3, 17)
+    assert np.bincount(info["member_ids"]).tolist() == [5, 4, 4, 4]
+    assert (
+        len(
+            set(
+                zip(
+                    info["member_ids"],
+                    info["source_ids"],
+                    info["released_hour"],
+                    strict=True,
+                )
+            )
+        )
+        == 16
+    )
+    np.testing.assert_allclose(
+        t.reference, simulate(run(hours=2), uniform(1)).reference
+    )
+    with pytest.raises(ValueError, match="member"):
+        run(mode="ensemble", members=4, count=3)

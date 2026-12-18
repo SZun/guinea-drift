@@ -9,13 +9,36 @@ from .model import Tracks, schedule, simulate
 
 
 def experiment(config: Run, ds: xr.Dataset) -> tuple[Tracks, dict]:
-    tracks = simulate(config, ds)
-    source, hours = schedule(config)
+    factors = [config.current_factor]
+    if config.mode == "ensemble":
+        factors = (
+            config.current_factor
+            * (
+                1
+                + np.linspace(
+                    -config.current_range, config.current_range, config.members
+                )
+            )
+        ).tolist()
+    count, remainder = divmod(config.count, len(factors))
+    runs = [
+        config.model_copy(
+            update={"current_factor": factor, "count": count + int(i < remainder)}
+        )
+        for i, factor in enumerate(factors)
+    ]
+    members = [simulate(run, ds) for run in runs]
+    tracks = members[0] if len(members) == 1 else _combine(config, ds, members)
+    schedules = [schedule(run) for run in runs]
+    source = np.concatenate([a for a, _ in schedules])
+    hours = np.concatenate([b for _, b in schedules])
     extras = {
         "source_ids": source.tolist(),
         "released_hour": hours.tolist(),
-        "member_ids": [0] * config.count,
-        "member_factors": [config.current_factor],
+        "member_ids": np.repeat(
+            np.arange(len(runs)), [run.count for run in runs]
+        ).tolist(),
+        "member_factors": factors,
         "habitats": [],
         "settlement_ids": [-1] * config.count,
         "weight_per_particle": config.mass_kg / config.count
@@ -75,3 +98,34 @@ def _larval_fates(
         for field in (t.lon, t.lat, t.depth_m):
             field[hour + 1 :, stopped] = field[hour, stopped]
     return settled
+
+
+def _combine(c: Run, ds: xr.Dataset, members: list[Tracks]) -> Tracks:
+    """Preserve the primary source's unperturbed deterministic reference."""
+    if len(members) % 2:
+        baseline = members[len(members) // 2]
+    else:
+        baseline = simulate(
+            c.model_copy(
+                update={
+                    "count": 1,
+                    "spread_m": 0,
+                    "kh_m2_s": 0,
+                    "kz_m2_s": 0,
+                    "second_lon": None,
+                    "second_lat": None,
+                    "release_every_h": 0,
+                    "mode": "rescue",
+                }
+            ),
+            ds,
+        )
+    return Tracks(
+        lon=np.hstack([member.lon for member in members]),
+        lat=np.hstack([member.lat for member in members]),
+        depth_m=np.hstack([member.depth_m for member in members]),
+        status=np.hstack([member.status for member in members]),
+        rejected=sum(member.rejected for member in members),
+        reference=baseline.reference,
+        reference_status=baseline.reference_status,
+    )

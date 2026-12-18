@@ -45,6 +45,9 @@ class Run(BaseModel):
     habitat_lat: float = Field(default=5.25, ge=-90, le=90)
     habitat_radius_km: float = Field(default=8, gt=0, le=100)
 
+    members: int = Field(default=3, ge=3, le=9)
+    current_range: float = Field(default=0.2, ge=0, le=1)
+
     @model_validator(mode="after")
     def validate_scenario(self) -> Self:
         if self.windage and (self.mode != "debris" or self.depth_m):
@@ -53,8 +56,11 @@ class Run(BaseModel):
             raise ValueError("Provide both coordinates for the second source")
         cohorts = len(range(0, self.hours, self.release_every_h or self.hours))
         sources = 1 if self.second_lon is None else 2
-        if self.count < cohorts * sources:
-            raise ValueError("Include at least one marker per source and release hour")
+        members = self.members if self.mode == "ensemble" else 1
+        if self.count < cohorts * sources * members:
+            raise ValueError(
+                "Include at least one marker per source, release hour and member"
+            )
         return self
 
     @field_validator("start")
