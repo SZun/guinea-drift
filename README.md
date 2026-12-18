@@ -33,7 +33,16 @@ Run all four experiments, edit Python exercises and convert ROMS files without a
 
 [Four-mode walkthrough](docs/platform.md) · [Ten classroom activities](docs/lessons.md) · [Measured results](docs/labs-validation.md)
 
-The map shows current streaks as soon as the opening replay appears. Switching experiments clears the previous tracks and measurements. Select **Run simulation** to calculate the new tracks. The water colors and streaks describe the modeled current at the displayed time and depth.
+The map shows current streaks as soon as the opening replay appears. Switching experiments clears the previous tracks and measurements. Select **Run simulation** to calculate the new tracks. The water colors and streaks describe currents at the displayed time and depth. Faint broken streaks mark [coastal estimates](docs/methods.md#coastal-texture). These fill gaps on the chart only. Simulations and measurements use the original HYCOM field.
+
+<details>
+<summary>See the coastal texture at 30 m</summary>
+
+![The map off Accra at 30 m. Faint broken streaks fill gaps between the modeled current field and the shoreline. The legend marks them as coastal estimates.](docs/media/coastal-estimate.png)
+
+Select **30 m** under **Release depth** to see this view. Compare the faint broken streaks along the shore with the continuous streaks farther offshore. The coastline is more detailed than the current grid.
+
+</details>
 
 ## Research workflow
 
