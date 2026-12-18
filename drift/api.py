@@ -1,0 +1,114 @@
+"""Loopback HTTP adapter. All simulation calls share the notebook interface."""
+
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from importlib.metadata import version
+import numpy as np
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from .forcing import load
+from .config import Run
+from .model import simulate
+from .stats import summarize
+from .reader import reader
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / "data/hycom.nc"
+
+
+def instant(t):
+    return datetime.fromtimestamp(
+        int(t.astype("datetime64[s]").astype(int)), timezone.utc
+    )
+
+
+def create_app(ds=None, path: Path = CACHE) -> FastAPI:
+    app = FastAPI(docs_url=None, redoc_url=None)
+    if ds is None and path.exists():
+        ds = load(path)
+
+    def available():
+        if ds is None:
+            raise HTTPException(503, "Historical cache missing. Run make prepare.")
+
+    @app.get("/metadata")
+    def metadata():
+        available()
+        start, end = map(instant, ds.time.values[[0, -1]])
+        defaults = Run(
+            lon=-0.2,
+            lat=5.16,
+            start=start,
+            hours=min(24, int((end - start).total_seconds() / 3600)),
+            count=2000,
+            spread_m=450,
+            kh_m2_s=16,
+            seed=212,
+        )
+        return dict(
+            start=start,
+            end=end,
+            bounds=[
+                float(ds.lon.min()),
+                float(ds.lat.min()),
+                float(ds.lon.max()),
+                float(ds.lat.max()),
+            ],
+            defaults=defaults,
+            sha256=ds.attrs.get("sha256", ""),
+            source="HYCOM GOFS 3.1 · 93.0",
+        )
+
+    @app.get("/land.geojson")
+    def land():
+        return FileResponse(
+            ROOT / "data/land.geojson", media_type="application/geo+json"
+        )
+
+    @app.post("/runs")
+    def runs(c: Run):
+        available()
+        try:
+            t = simulate(c, ds)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        grid = reader(ds)
+        x, y = np.meshgrid(ds.lon.values[::3], ds.lat.values[::5])
+        x, y = x.ravel(), y.ravel()
+        frames = []
+        for i, row in enumerate(summarize(t)):
+            time = c.start.astimezone(timezone.utc) + timedelta(hours=i)
+            uv = grid.sample(
+                (time - instant(ds.time.values[0])).total_seconds(), x, y, c.depth_m
+            )
+            arrows = np.column_stack([x, y, uv])[np.isfinite(uv[:, 0])]
+            frames.append(
+                dict(
+                    time=time.isoformat(),
+                    lon=t.lon[i].tolist(),
+                    lat=t.lat[i].tolist(),
+                    depth_m=t.depth_m[i].tolist(),
+                    status=t.status[i].tolist(),
+                    reference=t.reference[i].tolist(),
+                    reference_status=str(t.reference_status[i]),
+                    stats=row,
+                    vectors=arrows.tolist(),
+                )
+            )
+        return JSONResponse(
+            dict(
+                config=c.model_dump(mode="json"),
+                frames=frames,
+                rejected=t.rejected,
+                sha256=ds.attrs.get("sha256", ""),
+                engine=version("opendrift"),
+                scheme="RK4 + horizontal random walk",
+                crs="EPSG:4326",
+                model="0.1.0",
+            )
+        )
+
+    if (ROOT / "web/dist").exists():
+        app.mount("/", StaticFiles(directory=ROOT / "web/dist", html=True))
+    return app
