@@ -254,3 +254,52 @@ test("the water just offshore of Accra has a labeled texture across the 30 m gri
   expect(patch.streaks).toBeGreaterThan(5);
   await expect(page.getByLabel("Map legend")).toContainText("Coastal estimate");
 });
+
+test("PNG keeps the coastal estimate key inside the legend", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
+    timeout: 45000,
+  });
+  await page.getByRole("button", { name: "30 m", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Run simulation", exact: true })
+    .click();
+  await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
+    timeout: 45000,
+  });
+  const key = await page
+    .getByText("Coastal estimate", { exact: false })
+    .first()
+    .boundingBox();
+  const chart = await page.locator("[data-chart]").boundingBox();
+  await page.getByText("Save & export", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "PNG", exact: true }).click();
+  const file = await (await download).path();
+  const { readFileSync } = await import("node:fs");
+  const letters = await page.evaluate(
+    async ({ src, x, y }) => {
+      const image = new Image();
+      image.src = "data:image/png;base64," + src;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 140;
+      canvas.height = 40;
+      const ctx = canvas.getContext("2d")!;
+      // 2x export with a 65px heading. Sample the last label on its original row.
+      ctx.drawImage(image, -x, -y);
+      return ctx
+        .getImageData(0, 0, 140, 40)
+        .data.filter((c, i) => i % 4 === 0 && c > 180).length;
+    },
+    {
+      src: readFileSync(file!).toString("base64"),
+      x: 2 * (key!.x - chart!.x + 24),
+      y: 65 + 2 * (key!.y - chart!.y),
+    },
+  );
+  expect(letters).toBeGreaterThan(80);
+});

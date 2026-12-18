@@ -228,6 +228,16 @@ export function snapshotCopy(chart: HTMLElement) {
       ?.getContext("2d")
       ?.drawImage(ocean, 0, 0);
   }
+  // The PNG renderer rounds each flex item independently. Leave one pixel
+  // per item so the final label cannot wrap below the measured legend.
+  const legend = copy.querySelector<HTMLElement>(".chart-key");
+  const liveLegend = chart.querySelector<HTMLElement>(".chart-key");
+  if (legend && liveLegend) {
+    legend.style.width =
+      Math.ceil(liveLegend.getBoundingClientRect().width) +
+      legend.childElementCount +
+      "px";
+  }
   const originals = chart.querySelectorAll("svg *");
   copy.querySelectorAll<SVGElement>("svg *").forEach((node, i) => {
     const paint = getComputedStyle(originals[i]);
