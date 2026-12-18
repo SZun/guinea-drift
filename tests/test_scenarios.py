@@ -81,3 +81,73 @@ def test_debris_sources_release_in_cohorts_with_conserved_mass():
 def test_reject_incomplete_release_schedule(args):
     with pytest.raises(ValueError, match="source"):
         run(**args)
+
+
+def test_larval_settlement_is_source_specific_and_terminal():
+    from drift.scenarios import experiment
+
+    c = run(
+        mode="larvae",
+        hours=3,
+        second_lon=0.25,
+        second_lat=4,
+        habitat_lon=0,
+        habitat_lat=4,
+        habitat_radius_km=5,
+        settle_start_h=1,
+        settle_probability=1,
+        lifetime_h=2,
+    )
+    t, info = experiment(c, uniform(1))
+    assert info["habitats"] == [[0, 4, 5], [0.25, 4, 5]]
+    assert info["source_ids"] == info["settlement_ids"]
+    assert (t.status[0] == "active").all()
+    assert (t.status[1:] == "settled").all()
+    assert (t.lon[1:] == t.lon[1]).all()
+    assert t.reference[-1, 0] > t.reference[1, 0]
+
+
+def test_larval_lifetime_and_mortality_follow_each_release_age():
+    from drift.scenarios import experiment
+
+    c = run(
+        mode="larvae",
+        hours=3,
+        count=6,
+        release_every_h=1,
+        lifetime_h=2,
+        settle_start_h=2,
+        settle_probability=1,
+    )
+    t, info = experiment(c, uniform())
+    assert info["habitats"][-1][:2] == [0, 4]
+    assert t.status[:, 1].tolist() == ["unreleased", "active", "active", "expired"]
+    assert info["settlement_ids"] == [-1] * 6
+    dead, _ = experiment(c.model_copy(update={"mortality_h": 1}), uniform(1))
+    assert dead.status[:, 2].tolist() == [
+        "unreleased",
+        "unreleased",
+        "active",
+        "expired",
+    ]
+    assert dead.lon[-1, 0] == dead.lon[1, 0]
+
+
+def test_seeded_larval_fates_replay_and_preserve_transport_losses():
+    from drift.scenarios import experiment
+
+    c = run(
+        mode="larvae",
+        hours=3,
+        count=500,
+        mortality_h=0.25,
+        settle_start_h=1,
+        settle_probability=0.25,
+    )
+    t, info = experiment(c, uniform())
+    again, repeat = experiment(c, uniform())
+    np.testing.assert_array_equal(t.status, again.status)
+    assert info == repeat
+    assert set(t.status[-1]) == {"active", "settled", "expired"}
+    exited, _ = experiment(c.model_copy(update={"lon": 0.999}), uniform(1))
+    assert (exited.status[-1] == "exited").all()

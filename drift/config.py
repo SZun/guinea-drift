@@ -37,6 +37,14 @@ class Run(BaseModel):
     release_every_h: int = Field(default=0, ge=0, le=48)
     mass_kg: float = Field(default=100, gt=0, le=1e9)
 
+    mortality_h: float = Field(default=0, ge=0, le=1)
+    settle_start_h: int = Field(default=4, ge=0, le=48)
+    lifetime_h: int = Field(default=24, ge=1, le=48)
+    settle_probability: float = Field(default=0.5, ge=0, le=1)
+    habitat_lon: float = Field(default=0.1, ge=-180, le=180)
+    habitat_lat: float = Field(default=5.25, ge=-90, le=90)
+    habitat_radius_km: float = Field(default=8, gt=0, le=100)
+
     @model_validator(mode="after")
     def validate_scenario(self) -> Self:
         if self.windage and (self.mode != "debris" or self.depth_m):
