@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Which way will it go?</title><script src="assets/gsap.min.js"></script><style>
+body{margin:0;background:#061b2b;color:#f3f8fa;font:400 40px Inter,sans-serif}
+.page{width:1920px;height:1080px;background:#061b2b;box-sizing:border-box;padding:52px 100px}
+.mast{display:flex;justify-content:space-between;font:700 30px Inter;letter-spacing:4px;color:#82eced;border-bottom:2px solid #416476;padding-bottom:25px}
+.heading{font-size:82px;letter-spacing:-3px;font-weight:700;margin:27px 0 12px}
+.stage{position:absolute;left:100px;top:260px;width:1720px;height:590px;display:flex;align-items:center;gap:60px}
+.stage img{object-fit:contain;width:1050px;max-height:585px}
+.notes{flex:1}.note{font-size:44px;line-height:1.24;padding:20px 0;border-bottom:2px solid #36586e}
+.note b{display:block;font-size:55px;color:#ffcc74;letter-spacing:-1px}
+.sub{position:absolute;top:885px;left:0;width:1920px;height:195px;display:flex;align-items:center;justify-content:center;text-align:center;background:#020b13;font:700 52px/1.27 Inter;color:white}
+.rule{position:absolute;top:880px;height:5px;background:#76e8ee;width:1920px;left:0;transform-origin:left}
+.code{font:46px/1.9 "IBM Plex Mono";color:#c1f3f1;padding:55px;background:#021320;width:930px}
+.code strong{color:#ffcc74}.rows{width:1100px}.row{margin:42px 0}.row i{display:block;height:56px;margin-top:18px;transform-origin:left}
+</style></head>
+<body><div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="134" data-start="0">
+<div class="clip" id="question" data-start="0" data-duration="19.6" data-track-index="1" data-composition-id="question" data-composition-src="compositions/question.html" data-width="1920" data-height="1080"></div>
+<div class="clip" id="tracks" data-start="19.6" data-duration="20.1" data-track-index="1" data-composition-id="tracks" data-composition-src="compositions/tracks.html" data-width="1920" data-height="1080"></div>
+<div class="clip" id="depth" data-start="39.7" data-duration="13.0" data-track-index="1" data-composition-id="depth" data-composition-src="compositions/depth.html" data-width="1920" data-height="1080"></div>
+<div class="clip" id="code" data-start="52.7" data-duration="15.9" data-track-index="1" data-composition-id="code" data-composition-src="compositions/code.html" data-width="1920" data-height="1080"></div>
+<div class="clip" id="buoy" data-start="68.6" data-duration="13.6" data-track-index="1" data-composition-id="buoy" data-composition-src="compositions/buoy.html" data-width="1920" data-height="1080"></div>
+<div class="clip" id="compare" data-start="82.2" data-duration="15.1" data-track-index="1" data-composition-id="compare" data-composition-src="compositions/compare.html" data-width="1920" data-height="1080"></div>
+<div class="clip" id="error" data-start="97.3" data-duration="16.5" data-track-index="1" data-composition-id="error" data-composition-src="compositions/error.html" data-width="1920" data-height="1080"></div>
+<div class="clip" id="finish" data-start="113.8" data-duration="20.2" data-track-index="1" data-composition-id="finish" data-composition-src="compositions/finish.html" data-width="1920" data-height="1080"></div>
+<audio class="clip" id="mix" data-start="0" data-duration="134" data-track-index="0" src="assets/sound.wav"></audio></div>
+<script>window.__timelines=window.__timelines||{};window.__timelines.main=gsap.timeline({paused:true});</script></body></html>

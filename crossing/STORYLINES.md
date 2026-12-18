@@ -1,0 +1,1 @@
+We chose the classroom mystery because the course welcomes first-time programmers. Predict a direction, change a Python input and measure a miss. Other approaches considered were a documentary following one observed buoy and a team workflow tour starting with ROMS.

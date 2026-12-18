@@ -1,0 +1,307 @@
+[
+  [
+    [
+      "question",
+      "Which way will it go?",
+      0,
+      19.6
+    ],
+    [
+      "tracks",
+      "One day off Accra",
+      19.6,
+      39.7
+    ],
+    [
+      "depth",
+      "What changed?",
+      39.7,
+      52.7
+    ],
+    [
+      "code",
+      "Try it in Python",
+      52.7,
+      68.6
+    ],
+    [
+      "buoy",
+      "Can we follow a real buoy?",
+      68.6,
+      82.2
+    ],
+    [
+      "compare",
+      "Where the paths split",
+      82.2,
+      97.3
+    ],
+    [
+      "error",
+      "How big is that miss?",
+      97.3,
+      113.8
+    ],
+    [
+      "finish",
+      "Your turn",
+      113.8,
+      134
+    ]
+  ],
+  [
+    [
+      0,
+      2,
+      [
+        "[Soft instrumental music begins]"
+      ]
+    ],
+    [
+      2.0,
+      5.9,
+      [
+        "Welcome to Guinea Drift. Let's explore the",
+        "ocean off Ghana."
+      ]
+    ],
+    [
+      6.1,
+      9.3,
+      [
+        "In our model, a surface marker travels",
+        "east."
+      ]
+    ],
+    [
+      9.5,
+      12.9,
+      [
+        "What if we release another marker thirty",
+        "metres below it?"
+      ]
+    ],
+    [
+      13.1,
+      17.4,
+      [
+        "Choose east, west, or neither. Take a",
+        "moment to predict."
+      ]
+    ],
+    [
+      19.6,
+      23.7,
+      [
+        "Three markers start together on May",
+        "eighth, twenty twenty-two."
+      ]
+    ],
+    [
+      23.9,
+      29.2,
+      [
+        "On the chart, east is right. The surface",
+        "marker moves about forty-two kilometres."
+      ]
+    ],
+    [
+      29.4,
+      33.8,
+      [
+        "At ten metres, the second marker travels",
+        "about thirty kilometres."
+      ]
+    ],
+    [
+      34.0,
+      39.1,
+      [
+        "At thirty metres, the last marker ends",
+        "just over one kilometre west of the start."
+      ]
+    ],
+    [
+      39.7,
+      44.2,
+      [
+        "The table shows three separate releases.",
+        "Each stays at its own depth."
+      ]
+    ],
+    [
+      44.4,
+      49.4,
+      [
+        "Only depth changed. The water can flow in",
+        "different directions below the surface."
+      ]
+    ],
+    [
+      49.6,
+      52.1,
+      [
+        "Would you expect the same result tomorrow?"
+      ]
+    ],
+    [
+      52.7,
+      56.3,
+      [
+        "Download the editable Python notebook from",
+        "the depth lesson."
+      ]
+    ],
+    [
+      56.5,
+      60.4,
+      [
+        "Find the list of depths. Add ten between",
+        "zero and thirty."
+      ]
+    ],
+    [
+      60.6,
+      63.7,
+      [
+        "Run the loop. Each pass releases a new",
+        "marker."
+      ]
+    ],
+    [
+      63.9,
+      68.0,
+      [
+        "A positive change in longitude means the",
+        "marker ended farther east."
+      ]
+    ],
+    [
+      68.6,
+      73.0,
+      [
+        "Now open Real Drifter. This is a different",
+        "day, May twenty-first."
+      ]
+    ],
+    [
+      73.2,
+      77.3,
+      [
+        "A research buoy off Ghana gives us a track",
+        "to compare with the model."
+      ]
+    ],
+    [
+      77.5,
+      81.6,
+      [
+        "Both tracks begin at the buoy's first",
+        "recorded position for that day."
+      ]
+    ],
+    [
+      82.2,
+      85.2,
+      [
+        "The solid line shows the buoy heading",
+        "northeast."
+      ]
+    ],
+    [
+      85.4,
+      88.6,
+      [
+        "The dashed track follows historical model",
+        "currents."
+      ]
+    ],
+    [
+      88.8,
+      92.8,
+      [
+        "After one day the model has gone too far",
+        "east and too little north."
+      ]
+    ],
+    [
+      93.0,
+      96.7,
+      [
+        "The gap between the endpoints is about",
+        "seventeen kilometres."
+      ]
+    ],
+    [
+      97.3,
+      102.0,
+      [
+        "If we had left our marker at the start, it",
+        "would miss by forty-one kilometres."
+      ]
+    ],
+    [
+      102.2,
+      105.7,
+      [
+        "The shorter bar shows the model came",
+        "closer in this case."
+      ]
+    ],
+    [
+      105.9,
+      109.4,
+      [
+        "The buoy had lost its underwater anchor,",
+        "called a drogue."
+      ]
+    ],
+    [
+      109.6,
+      113.2,
+      [
+        "Wind could push it in ways our current-",
+        "only model leaves out."
+      ]
+    ],
+    [
+      113.8,
+      117.5,
+      [
+        "One case cannot tell us how well the model",
+        "forecasts drift."
+      ]
+    ],
+    [
+      117.7,
+      122.2,
+      [
+        "In pairs, choose a new release. Predict",
+        "the direction before you run it."
+      ]
+    ],
+    [
+      122.4,
+      126.5,
+      [
+        "Swap results. What observation would help",
+        "you check your idea?"
+      ]
+    ],
+    [
+      126.7,
+      131.4,
+      [
+        "Guinea Drift is a classroom experiment.",
+        "Never use it for rescue decisions."
+      ]
+    ],
+    [
+      132.0,
+      134,
+      [
+        "[Music fades]"
+      ]
+    ]
+  ]
+]
