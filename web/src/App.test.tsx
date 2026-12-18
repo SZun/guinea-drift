@@ -367,3 +367,25 @@ test("choosing a new experiment exits presentation and exposes run controls", as
   change("Experiment", "debris");
   expect(screen.getByRole("button", { name: "Run simulation" })).toBeTruthy();
 });
+test("depth shortcuts invalidate the old run, synchronize Research, and reset mixing at surface", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  click("30 m");
+  expect(screen.queryByLabelText("Elapsed hours")).toBeNull();
+  click("Research");
+  expect((screen.getByLabelText("Depth (m)") as HTMLInputElement).value).toBe(
+    "30",
+  );
+  change("Vertical Kz (m²/s)", "0.001");
+  click("Explore");
+  click("0 m");
+  api.mockResolvedValueOnce(response());
+  click("Run simulation");
+  await screen.findByText(/10:00 UTC/);
+  expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
+    depth_m: 0,
+    kz_m2_s: 0,
+  });
+  change("Experiment", "debris");
+  expect(screen.queryByRole("button", { name: "30 m" })).toBeNull();
+});

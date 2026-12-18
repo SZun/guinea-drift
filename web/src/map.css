@@ -4,9 +4,9 @@
   overflow: hidden;
   background: radial-gradient(
     ellipse at 45% 5%,
-    #124864 0%,
-    #0a2d48 67%,
-    #09253b 100%
+    #08335a 0%,
+    #062040 67%,
+    #041737 100%
   );
   color: #ecfafc;
 }
@@ -16,7 +16,7 @@
   touch-action: none;
   user-select: none;
   fill: #f1fbff;
-  font: 12px system-ui;
+  font-size: 12px;
 }
 .chart > svg:active {
   cursor: grabbing;
@@ -28,8 +28,8 @@
   stroke-linejoin: round;
 }
 .chart .graticule path {
-  stroke: #accfdf2e;
-  stroke-dasharray: 3 4;
+  stroke: #e1feff2a;
+  stroke-width: 1;
 }
 .chart .graticule text {
   fill: #c4dce8;
@@ -37,7 +37,24 @@
 }
 .chart .port text {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 800;
+  fill: #0c3644;
+  stroke: #efe9d9;
+}
+.chart .port.accra text {
+  font-size: 18px;
+}
+.chart .port circle {
+  stroke: #05233c;
+  stroke-width: 3;
+  fill: #f5fcff;
+}
+.chart .track-label {
+  font-size: 13px;
+  font-weight: 700;
+  fill: #f5fcff;
+  stroke: #05223d;
+  stroke-width: 4px;
 }
 .chart .velocities {
   stroke: #a9d5e5;
@@ -49,14 +66,14 @@
 .chart-key {
   position: absolute;
   display: flex;
-  background: #081c30eb;
+  background: #06172be8;
   border: 1px solid #90bfdb4d;
   border-radius: 7px;
   box-shadow: 0 2px 8px #05213566;
 }
 .chart-tools {
   right: 14px;
-  top: 32px;
+  top: 80px;
   flex-direction: column;
 }
 .chart-tools button {
@@ -86,9 +103,10 @@
 .chart-key {
   pointer-events: none;
   right: 12px;
-  bottom: 12px;
+  bottom: 38px;
   font-size: 12px;
   gap: 3px 13px;
+  border-radius: 24px;
   padding: 6px 12px;
   max-width: calc(100% - 120px);
   flex-wrap: wrap;
@@ -103,7 +121,7 @@
   line-height: 20px;
 }
 .chart-key .active-key b {
-  color: #65f2ff;
+  color: #a2fbff;
 }
 .chart-key .contour {
   color: #e2ceff;
@@ -119,7 +137,7 @@
 .chart-layers {
   position: absolute;
   left: 12px;
-  top: 32px;
+  top: 16px;
   max-height: calc(100% - 86px);
   overflow: auto;
   background: #081c30f7;
@@ -160,7 +178,7 @@
 }
 .layer-options input {
   appearance: auto;
-  accent-color: #65f2ff;
+  accent-color: #a2fbff;
   width: 15px;
   height: 15px;
   padding: 0;
@@ -185,4 +203,38 @@
 .layer-options small {
   color: #b9d3e2;
   font-size: 12px;
+}
+
+.chart-north {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  border-radius: 9px;
+  display: grid;
+  justify-items: center;
+  width: 38px;
+  gap: 2px;
+  padding: 6px;
+  font-size: 12px;
+  background: #06172be8;
+  border: 1px solid #90bfdb4d;
+}
+.chart-north svg {
+  width: 17px;
+  height: 17px;
+}
+.grid-warning {
+  position: absolute;
+  left: 16px;
+  top: 66px;
+  background: #081c30ed;
+  padding: 8px;
+}
+@media (max-height: 630px) {
+  .chart-north {
+    display: none;
+  }
+  .chart-tools {
+    top: 16px;
+  }
 }

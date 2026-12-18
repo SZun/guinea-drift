@@ -1,12 +1,21 @@
+import { paintField, useCurrentGrid, type FieldSpec } from "./CurrentField";
 import { markerLayers } from "./MarkerLayers";
 import { useLayers } from "./ChartLayers";
 import { useRef, useEffect, useState, useLayoutEffect } from "react";
-import { Crosshair, Plus, Minus, ScanSearch, Globe2 } from "lucide-react";
+import {
+  Crosshair,
+  Plus,
+  Minus,
+  ScanSearch,
+  Globe2,
+  Navigation2,
+} from "lucide-react";
 import "./map.css";
 import type { Frame } from "./types";
 
 type Point = [number, number];
 interface Props {
+  field?: FieldSpec;
   comparison?: Frame;
   second?: Point;
   habitats?: [number, number, number][];
@@ -35,7 +44,7 @@ const places: [string, number, number][] = [
   ["Calabar", 8.330024, 4.960407],
   ["Warri", 5.76, 5.519959],
 ];
-function Shoreline({ transform }: { transform: string }) {
+function Shoreline({ transform, scale }: { transform: string; scale: number }) {
   const [land, setLand] = useState<string>();
   useEffect(() => {
     let subscribed = true;
@@ -64,22 +73,47 @@ function Shoreline({ transform }: { transform: string }) {
       </text>
     );
   return land ? (
-    <path
-      aria-label="Natural Earth shoreline"
-      d={land}
-      transform={transform}
-      fillRule="evenodd"
-      vectorEffect="non-scaling-stroke"
-      fill="#426775"
-      stroke="#9bbec2"
-      strokeWidth="1.5"
-    />
+    <g transform={transform}>
+      <defs>
+        <pattern
+          id="land-grain"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform={`scale(${1 / scale})`}
+        >
+          <rect width="1" height="1" fill="#6e6848" opacity=".18" />
+        </pattern>
+      </defs>
+      {[22, 12, 5].map((weight) => (
+        <path
+          key={weight}
+          d={land}
+          vectorEffect="non-scaling-stroke"
+          fill="none"
+          stroke="#fff5d6"
+          strokeOpacity=".14"
+          strokeWidth={weight}
+        />
+      ))}
+      <path
+        aria-label="Natural Earth shoreline"
+        d={land}
+        fillRule="evenodd"
+        vectorEffect="non-scaling-stroke"
+        fill="#e8e3d6"
+        stroke="#fff5d6"
+        strokeWidth="1.3"
+      />
+      <path d={land} fillRule="evenodd" fill="url(#land-grain)" />
+    </g>
   ) : null;
 }
 
 function ticks(center: number, span: number, scale: number) {
   const delta =
-    [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].find((d) => d * scale > 92) ?? 5;
+    [0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1, 2, 5].find((d) => d * scale > 92) ??
+    5;
   const start = Math.ceil((center - span / 2 / scale) / delta);
   return Array.from({ length: Math.ceil(span / (delta * scale)) }, (_, index) =>
     Number(((start + index) * delta).toFixed(2)),
@@ -91,6 +125,7 @@ function signed(n: number) {
 
 export default function Map({
   release,
+  field,
   onRelease,
   bounds,
   frame,
@@ -101,7 +136,11 @@ export default function Map({
   sourceIds = [],
   memberIds = [],
 }: Props) {
-  const layers = useLayers(frame);
+  const layers = useLayers(frame, !!field);
+  const grid = useCurrentGrid(field);
+  const ocean = useRef<HTMLCanvasElement>(null);
+  const factor = field?.factor,
+    time = frame?.time;
   const [west, south, east, north] = bounds;
   const container = useRef<HTMLDivElement>(null);
   const [[width, height], setSize] = useState<Point>([800, 500]);
@@ -114,7 +153,11 @@ export default function Map({
     observer.observe(container.current!);
     return () => observer.disconnect();
   }, []);
-  const [[dx, dy], setOffset] = useState<Point>([0, 0]);
+  const [[dx, dy], setOffset] = useState<Point>(() =>
+    field && release[0] === -0.2 && release[1] === 5.16
+      ? [0.175, 0.09]
+      : [0, 0],
+  );
   // A numeric field can temporarily contain a pole or an out-of-domain value.
   // Keep the chart projection in the current grid until the edit is valid.
   const anchorLon =
@@ -127,13 +170,26 @@ export default function Map({
   const cx = anchorLon + dx,
     cy = anchorLat + dy;
   const [zoom, setZoom] = useState(1);
-  const base = Math.min(height / 1.5, width / 2);
+  const base = field
+    ? Math.min(height / 0.93, width / 1.1)
+    : Math.min(height / 1.5, width / 2);
   const fit =
     (Math.min(width / (east - west), height / (north - south)) * 0.88) / base;
   const sy = base * zoom,
     sx = sy * Math.cos((anchorLat * Math.PI) / 180);
   const X = (lon: number) => width / 2 + (lon - cx) * sx;
   const Y = (lat: number) => height / 2 - (lat - cy) * sy;
+  useLayoutEffect(() => {
+    if (!ocean.current || !grid || !time || factor === undefined) return;
+    paintField(ocean.current, grid, time, factor, {
+      width,
+      height,
+      sx,
+      sy,
+      cx,
+      cy,
+    });
+  }, [width, height, sx, sy, cx, cy, time, factor, grid, layers.texture]);
   const markers = markerLayers(frame, comparison, sourceIds, memberIds, X, Y);
   const km =
     [100, 50, 20, 10, 5, 2, 1, 0.5, 0.2].find((d) => (d * sy) / 111.2 <= 96) ??
@@ -149,7 +205,7 @@ export default function Map({
     const ctx = el.getContext("2d");
     if (!ctx) return;
     ctx.scale(ratio, ratio);
-    ctx.globalAlpha = 0.76;
+    ctx.globalAlpha = 0.54;
     frame.lon.forEach((lon, i) => {
       if (frame.status[i] !== "active") return;
       ctx.fillStyle = markers.color(i);
@@ -157,7 +213,7 @@ export default function Map({
       ctx.arc(
         X(lon),
         Y(frame.lat[i]),
-        frame.lon.length < 100 ? 3 : 1.7,
+        frame.lon.length < 100 ? 3 : 1.35,
         0,
         Math.PI * 2,
       );
@@ -213,20 +269,36 @@ export default function Map({
             onRelease(lon, lat);
         }}
       >
+        {layers.texture && frame && grid && (
+          <foreignObject
+            width={width}
+            height={height}
+            x="0"
+            y="0"
+            pointerEvents="none"
+          >
+            <canvas
+              ref={ocean}
+              style={{ width, height }}
+              aria-label="Current texture at release depth"
+            />
+          </foreignObject>
+        )}
         <Shoreline
+          scale={sy}
           transform={`translate(${width / 2 - cx * sx},${height / 2 + cy * sy}) scale(${sx},${-sy})`}
         />
         <g className="graticule">
           {ticks(cx, width, sx).map((lon) => (
             <g key={lon} transform={`translate(${X(lon)} 0)`}>
               <path d={`M0 0V${height}`} />
-              <text x={5} y={19}>
+              <text x={5} y={height - 10}>
                 {Math.abs(lon)}°{lon < 0 ? "W" : lon > 0 ? "E" : ""}
               </text>
             </g>
           ))}
           {ticks(cy, height, sy)
-            .filter((lat) => Y(lat) > 20 && Y(lat) < height - 43)
+            .filter((lat) => Y(lat) > 40 && Y(lat) < height - 76)
             .map((lat) => (
               <g key={lat} transform={`translate(0 ${Y(lat)})`}>
                 <path d={`M0 0H${width}`} />
@@ -357,17 +429,31 @@ export default function Map({
               <>
                 <polyline
                   aria-label="Reference trajectory"
-                  stroke="#ffbf58"
+                  stroke="#ffbe67"
                   fill="none"
-                  strokeWidth="2.5"
+                  strokeWidth="3"
                   points={history
                     .map((f) => `${X(f.reference[0])},${Y(f.reference[1])}`)
                     .join(" ")}
                 />
-                <path
-                  d="M0 -8L8 0 0 8 -8 0Z"
-                  fill="#ffbf58"
-                  stroke="#462908"
+                {field &&
+                  Math.hypot(
+                    (frame.reference[0] - anchorLon) * sx,
+                    (frame.reference[1] - anchorLat) * sy,
+                  ) > 58 && (
+                    <text
+                      textAnchor="middle"
+                      className="track-label"
+                      x={X(frame.reference[0])}
+                      y={Y(frame.reference[1]) - 33}
+                    >
+                      +{history.length - 1} h
+                    </text>
+                  )}
+                <circle
+                  r="6"
+                  fill="#ffbe67"
+                  stroke="#172b36"
                   strokeWidth="1.5"
                   transform={`translate(${X(frame.reference[0])} ${Y(frame.reference[1])})`}
                 />
@@ -382,8 +468,12 @@ export default function Map({
             strokeWidth="1.6"
             fill="none"
           >
-            <circle r="10" />
-            <path d="M-15 0h8M7 0h8M0 -15v8M0 7v8" />
+            <circle r="7" fill="#0e3043" strokeWidth="3" />
+            {field && (
+              <text className="track-label" textAnchor="middle" y="30">
+                Release
+              </text>
+            )}
           </g>
         )}
         <text x={X(6.07)} y={Y(5.12)} textAnchor="middle" fontStyle="italic">
@@ -403,21 +493,21 @@ export default function Map({
           )
           .map(([name, lon, lat]) => (
             <g
-              className="port"
+              className={name === "Accra" ? "port accra" : "port"}
               key={name}
               transform={`translate(${X(lon)} ${Y(lat)})`}
             >
               <circle r="3" />
               <text
-                textAnchor={name === "Lagos" ? "start" : "end"}
-                x={name === "Lagos" ? 6 : -6}
+                textAnchor="start"
+                x={10}
                 y={name === "Lomé" || name === "Port Harcourt" ? 15 : -5}
               >
                 {name}
               </text>
             </g>
           ))}
-        <g transform={`translate(16 ${height - 18})`}>
+        <g transform={`translate(16 ${height - 56})`}>
           <path
             stroke="#f5ffff"
             fill="none"
@@ -428,6 +518,11 @@ export default function Map({
         </g>
       </svg>
       {layers.controls}
+      {layers.texture && grid === null && (
+        <div className="grid-warning" role="status">
+          Texture unavailable · Try current arrows
+        </div>
+      )}
       <div className="chart-key" aria-label="Map legend">
         <span>
           <b>⊕</b> Release
@@ -437,7 +532,12 @@ export default function Map({
         {habitats.length > 0 && <span>H · Habitat</span>}
         {layers.reference && (
           <span>
-            <b style={{ color: "#ffbf58" }}>◆</b> Reference
+            <b style={{ color: "#ffbe67" }}>━</b> Reference
+          </span>
+        )}
+        {layers.texture && grid && frame && (
+          <span>
+            <b style={{ color: "#84ede8" }}>↗</b> Current · {field?.depth} m
           </span>
         )}
         {layers.currents && (
@@ -454,6 +554,9 @@ export default function Map({
           </span>
         )}
         {frame && layers.legend}
+      </div>
+      <div className="chart-north" aria-label="North up">
+        N<Navigation2 fill="currentColor" />
       </div>
       <div className="chart-tools">
         <button

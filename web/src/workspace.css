@@ -1,0 +1,475 @@
+@font-face {
+  font-family: Manrope;
+  src: url("/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Mono;
+  src: url("/fonts/mono.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --panel: #00274c;
+  --navy: #001b35;
+  --cyan: #ffcb05;
+  --gold: #ffcb05;
+  --text: #fff;
+  --muted: #c6d8ea;
+  --line: #315576;
+  --ice: #ceeaff;
+  --pad: clamp(18px, 1.6vw, 36px);
+  font:
+    550 clamp(14px, 1vw, 19px)/1.4 Manrope,
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--navy);
+}
+header,
+footer,
+aside,
+.timeline {
+  background: var(--panel);
+}
+header {
+  justify-content: flex-start;
+  gap: 1.45rem;
+  padding: 0 var(--pad);
+  height: clamp(62px, 8dvh, 90px);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+}
+header h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  white-space: nowrap;
+  gap: 0.5rem;
+}
+header h1 svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+header > nav {
+  border: 0;
+  height: 100%;
+  gap: 0.2rem;
+  padding: 0;
+  background: none;
+}
+header > button:not(.expand),
+header > nav button {
+  background: none;
+  border-radius: 0;
+  white-space: nowrap;
+  color: var(--muted);
+  border: 0;
+  padding: 0.4em 0.65em;
+  font-weight: 700;
+}
+header > nav button {
+  height: 100%;
+  border-bottom: 2px solid transparent;
+}
+header > nav button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+header button.expand {
+  padding: 0.72em;
+  margin-left: 0.2rem;
+  background: transparent;
+}
+header .experiment {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+header .mode {
+  max-width: 13em;
+  border-radius: 0.5rem;
+  background: var(--navy);
+  font-size: 0.92em;
+  color: var(--text);
+}
+.archive,
+header time {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.archive {
+  margin-left: auto;
+  font-size: 0.84rem;
+}
+.archive:before {
+  content: "";
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--gold);
+}
+header time {
+  font:
+    0.87rem Mono,
+    monospace;
+  margin: 0;
+}
+header time svg,
+.setup svg {
+  width: 1.22em;
+  height: 1.22em;
+}
+main {
+  grid-template-columns: clamp(248px, 20vw, 382px) minmax(0, 1fr) clamp(
+      231px,
+      18.5vw,
+      360px
+    );
+  grid-template-rows: minmax(0, 1fr);
+  border: 0;
+}
+.viewer {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ocean {
+  flex: 1;
+  min-height: 0;
+}
+.timeline {
+  border-top: 1px solid var(--line);
+  padding: 0 1.15rem;
+  gap: 0.4rem;
+  min-height: calc(4.6rem + 30px);
+}
+.timeline .play,
+.primary {
+  color: var(--panel);
+}
+.primary:enabled:hover,
+.timeline .play:enabled:hover {
+  background: #ffde69;
+}
+.timeline .play {
+  padding: 0.85rem;
+}
+.timeline .play svg {
+  fill: currentColor;
+}
+.timeline input {
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  height: 6px;
+  outline-offset: 7px;
+}
+.timeline input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.timeline b {
+  font:
+    0.95rem Mono,
+    monospace;
+}
+footer {
+  min-height: calc(2.95rem + 24px);
+  padding: 0.75rem var(--pad);
+  border-top: 1px solid var(--line);
+  font:
+    0.79rem/1.55 Mono,
+    monospace;
+}
+footer span:last-child {
+  color: var(--ice);
+}
+aside {
+  padding: var(--pad);
+  scrollbar-color: #6183a3 var(--panel);
+}
+.setup {
+  border-right: 1px solid var(--line);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font:
+    0.8rem/1.4 Mono,
+    monospace;
+}
+.eyebrow svg,
+.setup h3 svg {
+  color: var(--gold);
+}
+.run-title,
+.setup h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.run-title {
+  margin: 1.1rem 0 0.2rem;
+  justify-content: space-between;
+}
+.run-title h2 {
+  font-size: 1.73rem;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+.run-title span {
+  white-space: nowrap;
+  font:
+    0.76rem Mono,
+    monospace;
+  color: var(--muted);
+}
+.setup h3 {
+  margin: 1.45rem 0 0.9rem;
+  padding-top: 1.5rem;
+}
+.setup p {
+  font-size: 0.9rem;
+  margin: 0.4rem 0 0.85rem;
+}
+.setup .release label {
+  display: block;
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0.65em;
+  cursor: text;
+}
+.setup .release input {
+  background: none;
+  border: none;
+  margin-top: 0.3rem;
+  padding: 0;
+  font:
+    0.91rem Mono,
+    monospace;
+}
+.setup .release input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.setup .release label:focus-within {
+  outline: 2px solid var(--gold);
+}
+.setup .release input:focus {
+  outline: 0;
+}
+.depth-select {
+  margin: 0.6em 0;
+}
+.depth-select > div {
+  display: flex;
+  margin-top: 0.7rem;
+  padding: 4px;
+  border-radius: 0.65rem;
+  background: var(--navy);
+  border: 1px solid var(--line);
+}
+.depth-select button {
+  flex: 1;
+  background: transparent;
+  border-color: transparent;
+  padding: 0.55rem 0;
+  font-size: 0.93rem;
+  color: var(--muted);
+}
+.depth-select button[aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #12426a;
+}
+.run-fields {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.75em;
+}
+.run-fields label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.91rem;
+}
+.run-fields input[type="number"] {
+  width: 5.7rem;
+  padding: 0.25em 0.35em;
+  text-align: right;
+  font:
+    0.93rem Mono,
+    monospace;
+  background: var(--navy);
+}
+.run-fields input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  margin: 0.3em 0 0;
+}
+.advanced {
+  margin-top: 0.8rem;
+}
+.advanced summary {
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--ice);
+  cursor: pointer;
+  padding: 0.4rem 0;
+}
+.advanced[open] summary {
+  margin-bottom: 0.7rem;
+}
+.setup form .primary,
+.predict {
+  padding: 0.95em 0.25em;
+  border-radius: 8px;
+  width: 100%;
+}
+.setup form .primary {
+  margin-top: 1rem;
+}
+.predict {
+  margin-top: 0.84em;
+  color: var(--gold);
+  background: transparent;
+  font-size: 0.93em;
+}
+.setup form .primary:disabled {
+  opacity: 1;
+  background: #ceb559;
+}
+input,
+button,
+select {
+  accent-color: var(--gold);
+}
+button:enabled:hover {
+  background-color: #16466f;
+}
+@media (max-width: 1350px) {
+  header {
+    gap: 0.7rem;
+  }
+}
+@media (max-width: 1180px) {
+  header {
+    gap: 0.5em;
+    flex-wrap: nowrap;
+  }
+  .archive {
+    display: none;
+  }
+  header time {
+    margin-left: auto;
+  }
+  header h1 {
+    font-size: 1.25rem;
+  }
+  .run-title span {
+    display: none;
+  }
+}
+@media (max-height: 860px) {
+  :root {
+    --pad: 1.15rem;
+  }
+  .setup h3 {
+    margin: 1rem 0 0.7rem;
+    padding-top: 1rem;
+  }
+  .run-title {
+    margin-top: 0.85rem;
+  }
+  .run-fields {
+    margin-top: 0.7em;
+    gap: 0.45rem;
+  }
+  .depth-select {
+    margin: 0.35rem 0;
+  }
+  .advanced {
+    margin-top: 0.45rem;
+  }
+}
+@media (max-height: 765px) {
+  :root {
+    --pad: 1rem;
+    font-size: 13px;
+  }
+  .setup form .primary,
+  .predict {
+    padding: 0.72em 0.25em;
+  }
+  .setup form .primary {
+    margin-top: 0.6rem;
+  }
+  .timeline {
+    min-height: calc(3.9rem + 29px);
+  }
+}
+@media (max-width: 949px) {
+  header {
+    height: auto;
+    padding: 1rem;
+    flex-wrap: wrap;
+  }
+  header > nav {
+    height: auto;
+  }
+  main,
+  main.present,
+  .viewer {
+    display: contents;
+  }
+  .ocean {
+    min-height: 340px;
+  }
+  .timeline {
+    padding: 0.6rem;
+    gap: 0;
+    min-height: 4.9rem;
+  }
+  .timeline input {
+    margin: 0 0.55rem;
+  }
+  .timeline b {
+    min-width: 0;
+    font-size: 0.82rem;
+  }
+  aside {
+    padding: 1.1rem;
+  }
+  footer {
+    gap: 0.8em;
+  }
+}
+@media (max-width: 500px) {
+  header {
+    gap: 0.7rem;
+  }
+  header time {
+    margin-left: 0;
+  }
+  header > nav {
+    margin-left: auto;
+  }
+  .timeline button {
+    padding: 0.32em;
+  }
+  .timeline .play {
+    padding: 0.58em;
+  }
+}

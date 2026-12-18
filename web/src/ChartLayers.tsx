@@ -16,12 +16,13 @@ const ramp = [
   "#fee838",
 ];
 const blank = { cells: [], regions: [], total: 0 };
-export function useLayers(frame: Frame | undefined) {
+export function useLayers(frame: Frame | undefined, textureAvailable = false) {
   const [layers, change] = useState({
-    currents: true,
+    currents: !textureAvailable,
+    texture: textureAvailable,
     reference: true,
     particles: true,
-    trails: true,
+    trails: !textureAvailable,
     density: false,
     hotspots: false,
     target: 0,
@@ -44,6 +45,7 @@ export function useLayers(frame: Frame | undefined) {
     key:
       | "reference"
       | "currents"
+      | "texture"
       | "particles"
       | "trails"
       | "density"
@@ -69,6 +71,13 @@ export function useLayers(frame: Frame | undefined) {
         {toggle("Particles", "particles")}
         {toggle("Trails", "trails")}
         {toggle("Density", "density")}
+        {textureAvailable && toggle("Current texture", "texture")}
+        {textureAvailable && layers.texture && (
+          <small>
+            Release depth · Brighter water indicates faster flow. Streaks
+            brighten downstream. Arrows give the speed scale.
+          </small>
+        )}
         {toggle("Reference", "reference")}{" "}
         {toggle("Stranding hotspots", "hotspots")}
         <label>
@@ -194,6 +203,7 @@ export function useLayers(frame: Frame | undefined) {
   }
   return {
     reference: layers.reference,
+    texture: layers.texture,
     currents,
     trails,
     particles,

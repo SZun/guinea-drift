@@ -1,7 +1,7 @@
 import type { Frame } from "./types";
 
 const palette = [
-  "#65f2ff",
+  "#a2fbff",
   "#e3a3ff",
   "#fff19b",
   "#9af8ad",

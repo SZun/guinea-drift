@@ -1,22 +1,28 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useImperativeHandle, type Ref } from "react";
 import { DepthLab } from "./DepthLab";
 import { Observed } from "./Observed";
 import data from "./observations.json";
 import "./field.css";
 
-export function FieldLab() {
+export function FieldLab({ predict }: { predict: Ref<() => void> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [observing, select] = useState(false);
   const [opened, show] = useState(false);
+  function open() {
+    show(true);
+    dialog.current?.showModal();
+  }
+  useImperativeHandle(
+    predict,
+    () => () => {
+      select(false);
+      open();
+    },
+    [],
+  );
   return (
     <>
-      <button
-        aria-haspopup="dialog"
-        onClick={() => {
-          show(true);
-          dialog.current?.showModal();
-        }}
-      >
+      <button aria-haspopup="dialog" onClick={open}>
         Field lab
       </button>
       <dialog className="field-lab" aria-label="Field lab" ref={dialog}>

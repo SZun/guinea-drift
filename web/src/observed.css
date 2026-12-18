@@ -1,6 +1,6 @@
 .observed {
   display: grid;
-  gap: 0.8rem;
+  gap: var(--lab-gap);
   min-width: 0;
 }
 .observed h2 {
@@ -8,7 +8,7 @@
 }
 .observed a,
 .observed summary {
-  color: var(--cyan);
+  color: var(--lab-accent);
   cursor: pointer;
 }
 .observed .comparison {
@@ -17,9 +17,9 @@
   gap: 1rem;
 }
 .comparison > div {
-  background: #061726;
+  background: var(--lab-frame);
   border: 1px solid var(--line);
-  padding: 1rem;
+  padding: var(--lab-gap);
   border-radius: 0.6rem;
 }
 .comparison svg {
@@ -29,18 +29,18 @@
 .observed output {
   display: block;
   font-size: 1.7rem;
-  color: var(--gold);
+  color: var(--lab-accent);
   font-weight: 650;
 }
 .observed label {
   display: flex;
   align-items: center;
   gap: 1rem;
-  color: var(--cyan);
+  color: var(--lab-accent);
 }
 .observed input {
   flex: 1;
-  accent-color: var(--cyan);
+  accent-color: var(--lab-accent);
 }
 .observed details {
   overflow: auto;
@@ -54,4 +54,66 @@
   .observed .comparison {
     grid-template-columns: 1fr;
   }
+}
+.observed > p {
+  color: var(--muted);
+}
+.comparison > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.comparison svg {
+  max-height: min(40dvh, 390px);
+}
+.comparison > div + div svg {
+  max-height: min(18dvh, 170px);
+}
+.comparison output + p + output {
+  color: var(--lab-ice);
+}
+.comparison > div:first-child p,
+.comparison > div:last-child p:last-child {
+  color: var(--lab-ice);
+}
+.observed table {
+  width: 100%;
+  text-align: left;
+}
+.observed summary {
+  min-height: 28px;
+}
+@media (min-width: 781px) and (max-height: 830px) {
+  .observed {
+    gap: 0.4rem;
+  }
+  .comparison svg {
+    max-height: 35dvh;
+  }
+  .comparison > div + div svg {
+    max-height: 15dvh;
+  }
+  .comparison > div {
+    gap: 0.15rem;
+  }
+  .observed output {
+    line-height: 1.15;
+  }
+}
+.comparison > div:first-child svg text {
+  font-size: clamp(18px, calc(41px - 2.4dvh), 25px);
+}
+.comparison > div:last-child svg text {
+  font-size: 16px;
+}
+.comparison svg [stroke="#ffbf58"] {
+  stroke: var(--lab-accent);
+}
+.comparison svg [fill="#ffbf58"] {
+  fill: var(--lab-accent);
+}
+.comparison svg [stroke="#73edff"] {
+  stroke: #a2fbff;
 }

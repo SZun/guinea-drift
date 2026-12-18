@@ -1,7 +1,7 @@
 .depth-lab {
   display: grid;
-  gap: 1rem;
-  line-height: 1.55;
+  gap: var(--lab-gap);
+  line-height: 1.45;
   color: var(--text);
   font-size: 1.05rem;
 }
@@ -11,24 +11,28 @@
   letter-spacing: -0.03em;
 }
 .depth-lab p {
-  max-width: 75ch;
+  max-width: 90ch;
   color: var(--muted);
 }
 .depth-lab a,
 .depth-lab [role="status"] {
-  color: var(--cyan);
+  color: var(--lab-accent);
 }
 .depth-lab [role="status"]:empty {
   display: none;
 }
 .depth-lab fieldset {
-  border: 0;
-  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--lab-frame);
+  padding: 1.3rem;
   min-width: 0;
   margin: 0;
 }
 .depth-lab legend {
-  padding: 0;
+  float: left;
+  width: 100%;
+  padding: 0 0 0.45rem;
   font-weight: 650;
 }
 .depth-lab fieldset label {
@@ -44,31 +48,34 @@
   width: 1.2rem;
   height: 1.2rem;
   padding: 0;
-  accent-color: var(--cyan);
+  accent-color: var(--lab-accent);
 }
 .depth-lab button {
+  width: auto;
+  margin: 0;
+  padding-inline: 1.5rem;
   justify-self: start;
   min-height: 44px;
 }
 .depth-lab button:not(:disabled) {
-  background: var(--cyan);
+  background: var(--lab-accent);
   color: #051626;
 }
 .depth-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-  gap: 1rem;
+  gap: var(--lab-gap);
   align-items: center;
 }
 .depth-grid svg {
   width: 100%;
   height: auto;
-  background: #051b2b;
+  display: block;
   border: 1px solid var(--line);
 }
 .depth-grid input[type="range"] {
   width: 100%;
-  accent-color: var(--cyan);
+  accent-color: var(--lab-accent);
   min-height: 32px;
   margin: 0;
 }
@@ -93,4 +100,63 @@
 .depth-grid p {
   font-size: 0.9rem;
   margin-top: 0.55rem;
+}
+.depth-lab fieldset label {
+  min-width: min(12rem, 100%);
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #6489ab;
+  background: #00274c;
+  color: white;
+}
+.depth-lab fieldset label:hover,
+.depth-lab label:has(input:checked) {
+  border-color: var(--lab-accent);
+  color: var(--lab-accent);
+  background: #12426a;
+}
+.depth-lab button:not(:disabled):hover {
+  background: #ffdf66;
+}
+.depth-lab [role="status"] {
+  border-left: 0.25rem solid var(--lab-accent);
+  padding: 0.6rem 1rem;
+  background: var(--lab-frame);
+}
+.depth-grid > div:last-child {
+  padding: 1rem;
+  border-radius: 0.6rem;
+  background: var(--lab-frame);
+  border: 1px solid var(--line);
+}
+.depth-grid label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--lab-accent);
+  white-space: nowrap;
+}
+.depth-grid input {
+  flex: 1;
+}
+.depth-lab > p:last-child {
+  max-width: none;
+  padding-top: var(--lab-gap);
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}
+@media (min-width: 850px) {
+  .depth-grid {
+    grid-template-columns: 1.75fr 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .depth-grid > div:last-child {
+    padding: 0.45rem;
+    font-size: 0.9rem;
+  }
+  .depth-lab fieldset label {
+    width: 100%;
+    margin-right: 0;
+  }
 }

@@ -1,0 +1,125 @@
+aside.inspector {
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.inspector > h2 {
+  color: white;
+  font:
+    500 0.8em/1.4 Mono,
+    monospace;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  gap: 0.8em;
+}
+.inspector > h2 svg,
+.inspector .reference-position svg,
+.inspector .displacement svg,
+.inspector .displacement strong,
+.inspector .measurement .direction {
+  color: var(--gold);
+}
+.inspector .measurement {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--navy);
+  padding: 1.12em;
+  margin: 1.35em -0.25em 0;
+}
+.inspector .measurement > div,
+.inspector .reference-position h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+}
+.inspector .measurement > div {
+  font-size: 0.84em;
+  color: var(--muted);
+}
+.inspector .measurement .direction {
+  margin-top: 0.4em;
+  font-size: 0.86em;
+}
+.inspector .measurement .lucide,
+.inspector .reference-position .lucide {
+  width: 1.23em;
+  height: 1.23em;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+.inspector .measurement strong {
+  display: block;
+  font-weight: 650;
+  font-size: 2.28em;
+  letter-spacing: -0.055em;
+  margin: 0.1em 0;
+}
+.inspector .measurement strong small {
+  font-size: 0.53em;
+  color: var(--muted);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.inspector .spread svg {
+  color: var(--ice);
+}
+.inspector .spread > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.7em;
+}
+.inspector .spread > small {
+  display: flex;
+  justify-content: space-between;
+  font:
+    0.78em Mono,
+    monospace;
+  color: var(--muted);
+}
+.inspector .reference-position {
+  margin: 1.8em 0;
+  font-size: 0.92em;
+}
+.inspector .reference-position h3 {
+  margin: 0 0 1em;
+  padding: 0;
+  border: none;
+  font-size: 1em;
+}
+.inspector .reference-position dl {
+  gap: 1em 0.4em;
+  font-size: 1em;
+}
+.inspector .reference-position dd {
+  font:
+    1em Mono,
+    monospace;
+}
+@media (max-height: 860px) {
+  .inspector .reference-position {
+    margin: 1.2em 0;
+  }
+  .inspector .reference-position dl {
+    row-gap: 0.75em;
+  }
+}
+@media (max-height: 790px) {
+  .inspector .measurement {
+    padding: 0.85em;
+    margin-top: 1em;
+  }
+  .inspector .measurement strong {
+    font-size: 2.1em;
+  }
+  .inspector .reference-position {
+    margin: 1em 0;
+  }
+}
+.inspector .compare {
+  display: flex;
+  flex-direction: column;
+}
+.inspector .compare > button:only-of-type {
+  order: -1;
+}

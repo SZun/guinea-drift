@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Play, Pause, SkipBack, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 export default function Timeline({
   index,
@@ -31,7 +37,7 @@ export default function Timeline({
   return (
     <section className="timeline" aria-label="Playback">
       <button aria-label="Restart" onClick={() => move(0)}>
-        <SkipBack />
+        <RotateCcw />
       </button>
       <button
         aria-label="Previous hour"
@@ -56,6 +62,12 @@ export default function Timeline({
       </button>
       <input
         type="range"
+        style={{
+          background:
+            "linear-gradient(to right, var(--cyan) " +
+            (index / Math.max(1, end)) * 100 +
+            "%, #7793ab 0)",
+        }}
         aria-label="Elapsed hours"
         value={index}
         max={end}

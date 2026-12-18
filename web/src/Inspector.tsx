@@ -1,13 +1,91 @@
-import type { Run, Result, Metadata } from "./types";
-import { ChartNoAxesCombined } from "lucide-react";
+import type { Run, Result, Metadata, Frame } from "./types";
+import {
+  ChartNoAxesCombined,
+  Route,
+  MoveRight,
+  LocateFixed,
+} from "lucide-react";
 import Exchange from "./Exchange";
 import { Outcomes, Comparison } from "./Outcomes";
+import CloudSpread from "./CloudSpread";
 import Depth from "./Depth";
+import "./inspector.css";
 
 function coordinate(n: number | null, axis: string) {
   return n === null
     ? "—"
     : Math.abs(n).toFixed(3) + "° " + axis[Number(n >= 0)];
+}
+function ReferenceDistance({ frame, config }: { frame: Frame; config: Run }) {
+  const east =
+    (frame.reference[0] - config.lon) * Math.cos((config.lat * Math.PI) / 180);
+  const north = frame.reference[1] - config.lat;
+  const bearing = Math.atan2(-north, east);
+  const directions = [
+    "East",
+    "Southeast",
+    "South",
+    "Southwest",
+    "West",
+    "Northwest",
+    "North",
+    "Northeast",
+  ];
+  const label =
+    east || north
+      ? directions[(Math.round((bearing * 4) / Math.PI) + 8) % 8]
+      : "";
+  return (
+    <div className="measurement displacement">
+      <div>
+        <Route />
+        Distance from release
+      </div>
+      <strong aria-label="Distance from release">
+        {frame.reference_distance_m == null ? (
+          "—"
+        ) : (
+          <>
+            {(frame.reference_distance_m / 1000).toFixed(2)} <small>km</small>
+          </>
+        )}
+      </strong>
+      <div className="direction">
+        {frame.reference_status !== "active" ? (
+          "Last position · " + frame.reference_status
+        ) : label ? (
+          <>
+            <MoveRight
+              style={{
+                transform: "rotate(" + bearing + "rad)",
+              }}
+            />
+            {label} of release
+          </>
+        ) : (
+          "At release"
+        )}
+      </div>
+    </div>
+  );
+}
+function ReferencePosition({ frame }: { frame: Frame }) {
+  return (
+    <div className="reference-position">
+      <h3>
+        <LocateFixed />
+        Reference position
+      </h3>
+      <dl>
+        <dt>Latitude</dt>
+        <dd>{coordinate(frame.reference[1], "SN")}</dd>
+        <dt>Longitude</dt>
+        <dd>{coordinate(frame.reference[0], "WE")}</dd>
+        <dt>Active</dt>
+        <dd>{frame.stats.active.toLocaleString("en-US")}</dd>
+      </dl>
+    </div>
+  );
 }
 export default function Inspector({
   pinned,
@@ -45,8 +123,18 @@ export default function Inspector({
     <aside className="inspector">
       <h2>
         <ChartNoAxesCombined />
-        Inspector
+        Measurements
       </h2>
+      {result && <Outcomes result={result} index={index} />}
+      {frame && (
+        <>
+          <ReferenceDistance frame={frame} config={config} />
+          <CloudSpread frames={result.frames} index={index} />
+          <ReferencePosition frame={frame} />
+        </>
+      )}
+      <Exchange {...{ result, meta, index, restore }} />
+      <Comparison {...{ result, index, pinned, pin }} />
       <p>
         {mode} · {config.depth_m || 0} m release
         {research && result && (
@@ -58,8 +146,6 @@ export default function Inspector({
           </span>
         )}
       </p>
-      <Exchange {...{ result, meta, index, restore }} />
-      {result && <Outcomes result={result} index={index} />}
       {research && (
         <details>
           <summary>Method &amp; data</summary>
@@ -94,7 +180,7 @@ export default function Inspector({
           <h3>Depth and support</h3>
           <p>
             With Kz above zero, a vertical random walk uses uniform draws every
-            30 s and reflects at the surface. The amber reference stays at
+            30 s and reflects at the surface. The gold reference stays at
             release depth without diffusion.
           </p>
           <p>
@@ -147,8 +233,6 @@ export default function Inspector({
       {stats && result && frame ? (
         <>
           <dl>
-            <dt>Active</dt>
-            <dd className="active">{stats.active.toLocaleString()}</dd>
             <dt>Stranded</dt>
             <dd>{stats.stranded}</dd>
             <dt>Exited</dt>
@@ -164,12 +248,6 @@ export default function Inspector({
               {coordinate(stats.lat, "SN")}
               <br />
               {coordinate(stats.lon, "WE")}
-            </dd>
-            <dt>RMS radius</dt>
-            <dd>
-              {stats.rms_m === null
-                ? "—"
-                : (stats.rms_m / 1000).toFixed(2) + " km"}
             </dd>
             <dt className="gold">◆ Reference</dt>
             <dd>{frame.reference_status}</dd>
@@ -214,7 +292,6 @@ export default function Inspector({
       ) : (
         <p>Run the simulation to inspect the cloud.</p>
       )}
-      <Comparison {...{ result, index, pinned, pin }} />
     </aside>
   );
 }

@@ -1,0 +1,166 @@
+import { useEffect, useState } from "react";
+export interface CurrentGrid {
+  depth: number;
+  sha256: string;
+  lon: number[];
+  lat: number[];
+  times: string[];
+  uv: (number | null)[][];
+}
+function locate(axis: number[], value: number) {
+  let a = 0,
+    b = axis.length - 1;
+  if (value < axis[a] || value > axis[b]) return;
+  while (b - a > 1) {
+    const m = (a + b) >> 1;
+    if (axis[m] > value) b = m;
+    else a = m;
+  }
+  return { i: a, w: (value - axis[a]) / (axis[b] - axis[a]) };
+}
+export function velocityAt(grid: CurrentGrid, time: string, factor: number) {
+  const t = locate(
+    grid.times.map((x) => Date.parse(x)),
+    Date.parse(time),
+  );
+  if (!t) return;
+  return (lon: number, lat: number) => {
+    const x = locate(grid.lon, lon),
+      y = locate(grid.lat, lat);
+    if (!x || !y) return;
+    let u = 0,
+      v = 0;
+    for (let k = 0; k <= 1; k++)
+      for (let j = 0; j <= 1; j++)
+        for (let i = 0; i <= 1; i++) {
+          const weight =
+            (i ? x.w : 1 - x.w) * (j ? y.w : 1 - y.w) * (k ? t.w : 1 - t.w);
+          if (!weight) continue;
+          const row = grid.uv[t.i + k],
+            idx = ((y.i + j) * grid.lon.length + x.i + i) * 2;
+          const east = row[idx],
+            north = row[idx + 1];
+          if (east === null || north === null) return;
+          u += weight * east;
+          v += weight * north;
+        }
+    return [u * factor, v * factor];
+  };
+}
+
+export interface FieldSpec {
+  depth: number;
+  factor: number;
+  digest: string;
+}
+export function useCurrentGrid(field?: FieldSpec) {
+  const depth = field?.depth,
+    digest = field?.digest;
+  const [grid, save] = useState<CurrentGrid | null>();
+  useEffect(() => {
+    if (
+      depth === undefined ||
+      !Number.isFinite(depth) ||
+      depth < 0 ||
+      depth > 30
+    )
+      return;
+    const controller = new AbortController();
+    fetch("/metadata/current?depth_m=" + depth, { signal: controller.signal })
+      .then(async (r) => {
+        if (!r.ok) throw Error();
+        const value: CurrentGrid = await r.json();
+        if (value.sha256 !== digest || value.depth !== depth) throw Error();
+        if (!controller.signal.aborted) save(value);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) save(null);
+      });
+    return () => controller.abort();
+  }, [depth, digest]);
+  return grid === null
+    ? null
+    : grid?.depth === depth && grid?.sha256 === digest
+      ? grid
+      : undefined;
+}
+
+// Four samples in the Shoal speed ramp, spaced by 1/3.55 m/s.
+const ramp = [
+  [4, 23, 55],
+  [8, 51, 90],
+  [7, 89, 117],
+  [18, 131, 137],
+];
+interface Bounds {
+  cx: number;
+  cy: number;
+  sx: number;
+  sy: number;
+  width: number;
+  height: number;
+}
+export function paintField(
+  canvas: HTMLCanvasElement,
+  grid: CurrentGrid,
+  time: string,
+  factor: number,
+  { cx, cy, sx, sy, width, height }: Bounds,
+) {
+  const sample = velocityAt(grid, time, factor);
+  const ratio = Math.min(2, devicePixelRatio);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !sample) return;
+  ctx.scale(ratio, ratio);
+  const point = (x: number, y: number) =>
+    sample(cx + (x - width / 2) / sx, cy - (y - height / 2) / sy);
+  const raster = document.createElement("canvas");
+  raster.width = Math.ceil(width / 6);
+  raster.height = Math.ceil(height / 6);
+  const buffer = raster.getContext("2d");
+  if (!buffer) return;
+  const image = buffer.createImageData(raster.width, raster.height);
+  for (let y = 0; y < raster.height; y++)
+    for (let x = 0; x < raster.width; x++) {
+      const v = point(x * 6 + 3, y * 6 + 3);
+      if (!v) continue;
+      const p = Math.min(2.999, Math.hypot(...v) * 3.55),
+        k = Math.floor(p),
+        index = (y * raster.width + x) * 4;
+      for (let i = 0; i < 3; i++)
+        image.data[index + i] =
+          ramp[k][i] + (ramp[k + 1][i] - ramp[k][i]) * (p - k);
+      image.data[index + 3] = 255;
+    }
+  buffer.putImageData(image, 0, 0);
+  ctx.drawImage(raster, 0, 0, raster.width * 6, raster.height * 6);
+  // Stable pseudorandom sample locations. Stroke brightness increases downstream.
+  let seed = 9182;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#84ede8";
+  for (let i = 0; i < (width * height) / 192; i++) {
+    let x = random() * width,
+      y = random() * height;
+    const mult = (12 + random() * 55) / 4,
+      alpha = (0.14 + random() * 0.54) * 0.86,
+      weight = 0.45 + random() * 0.75;
+    const v = point(x, y);
+    if (!v || (!v[0] && !v[1])) continue;
+    ctx.lineWidth = weight;
+    for (let j = 1; j <= 4; j++) {
+      const endX = x + v[0] * mult,
+        endY = y - v[1] * mult;
+      if (!point(endX, endY)) break;
+      ctx.globalAlpha = (alpha * j) / 4;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+      x = endX;
+      y = endY;
+    }
+  }
+}

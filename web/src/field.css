@@ -1,9 +1,18 @@
 dialog.field-lab {
+  --lab-ice: #ceeaff;
+  --lab-frame: #001b35;
+  --lab-accent: #ffcb05;
+  --lab-gap: clamp(0.55rem, 1.3dvh, 1rem);
+  background: #00274c;
+  border: 1px solid #547797;
+  border-radius: 1rem;
+  color: white;
+  box-shadow: 0 1.5rem 4rem #00102480;
   width: min(1120px, 96vw);
   max-width: 96vw;
   max-height: 94dvh;
-  padding: 0 clamp(0.8rem, 2vw, 2rem) 1.5rem;
-  line-height: 1.5;
+  padding: 0 clamp(0.8rem, 2vw, 2rem) var(--lab-gap);
+  line-height: 1.42;
 }
 .field-tools {
   display: flex;
@@ -11,20 +20,22 @@ dialog.field-lab {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  background: var(--navy);
+  background: #00274c;
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 1rem 0;
+  padding: var(--lab-gap) 0;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--lab-gap);
 }
 .field-tools button {
+  min-height: 38px;
+  color: var(--lab-ice);
   width: auto;
   margin: 0;
 }
 .field-lab :focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--lab-accent);
   outline-offset: 3px;
   scroll-margin-top: 7rem;
 }
@@ -41,4 +52,47 @@ dialog.field-lab {
   header time {
     display: none;
   }
+}
+.field-tools nav {
+  background: var(--lab-frame);
+}
+.field-tools > button {
+  background: #123e65;
+  border-color: #6489ab;
+}
+.field-tools button[aria-pressed="true"],
+.field-tools button:hover {
+  background: #12426a;
+  color: var(--lab-accent);
+  box-shadow: inset 0 0 0 1px var(--lab-accent);
+}
+.field-lab h3,
+.field-lab h2 {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.field-lab a {
+  color: var(--lab-ice);
+  text-underline-offset: 0.2em;
+}
+.field-lab a:hover {
+  color: var(--lab-accent);
+}
+.field-lab input[type="range"] {
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--lab-accent);
+  cursor: pointer;
+}
+.field-lab label {
+  margin-top: 0;
+}
+.field-lab svg[role="img"] {
+  background: radial-gradient(ellipse at 55% 120%, #064a74, #00274c 75%);
+  border-radius: 0.5rem;
 }

@@ -51,6 +51,7 @@ export interface Frame {
   depth_m: number[];
   status: string[];
   reference: [number, number];
+  reference_distance_m?: number | null;
   reference_status: string;
   stats: {
     lon: number | null;

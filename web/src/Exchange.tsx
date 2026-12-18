@@ -235,9 +235,10 @@ export function snapshotCopy(chart: HTMLElement) {
       node.style.setProperty(prop, paint.getPropertyValue(prop));
     }
   });
-  const pixels = chart.querySelector("canvas");
-  const layer = copy.querySelector("foreignObject");
-  if (pixels && layer) {
+  const originalLayers = chart.querySelectorAll("foreignObject");
+  copy.querySelectorAll("foreignObject").forEach((layer, i) => {
+    const pixels = originalLayers[i].querySelector("canvas");
+    if (!pixels) return;
     const image = document.createElementNS(
       "http://www.w3.org/2000/svg",
       "image",
@@ -246,7 +247,7 @@ export function snapshotCopy(chart: HTMLElement) {
     for (const key of ["x", "y", "width", "height"])
       image.setAttribute(key, layer.getAttribute(key) ?? "0");
     layer.replaceWith(image);
-  }
+  });
   copy
     .querySelectorAll(".chart-layers,.chart-tools")
     .forEach((el) => el.remove());

@@ -1,7 +1,14 @@
 import { FieldLab } from "./FieldLab";
 import { useEffect, useState, useRef } from "react";
 import type { Metadata, Run, Result } from "./types";
-import { Waves, Maximize, Minimize } from "lucide-react";
+import {
+  Waves,
+  Maximize,
+  Minimize,
+  Clock3,
+  BookOpen,
+  ChevronRight,
+} from "lucide-react";
 import Timeline from "./Timeline";
 import Inspector from "./Inspector";
 import Controls from "./Controls";
@@ -35,6 +42,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export default function App() {
+  const predict = useRef<(() => void) | null>(null);
   const [lesson, showLesson] = useState(false);
   const [research, setResearch] = useState(false);
   const [present, setPresent] = useState(false);
@@ -143,7 +151,7 @@ export default function App() {
               ? "Depth lab"
               : "Search and rescue · Passive surface markers"}
         </span>
-        <FieldLab />
+        <FieldLab predict={predict} />
         <button onClick={() => showLesson(true)}>Lessons</button>
         {lesson && (
           <Lessons
@@ -157,15 +165,23 @@ export default function App() {
             }}
           />
         )}
-        <time>{timestamp(frame?.time || config.start || meta.start)}</time>
-        <button onClick={() => setPresent(!present)}>
+        <span className="archive">Historical replay</span>
+        <time>
+          <Clock3 aria-hidden="true" />
+          {timestamp(frame?.time || config.start || meta.start)}
+        </time>
+        <button
+          className="expand"
+          title={present ? "Exit presentation" : "Present"}
+          aria-label={present ? "Exit presentation" : "Present"}
+          onClick={() => setPresent(!present)}
+        >
           {present ? <Minimize /> : <Maximize />}
-          {present ? "Exit presentation" : "Present"}
         </button>
       </header>
       <main className={present ? "present" : ""}>
         {!present && (
-          <aside>
+          <aside className="setup">
             <Controls
               research={research}
               meta={meta}
@@ -174,40 +190,57 @@ export default function App() {
               submit={() => run(config)}
               busy={busy}
             />
+            <button className="predict" onClick={() => predict.current?.()}>
+              <BookOpen /> Try a prediction <ChevronRight />
+            </button>
             {error && <p role="alert">{error}</p>}
           </aside>
         )}
-        <div className="ocean">
-          <Map
-            comparison={
-              pinned && result && pinned !== result
-                ? pinned.frames[index]
-                : undefined
-            }
-            second={
-              config.second_lon != null && config.second_lat != null
-                ? [config.second_lon, config.second_lat]
-                : undefined
-            }
-            habitats={result?.habitats}
-            memberIds={
-              config.mode === "ensemble" ? result?.member_ids : undefined
-            }
-            sourceIds={
-              config.second_lon != null ? result?.source_ids : undefined
-            }
-            frame={frame}
-            history={result?.frames.slice(0, index + 1) ?? []}
-            bounds={meta.bounds}
-            release={[
-              Number.isFinite(config.lon) ? config.lon : meta.defaults.lon,
-              Number.isFinite(config.lat) ? config.lat : meta.defaults.lat,
-            ]}
-            onRelease={(lon, lat) => {
-              setPresent(false);
-              edit({ lon, lat });
-            }}
-          />
+        <div className="viewer">
+          <div className="ocean">
+            <Map
+              field={{
+                depth: config.depth_m,
+                factor: config.current_factor ?? 1,
+                digest: meta.sha256,
+              }}
+              comparison={
+                pinned && result && pinned !== result
+                  ? pinned.frames[index]
+                  : undefined
+              }
+              second={
+                config.second_lon != null && config.second_lat != null
+                  ? [config.second_lon, config.second_lat]
+                  : undefined
+              }
+              habitats={result?.habitats}
+              memberIds={
+                config.mode === "ensemble" ? result?.member_ids : undefined
+              }
+              sourceIds={
+                config.second_lon != null ? result?.source_ids : undefined
+              }
+              frame={frame}
+              history={result?.frames.slice(0, index + 1) ?? []}
+              bounds={meta.bounds}
+              release={[
+                Number.isFinite(config.lon) ? config.lon : meta.defaults.lon,
+                Number.isFinite(config.lat) ? config.lat : meta.defaults.lat,
+              ]}
+              onRelease={(lon, lat) => {
+                setPresent(false);
+                edit({ lon, lat });
+              }}
+            />
+          </div>
+          {result && (
+            <Timeline
+              index={index}
+              end={result.frames.length - 1}
+              seek={setIndex}
+            />
+          )}
         </div>
         {!present && (
           <Inspector
@@ -226,13 +259,6 @@ export default function App() {
           />
         )}
       </main>
-      {result && (
-        <Timeline
-          index={index}
-          end={result.frames.length - 1}
-          seek={setIndex}
-        />
-      )}
       <footer>
         <span title={meta.sha256}>
           Historical {meta.source}

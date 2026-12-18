@@ -243,3 +243,25 @@ test("numeric scenario settings obey replay bounds and cohort constraints", () =
     ).toThrow();
   }
 });
+
+test("the texture and active particles both survive chart export", () => {
+  const { container } = render(
+    <div>
+      <svg>
+        <foreignObject>
+          <canvas />
+        </foreignObject>
+        <foreignObject>
+          <canvas />
+        </foreignObject>
+      </svg>
+    </div>,
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL")
+    .mockReturnValueOnce("ocean")
+    .mockReturnValueOnce("cloud");
+  const copy = snapshotCopy(container.firstElementChild as HTMLElement);
+  expect(
+    Array.from(copy.querySelectorAll("image"), (el) => el.getAttribute("href")),
+  ).toEqual(["ocean", "cloud"]);
+});

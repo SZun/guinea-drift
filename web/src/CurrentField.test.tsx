@@ -1,0 +1,87 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  cleanup,
+  renderHook,
+  waitFor,
+} from "@testing-library/react";
+import Map from "./Map";
+import { expect, it, vi } from "vitest";
+import { velocityAt, useCurrentGrid } from "./CurrentField";
+const grid = {
+  sha256: "123",
+  depth: 0,
+  lon: [-1, 0, 2],
+  lat: [1, 2],
+  times: ["2022-01-01T00:00Z", "2022-01-01T02:00Z"],
+  uv: [
+    [0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4],
+    [0, 0, 2, 2, 4, 4, 4, 4, 6, 6, null, null],
+  ],
+};
+it("interpolates chart direction and speed on nonuniform axes with the current multiplier", () => {
+  const velocity = velocityAt(grid, "2022-01-01T01:00Z", 2);
+  expect(velocity?.(-0.5, 1.5)).toEqual([4.5, 4.5]);
+  expect(velocity?.(1, 1)).toEqual([4.5, 4.5]);
+  expect(velocity?.(1, 1.5)).toBeUndefined();
+  expect(velocity?.(-2, 1.5)).toBeUndefined();
+  expect(velocityAt(grid, "2022-01-01T03:00Z", 1)).toBeUndefined();
+  expect(velocityAt(grid, grid.times[0], 1)?.(2, 2)).toEqual([4, 4]);
+  expect(velocityAt(grid, grid.times[1], 0)?.(0, 2)).toEqual([0, 0]);
+});
+
+it("requests only the current field for the release depth and supports switching layers", async () => {
+  const fetch = vi.fn(async (url: string) =>
+    Response.json(url === "/land.geojson" ? { features: [] } : grid),
+  );
+  vi.stubGlobal("fetch", fetch);
+  try {
+    const view = render(
+      <Map
+        release={[-0.2, 5.16]}
+        bounds={[-3, 3, 10, 7]}
+        field={{ depth: 0, factor: 1, digest: "123" }}
+        history={[]}
+        frame={undefined}
+        onRelease={() => {}}
+      />,
+    );
+    expect(fetch).toHaveBeenCalledWith(
+      "/metadata/current?depth_m=0",
+      expect.anything(),
+    );
+    expect(screen.getByLabelText("Current texture").matches(":checked")).toBe(
+      true,
+    );
+    expect(screen.getByLabelText("Currents").matches(":checked")).toBe(false);
+    fireEvent.click(screen.getByLabelText("Current texture"));
+    expect(screen.getByLabelText("Current texture").matches(":checked")).toBe(
+      false,
+    );
+    await screen.findByRole("alert");
+    expect(
+      view.container.querySelector(".port text")?.getAttribute("x"),
+    ).toEqual("10");
+  } finally {
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("drops mismatched grids and blocks invalid depths without an API request", async () => {
+  const request = vi.fn(async () => Response.json(grid));
+  vi.stubGlobal("fetch", request);
+  try {
+    const hook = renderHook(
+      (depth: number) => useCurrentGrid({ depth, factor: 1, digest: "wrong" }),
+      { initialProps: -1 },
+    );
+    expect(request).not.toHaveBeenCalled();
+    hook.rerender(0);
+    await waitFor(() => expect(hook.result.current).toBeNull());
+  } finally {
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});
