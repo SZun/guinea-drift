@@ -18,6 +18,9 @@ a = next(s for s in streams if s["codec_type"] == "audio")
 assert (v["width"], v["height"]) == (1920, 1080)
 assert abs(float(a["duration"]) - float(v["duration"])) < 0.1
 assert a["channels"] == 2
+assert v["avg_frame_rate"] == "30/1"
+assert int(a["sample_rate"]) == 48000
+assert abs(float(v["duration"]) - 229) < 0.05, "Expected full platform tour"
 cues = (root / "renders" / "Walkthrough.vtt").read_text().strip().split("\n\n")[1:]
 transcript = (root / "renders" / "Transcript.txt").read_text()
 end = 0

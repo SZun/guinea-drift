@@ -1,15 +1,14 @@
 """Mix neural speech and the original score. Derive caption times from audio samples."""
 
-import hashlib
 import json
 import math
 import textwrap
 from pathlib import Path
 
 import numpy as np
+from pronunciation import clip_path
 from scipy.io.wavfile import write
 from scipy.signal import resample_poly
-
 from story import chapters
 
 scenes = [(k, title, lines) for k, title, _, lines in chapters]
@@ -22,7 +21,7 @@ def stamp(t):
 
 
 def audio(line):
-    path = Path("assets") / (hashlib.sha256(line.encode()).hexdigest() + ".npy")
+    path = clip_path(line)
     return resample_poly(np.load(path), 2, 1)
 
 

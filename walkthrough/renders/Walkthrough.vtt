@@ -3,125 +3,223 @@ WEBVTT
 00:00:00.000 --> 00:00:02.000
 [Soft instrumental music begins]
 
-00:00:02.000 --> 00:00:04.700
-See that little cloud off the
-coast of Ghana?
+00:00:02.000 --> 00:00:04.600
+Where will two thousand
+markers go in a day?
 
-00:00:04.900 --> 00:00:08.300
-I'll hit play in Guinea Drift.
-Watch which way it moves.
+00:00:04.800 --> 00:00:08.400
+Here in Guinea Drift, I'll press
+play off the coast of Ghana.
 
-00:00:08.500 --> 00:00:11.500
-Over one day, the surface
-current carries it east.
+00:00:08.600 --> 00:00:13.000
+The gold path follows historical
+currents. The cloud spreads east.
 
-00:00:11.700 --> 00:00:14.700
-Would a marker thirty metres
-down go the same way?
+00:00:13.200 --> 00:00:16.200
+In presentation mode, the map
+fills the screen.
 
-00:00:15.500 --> 00:00:18.400
-Let's open the field lab and
-make a prediction.
+00:00:16.900 --> 00:00:19.200
+How much ground does that cloud cover?
 
-00:00:18.600 --> 00:00:21.200
-East, west, or neither? What
-would you pick?
+00:00:19.400 --> 00:00:23.700
+I'll turn on trails and density, then
+ask for seventy-five percent.
 
-00:00:21.400 --> 00:00:24.400
-I'll go with east. Now I'll
-click Compare depths.
+00:00:23.900 --> 00:00:27.900
+The highlighted cells contain at least
+that share of active markers.
 
-00:00:25.200 --> 00:00:28.800
-I'll pull the slider back so we can
-see how the paths split.
+00:00:28.100 --> 00:00:32.100
+This is a classroom exercise. Never
+use it to guide a rescue.
 
-00:00:29.000 --> 00:00:32.900
-Same starting point, same day. All
-we've changed is the depth.
+00:00:32.800 --> 00:00:36.500
+Switch to Research. On the left we
+control the experiment.
 
-00:00:33.100 --> 00:00:36.400
-The solid line is the surface
-marker. It heads east.
+00:00:36.700 --> 00:00:40.900
+Choose a time step and a method for
+calculating each new position.
 
-00:00:36.600 --> 00:00:40.400
-At ten metres, the dashed line goes
-east too, but not as far.
+00:00:41.100 --> 00:00:45.400
+On the right, we can trace the currents to
+the model that produced them.
 
-00:00:41.100 --> 00:00:44.800
-Now look just left of the white dot.
-There's the third marker.
+00:00:46.100 --> 00:00:50.500
+Here a test particle makes one orbit.
+Shorter steps reduce the error.
 
-00:00:45.000 --> 00:00:48.900
-At thirty metres, it actually ended up
-west of where we started.
+00:00:50.700 --> 00:00:55.200
+Spatial covariance tells us how east and
+north offsets vary together.
 
-00:00:49.100 --> 00:00:52.600
-So my guess was wrong. How could we
-check the model itself?
+00:00:55.400 --> 00:00:58.600
+Below it, we can read the
+current in both directions.
 
-00:00:53.300 --> 00:00:57.100
-I'll switch to Real Drifter. This is
-a different day off Ghana.
+00:00:59.300 --> 00:01:03.300
+I'll pin the surface run so we can
+compare it with another release.
 
-00:00:57.300 --> 00:01:00.300
-Here we have positions from a
-real research buoy.
+00:01:03.500 --> 00:01:07.000
+Let's start ten metres down and
+allow vertical mixing.
 
-00:01:00.500 --> 00:01:03.600
-Let's start the model exactly
-where the buoy was.
+00:01:07.200 --> 00:01:09.700
+The new cloud spreads over a wider area.
 
-00:01:04.300 --> 00:01:08.800
-Six hours in, the two positions are only
-about two kilometres apart.
+00:01:09.900 --> 00:01:14.000
+After a day, the two centres are nearly
+thirteen kilometres apart.
 
-00:01:09.000 --> 00:01:12.000
-Keep an eye on the solid line.
-That's the buoy.
+00:01:14.800 --> 00:01:18.900
+Now switch to marine plastic. I'll
+use two sources near Ghana.
 
-00:01:12.200 --> 00:01:16.300
-See how it bends north? The dashed
-model track keeps going east.
+00:01:19.100 --> 00:01:23.300
+A hundred kilograms enter in batches,
+with a small push from wind.
 
-00:01:16.500 --> 00:01:20.400
-By the end of the day, they're nearly
-seventeen kilometres apart.
+00:01:23.500 --> 00:01:26.300
+Watch the released mass climb
+every four hours.
 
-00:01:21.100 --> 00:01:25.400
-Is that any good? Let's compare it with
-leaving the marker at the start.
+00:01:26.500 --> 00:01:30.900
+Only a fifth of a kilogram stranded.
+Missing data count separately.
 
-00:01:25.600 --> 00:01:28.200
-That would put us forty-one
-kilometres away.
+00:01:31.600 --> 00:01:35.500
+For fish larvae, we can change when
+settlement becomes possible.
 
-00:01:28.400 --> 00:01:31.000
-The model came closer. But
-there's a catch.
+00:01:35.700 --> 00:01:40.300
+Follow the first row. Most larvae from
+site A settle in habitat one.
 
-00:01:31.200 --> 00:01:34.000
-The buoy had lost its
-underwater drag device.
+00:01:40.500 --> 00:01:44.500
+Far fewer get there from site B.
+These are illustrative rules.
 
-00:01:34.200 --> 00:01:37.800
-Wind could push it in ways this
-simulation doesn't capture.
+00:01:45.200 --> 00:01:48.800
+What if the current were twenty
+percent weaker, or stronger?
 
-00:01:38.500 --> 00:01:42.300
-Back in the depth lesson, I'll
-download the Python exercise.
+00:01:49.000 --> 00:01:52.800
+The three groups separate. Each
+group also spreads by itself.
 
-00:01:42.500 --> 00:01:45.200
-Try adding ten metres to the
-list of depths.
+00:01:53.000 --> 00:01:57.000
+Here the separation between groups is
+bigger than the spread within.
 
-00:01:45.400 --> 00:01:49.100
-Before you run it, ask a partner
-where the marker will end up.
+00:01:57.800 --> 00:02:01.700
+Save the chart, export tracks, or
+take the data into Python.
 
-00:01:49.300 --> 00:01:52.900
-What would you change to test that
-prediction on another day?
+00:02:01.900 --> 00:02:05.700
+I'll save the run settings and load
+them back into Guinea Drift.
 
-00:01:53.600 --> 00:01:56.000
+00:02:06.500 --> 00:02:09.900
+There's a separate Python tool
+for ocean model files.
+
+00:02:10.100 --> 00:02:14.200
+Here it converts a small synthetic test
+case from the ROMS format.
+
+00:02:15.000 --> 00:02:18.100
+For a class, choose from ten
+guided experiments.
+
+00:02:18.300 --> 00:02:21.900
+Would four times the diffusivity
+give four times the radius?
+
+00:02:22.100 --> 00:02:25.300
+Load the settings, run the
+model, and test that idea.
+
+00:02:25.500 --> 00:02:29.300
+Going from five to twenty roughly
+doubles the radius here.
+
+00:02:30.100 --> 00:02:34.100
+Lesson five isolates a tide.
+Slide forward three hours.
+
+00:02:34.300 --> 00:02:38.100
+The marker moved east. Three hours
+later it's back at the start.
+
+00:02:38.900 --> 00:02:42.800
+Now let's return to that cloud off
+Ghana. Open the field lab.
+
+00:02:43.000 --> 00:02:46.700
+Does the current go east thirty
+metres down? I'll predict yes.
+
+00:02:47.500 --> 00:02:51.000
+Same place, same day. All we're
+changing here is depth.
+
+00:02:51.200 --> 00:02:55.500
+The surface marker heads east. At ten
+metres it travels less far.
+
+00:02:55.700 --> 00:02:59.800
+Look left of the white dot. The deepest
+marker actually went west.
+
+00:03:00.600 --> 00:03:03.300
+Can we check the model against
+a real buoy?
+
+00:03:03.500 --> 00:03:07.100
+This is a different day. I'll start
+at the observed position.
+
+00:03:07.900 --> 00:03:11.000
+Six hours in, they're about
+two kilometres apart.
+
+00:03:11.200 --> 00:03:14.500
+The buoy bends north. The
+model keeps going east.
+
+00:03:14.700 --> 00:03:17.700
+The final gap is nearly
+seventeen kilometres.
+
+00:03:17.900 --> 00:03:21.200
+Leaving the marker at the start
+would miss by forty-one.
+
+00:03:21.400 --> 00:03:25.100
+The buoy had lost its drag device,
+so wind could matter here.
+
+00:03:25.900 --> 00:03:29.200
+Back in the depth lesson,
+download the Python notebook.
+
+00:03:29.400 --> 00:03:32.300
+I'll add ten metres to the
+list and run the loop.
+
+00:03:32.500 --> 00:03:37.100
+Two positive changes and one negative.
+We reproduced the reversal.
+
+00:03:37.300 --> 00:03:41.900
+Now change the duration. Does the answer
+hold after just twelve hours?
+
+00:03:42.100 --> 00:03:46.000
+All three are east. When you stop the
+clock changes the answer.
+
+00:03:46.800 --> 00:03:49.000
 [Music fades]

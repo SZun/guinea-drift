@@ -1,5 +1,5 @@
-# Which way will it go?
+# Guinea Drift ocean transport lab
 
-Use the actual production interface throughout. Capture each hourly browser state, including all three depth tracks and the NOAA comparison. Drive the pointer from measured control bounds. Hold long enough for viewers to read a measurement, and zoom in when an endpoint is difficult to distinguish. Keep the chronology of clicks and collapse only computation delays. The two experiments concern different days.
+The film introduces the working platform through real browser captures of Explore, Research, all four experiments, comparisons and exports. It then opens the guided experiments and Field lab. The Python sections show code and output from running the repository's own notebook and importer. The ROMS input is synthetic.
 
-Use 1920 × 1080 at 30 fps. Keep a dedicated high-contrast caption band below the application, use integrated spoken descriptions, soft music under the voice, and an offline, keyboard-operable player with chapter links. Voice synthesis runs locally using Kokoro. No recordings or research data are submitted to external services.
+Keep the map above a separate caption band. Use the cursor to direct attention to the measurement under discussion. Record speech locally, with music below the voice and descriptions integrated into the narration. Include English captions, a descriptive transcript, and a keyboard-operable offline player. Render at 1920 × 1080 and 30 frames per second.

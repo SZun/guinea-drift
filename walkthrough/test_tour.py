@@ -1,0 +1,39 @@
+import unittest
+
+from story import chapters
+
+
+class Tour(unittest.TestCase):
+    def test_coverage(self):
+        keys = {c[0] for c in chapters}
+        self.assertFalse(
+            {
+                "map",
+                "layers",
+                "research",
+                "checks",
+                "compare",
+                "debris",
+                "larvae",
+                "ensemble",
+                "exchange",
+                "lessons",
+                "tide",
+                "question",
+                "depth",
+                "buoy",
+                "paths",
+                "python",
+                "roms",
+            }
+            - keys
+        )
+        self.assertEqual(len(keys), len(chapters))
+        self.assertTrue(any("buoy" in line for *_, lines in chapters for line in lines))
+
+    def test_speech(self):
+        from pronunciation import spoken
+
+        self.assertEqual(spoken("ðə bˈɔɪ hæd"), "ðə bˈuːi hæd")
+        self.assertEqual(spoken("ðə bˈɔɪ."), "ðə bˈuːi.")
+        self.assertEqual(spoken("dɹˈɪft"), "dɹˈɪft")

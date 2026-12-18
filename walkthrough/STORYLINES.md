@@ -1,3 +1,5 @@
-# A prediction you can test
+# Where do the markers go?
 
-The selected classroom mystery now happens entirely in the application. Follow playback on the main map, commit to a prediction in Field lab, replay the three depths, question the surprising result with a real drifter, then take the exercise into Python. The alternate buoy documentary and model-development tour remain outside this cut.
+Begin with one release off Ghana. Follow the cloud, measure its spread, then change release depth and enable vertical mixing. Carry the same questions into a plastic mass budget, habitat connectivity and a test of current strength. Save the experiment and reopen it before introducing another source of model currents.
+
+Move from a research question to a classroom prediction. Replay three depths together, then compare a separate surface simulation with a NOAA drifter. End in the notebook by changing the duration from 24 to 12 hours. The deepest marker ends west of the start at 24 hours and east of it at 12 hours.

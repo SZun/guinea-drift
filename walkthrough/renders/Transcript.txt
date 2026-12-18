@@ -1,58 +1,110 @@
-Guinea Drift — Which way will it go?
+Guinea Drift — Ocean transport lab
 Descriptive transcript · English
 
-0:00  Follow the current
-Visual description — The cursor presses Play on the map off Accra. The time counter advances and a group of simulated markers moves to the right.
+0:00  Explore the Gulf of Guinea
+Visual description — Explore shows a release off Accra. The clock advances from zero to 24 hours. A presentation view expands the map.
 [Soft instrumental music begins]
-See that little cloud off the coast of Ghana?
-I'll hit play in Guinea Drift. Watch which way it moves.
-Over one day, the surface current carries it east.
-Would a marker thirty metres down go the same way?
+Where will two thousand markers go in a day?
+Here in Guinea Drift, I'll press play off the coast of Ghana.
+The gold path follows historical currents. The cloud spreads east.
+In presentation mode, the map fills the screen.
 
-0:15  Make a prediction
-Visual description — The Field lab button opens the Depth lesson. The narrator selects East and presses Compare depths.
-Let's open the field lab and make a prediction.
-East, west, or neither? What would you pick?
-I'll go with east. Now I'll click Compare depths.
+0:16  Search and rescue
+Visual description — In this teaching simulation, the Layers menu enables arrows, trails, density and hotspots. Focus active cloud enlarges a half-kilometre grid.
+How much ground does that cloud cover?
+I'll turn on trails and density, then ask for seventy-five percent.
+The highlighted cells contain at least that share of active markers.
+This is a classroom exercise. Never use it to guide a rescue.
 
-0:25  Three releases
-Visual description — The hour slider moves back to hour one and advances again. The chart and coordinate table update together.
-I'll pull the slider back so we can see how the paths split.
-Same starting point, same day. All we've changed is the depth.
-The solid line is the surface marker. It heads east.
-At ten metres, the dashed line goes east too, but not as far.
+0:32  Research controls
+Visual description — Research exposes release time, spread, random seed, depth, time step, current factor and a choice of integrator. Method and data identifies the current archive.
+Switch to Research. On the left we control the experiment.
+Choose a time step and a method for calculating each new position.
+On the right, we can trace the currents to the model that produced them.
 
-0:41  Check the result
-Visual description — The view moves closer to the white release point and the 30 m marker, then across to the longitude table.
-Now look just left of the white dot. There's the third marker.
-At thirty metres, it actually ended up west of where we started.
-So my guess was wrong. How could we check the model itself?
+0:46  Check the numerics
+Visual description — Numerical checks lists errors for a controlled circular orbit. Spatial covariance reports east and north variances. A nearby velocity sample has two components.
+Here a test particle makes one orbit. Shorter steps reduce the error.
+Spatial covariance tells us how east and north offsets vary together.
+Below it, we can read the current in both directions.
 
-0:53  A buoy off Ghana
-Visual description — Real drifter opens a separate 21 May 2022 case. The slider returns to the shared starting point.
-I'll switch to Real Drifter. This is a different day off Ghana.
-Here we have positions from a real research buoy.
-Let's start the model exactly where the buoy was.
+0:59  Pin and compare runs
+Visual description — The surface run stays pinned. The next run starts at 10 metres with vertical diffusivity of 0.001 square metres per second. The comparison shows the same hour.
+I'll pin the surface run so we can compare it with another release.
+Let's start ten metres down and allow vertical mixing.
+The new cloud spreads over a wider area.
+After a day, the two centres are nearly thirteen kilometres apart.
 
-1:04  Where the paths split
-Visual description — The slider advances through hours 6, 12 and 24. The solid observed track finishes northwest of the dashed simulated track.
-Six hours in, the two positions are only about two kilometres apart.
-Keep an eye on the solid line. That's the buoy.
-See how it bends north? The dashed model track keeps going east.
-By the end of the day, they're nearly seventeen kilometres apart.
+1:14  Marine plastic
+Visual description — The Volta preset and a second release share 100 illustrative kilograms. A four-hour interval produces batches. The table separates stranded mass from missing data.
+Now switch to marine plastic. I'll use two sources near Ghana.
+A hundred kilograms enter in batches, with a small push from wind.
+Watch the released mass climb every four hours.
+Only a fifth of a kilogram stranded. Missing data count separately.
 
-1:21  Measure the miss
-Visual description — The distance panel reads 16.95 km for model separation and 41.04 km for the stationary baseline. The note below describes the missing drogue.
-Is that any good? Let's compare it with leaving the marker at the start.
-That would put us forty-one kilometres away.
-The model came closer. But there's a catch.
-The buoy had lost its underwater drag device.
-Wind could push it in ways this simulation doesn't capture.
+1:31  Fish larvae
+Visual description — Biological settings include settlement readiness, mortality, lifetime and habitat size. The connectivity table has spawning sites in rows and habitats in columns.
+For fish larvae, we can change when settlement becomes possible.
+Follow the first row. Most larvae from site A settle in habitat one.
+Far fewer get there from site B. These are illustrative rules.
 
-1:38  Try another depth
-Visual description — The cursor returns to the Depth lesson, downloads 03_depth.ipynb and resets the prediction form. The main map remains available.
-Back in the depth lesson, I'll download the Python exercise.
-Try adding ten metres to the list of depths.
-Before you run it, ask a partner where the marker will end up.
-What would you change to test that prediction on another day?
+1:45  Uncertainty lab
+Visual description — Three groups experience 80, 100 and 120 percent of the historical current. The table reports the mean position of each group.
+What if the current were twenty percent weaker, or stronger?
+The three groups separate. Each group also spreads by itself.
+Here the separation between groups is bigger than the spread within.
+
+1:57  Save and reproduce
+Visual description — Save and export offers CSV, GeoJSON, PNG, a report, NetCDF and run JSON. Loading the saved JSON restores the experiment settings.
+Save the chart, export tracks, or take the data into Python.
+I'll save the run settings and load them back into Guinea Drift.
+
+2:06  Bring in another ocean model
+Visual description — The separate Python importer converts a synthetic ROMS history file to NetCDF. The grid has two times, three depths and five rows and columns.
+There's a separate Python tool for ocean model files.
+Here it converts a small synthetic test case from the ROMS format.
+
+2:15  Ten guided experiments
+Visual description — Lessons opens a selector with ten experiments. Increase diffusion includes a prediction and a discussion prompt. The radius rises from 1.35 to 2.71 kilometres after increasing diffusivity.
+For a class, choose from ten guided experiments.
+Would four times the diffusivity give four times the radius?
+Load the settings, run the model, and test that idea.
+Going from five to twenty roughly doubles the radius here.
+
+2:30  An idealized tide
+Visual description — The phase slider advances from zero through three to six hours. Eastward displacement rises and returns to zero in a separate idealized tide.
+Lesson five isolates a tide. Slide forward three hours.
+The marker moved east. Three hours later it's back at the start.
+
+2:38  Make a prediction
+Visual description — Field lab opens the Depth lesson. The narrator picks East and presses Compare depths.
+Now let's return to that cloud off Ghana. Open the field lab.
+Does the current go east thirty metres down? I'll predict yes.
+
+2:47  Compare three depths
+Visual description — The chart animates from hour one. A solid surface path and a dashed 10 metre path extend right. The 30 metre marker finishes just left of the release.
+Same place, same day. All we're changing here is depth.
+The surface marker heads east. At ten metres it travels less far.
+Look left of the white dot. The deepest marker actually went west.
+
+3:00  A buoy off Ghana
+Visual description — Real drifter loads the NOAA observations from May 21, 2022. The model and the observed track start together.
+Can we check the model against a real buoy?
+This is a different day. I'll start at the observed position.
+
+3:07  Where the paths split
+Visual description — The solid observed track bends north of the dashed model track. Final separation is 16.95 kilometres compared with a stationary baseline of 41.04 kilometres.
+Six hours in, they're about two kilometres apart.
+The buoy bends north. The model keeps going east.
+The final gap is nearly seventeen kilometres.
+Leaving the marker at the start would miss by forty-one.
+The buoy had lost its drag device, so wind could matter here.
+
+3:25  Run your own Python experiment
+Visual description — The Depth lesson downloads 03_depth.ipynb. In the notebook loop, 10 is inserted between 0 and 30. Execution returns two positive longitude changes and one negative change. At 12 hours, all three are positive.
+Back in the depth lesson, download the Python notebook.
+I'll add ten metres to the list and run the loop.
+Two positive changes and one negative. We reproduced the reversal.
+Now change the duration. Does the answer hold after just twelve hours?
+All three are east. When you stop the clock changes the answer.
 [Music fades]
