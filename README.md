@@ -1,17 +1,14 @@
 # ![Guinea Drift — Ocean transport off the coast of Ghana. Three modeled trajectories from a common release at 0, 10 and 30 metres.](docs/media/guinea-drift.svg)
 
 <p align="center">
-  <a href="#try-the-depth-lesson"><strong>Try the depth lesson</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/SZun/guinea-drift/raw/refs/heads/main/walkthrough/renders/Walkthrough.mp4"><strong>▶ Watch the tour · 3:49</strong></a> &nbsp; · &nbsp;
   <a href="#run-locally"><strong>Run locally</strong></a> &nbsp; · &nbsp;
-  <a href="docs/observations.md"><strong>Check the buoy data</strong></a> &nbsp; · &nbsp;
-  <a href="docs/methods.md"><strong>Read the methods</strong></a>
+  <a href="#research-workflow"><strong>Research</strong></a> &nbsp; · &nbsp;
+  <a href="#try-the-depth-lesson"><strong>Teaching</strong></a> &nbsp; · &nbsp;
+  <a href="docs/methods.md"><strong>Methods</strong></a>
 </p>
 
-**If a marker at the surface drifts east, will one 30 metres down follow it?** Guinea Drift lets students make a prediction, replay a day of historical currents off Accra, and check their reasoning against a model. A second exercise asks how well the model follows a real buoy.
-
-**[Watch the 1 min 56 s walkthrough](https://github.com/SZun/guinea-drift/raw/refs/heads/main/walkthrough/renders/Walkthrough.mp4)** · [Descriptive transcript](walkthrough/renders/Transcript.txt) · [Captions](walkthrough/renders/Walkthrough.vtt) · [Offline player](walkthrough/README.md)
-
-Explore the [chart and controls](docs/interface.md) in the browser without writing code. Then change one input in [Python](notebooks/03_depth.ipynb) and ask a partner to reproduce the result.
+**Where do 2,000 markers go in a day off the coast of Ghana?** Guinea Drift is an interactive ocean transport lab built with OpenDrift and historical HYCOM currents. Follow a release near Accra, change the physics, and compare the model with a NOAA drifter.
 
 ![Guinea Drift showing the release off Accra, 2,000 simulated markers, the reference trajectory and the 24-hour timeline.](docs/media/workspace.png)
 
@@ -19,6 +16,38 @@ Explore the [chart and controls](docs/interface.md) in the browser without writi
 
 > [!IMPORTANT]
 > This independent educational project uses historical model output. It provides no operational forecasts, rescue guidance, or emergency advice.
+
+[Film chapters and offline player](walkthrough/README.md) &nbsp; · &nbsp; [Descriptive transcript](walkthrough/renders/Transcript.txt) &nbsp; · &nbsp; [English captions](walkthrough/renders/Walkthrough.vtt)
+
+## Four experiments, one current field
+
+| Experiment | Question for the group | What to change |
+| --- | --- | --- |
+| Passive rescue drift | How can a cloud widen while its center moves east? | Release spread and diffusivity |
+| Marine plastic | How much of a hypothetical release remains afloat? | Windage, source location and release interval |
+| Fish larvae | Which spawning sites connect to each habitat? | Settlement timing and mortality |
+| Uncertainty | How much spread comes from changing the current strength? | Range of current multipliers |
+
+[Four-mode walkthrough](docs/platform.md) · [Ten classroom activities](docs/lessons.md) · [Measured results](docs/labs-validation.md)
+
+## Research workflow
+
+In **Explore**, use the [chart controls](docs/interface.md) to set a release and replay it hour by hour. Switch to **Research** to inspect the source grid, change the integration method and time step, or examine how the cloud spreads along each axis.
+
+### What changes when the water mixes vertically?
+
+1. Run the default surface experiment. Select **Pin run** in Measurements.
+2. Set **Depth** to 10 m and **Vertical Kz** to 0.001 m²/s. Keep seed 212 and run again.
+3. Compare both clouds at hour 24. Their centers are **12.58 km apart**. The root mean square radius grows from 2.52 km to 6.61 km among active markers.
+
+This comparison changes both depth and mixing. To isolate mixing, pin the 10 m run, set Kz to zero and repeat at 10 m.
+
+| To investigate | Open |
+| --- | --- |
+| How the integration step affects error | Research → Numerical checks · [Controlled tests](docs/validation.md) |
+| How far the cloud spreads east and north | Research → Spatial covariance · [Model assumptions](docs/methods.md) |
+| How to share a reproducible run | Save & export → Run JSON · [Track and field exports](docs/platform.md#replay-and-export) |
+| How to use another circulation model | [ROMS history importer for Python](docs/roms.md) |
 
 ## Try the depth lesson
 
@@ -37,7 +66,7 @@ All three markers started at 0.200° W, 5.160° N on 8 May at 09 UTC. Each staye
 | 10 m | 0.071° E | 30.19 km | Mostly east |
 | 30 m | 0.213° W | 1.43 km | Slightly west |
 
-The deepest marker finished west of the release. Its small displacement is less than the distance between neighboring longitude grid points. Try another location before drawing a regional conclusion.
+**Does the answer depend on when you stop?** Set `depths = [0, 10, 30]` in the [Python exercise](notebooks/03_depth.ipynb). At 12 hours, all three markers are east of the release. At 24 hours, the deepest marker finishes west of it. Its small displacement is less than the distance between neighboring longitude grid points. Try another location before drawing a regional conclusion.
 
 [Reproduce the experiment](docs/depth.md) · [Edit the notebook](notebooks/03_depth.ipynb)
 
@@ -47,6 +76,8 @@ The deepest marker finished west of the release. Its small displacement is less 
 
 **Field lab → Real drifter** follows [NOAA buoy 300234066891220](data/observed.csv) off Ghana on 21–22 May 2022. Start the simulated marker at the first observed position. At each hour, compare its distance from the buoy with the distance you would get by leaving it at the start.
 
+![Distance to the observed drifter over 24 hours. The surface model finishes 16.95 km away and the stationary baseline 41.04 km away.](docs/media/separation.svg)
+
 | Distance from the observed buoy | 6 hours | 12 hours | 24 hours |
 | --- | ---: | ---: | ---: |
 | Following HYCOM surface currents | 2.14 km | 4.84 km | **16.95 km** |
@@ -55,17 +86,6 @@ The deepest marker finished west of the release. Its small displacement is less 
 The model came closer than the stationary baseline, but it carried the marker too far east and too little north. The buoy had lost its underwater drag device. Direct wind slip could matter here. One track cannot establish forecast skill, and independence from the assimilated observations is unverified.
 
 [Observation sources and reproduction steps](docs/observations.md) · [Hourly comparison data](web/src/observations.json)
-
-## Four experiments, one current field
-
-| Experiment | Question for the group | What to change |
-| --- | --- | --- |
-| Passive rescue drift | How can a cloud widen while its center moves east? | Release spread and diffusivity |
-| Marine plastic | How much of a hypothetical release remains afloat? | Windage, source location and release interval |
-| Fish larvae | Which spawning sites connect to each habitat? | Settlement timing and mortality |
-| Uncertainty | How much spread comes from changing the current strength? | Range of current multipliers |
-
-[Four-mode walkthrough](docs/platform.md) · [Ten classroom activities](docs/lessons.md) · [Measured results](docs/labs-validation.md)
 
 ## Run locally
 
