@@ -183,3 +183,32 @@ it("keeps the displayed depth accurate after a failed change and retries in plac
     vi.unstubAllGlobals();
   }
 });
+
+it("does not present a previous map as currents for a time outside the archive", async () => {
+  const context = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(null);
+  vi.stubGlobal("fetch", async (url: string) =>
+    Response.json(url === "/land.geojson" ? { features: [] } : grid),
+  );
+  const chart = (time: string) => (
+    <Map
+      release={[-0.2, 5.16]}
+      bounds={[-3, 3, 10, 7]}
+      field={{ time, depth: 0, factor: 1, digest: "123" }}
+      history={[]}
+      frame={undefined}
+      onRelease={() => {}}
+    />
+  );
+  try {
+    const view = render(chart(grid.times[0]));
+    await screen.findByLabelText("Current texture at 0 m");
+    view.rerender(chart("2022-01-02T00:00Z"));
+    expect(screen.queryByLabelText("Current texture at 0 m")).toBeNull();
+  } finally {
+    context.mockRestore();
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});

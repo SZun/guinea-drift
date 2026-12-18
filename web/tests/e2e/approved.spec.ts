@@ -163,3 +163,66 @@ test("depth changes keep the same painted map until verified currents arrive", a
   expect((await pixels()) === surface).toBe(true);
   expect(await original!.evaluate((c) => c.isConnected)).toBe(true);
 });
+
+test("depth switches never clear the visible ocean or expose an unfinished field", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
+    timeout: 45000,
+  });
+  const texture = page.getByLabel("Current texture at 0 m");
+  await expect(texture).toBeVisible();
+  const monitor = await texture.evaluateHandle((canvas: HTMLCanvasElement) => {
+    const report = { resets: 0, partialPaints: 0, blankFrames: 0, frames: 0 };
+    // Assigning even the same width or height discards every canvas pixel.
+    const observer = new MutationObserver(
+      (records) => (report.resets += records.length),
+    );
+    observer.observe(canvas, {
+      attributes: true,
+      attributeFilter: ["width", "height"],
+    });
+    const ctx = canvas.getContext("2d")!;
+    const stroke = ctx.stroke.bind(ctx);
+    ctx.stroke = () => {
+      report.partialPaints++;
+      stroke();
+    };
+    let frame = 0;
+    const inspect = () => {
+      const { width, height } = canvas;
+      const pixels = ctx.getImageData(
+        width * 0.3,
+        height * 0.72,
+        width * 0.4,
+        height * 0.1,
+      ).data;
+      let bright = 0;
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i + 1] > 131) bright++;
+      if (!canvas.isConnected || !canvas.checkVisibility() || bright === 0)
+        report.blankFrames++;
+      report.frames++;
+      frame = requestAnimationFrame(inspect);
+    };
+    inspect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      ctx.stroke = stroke;
+      return report;
+    };
+  });
+  for (const m of [10, 30, 0, 30, 10, 0]) {
+    await page.getByRole("button", { name: m + " m", exact: true }).click();
+    await expect(
+      page.getByLabel("Current texture at " + m + " m"),
+    ).toBeVisible();
+    expect((await sampleWater(page)).streaks).toBeGreaterThan(0);
+  }
+  const report = await monitor.evaluate((stop) => stop());
+  expect(report.frames).toBeGreaterThan(6);
+  expect(report).toMatchObject({ resets: 0, partialPaints: 0, blankFrames: 0 });
+});

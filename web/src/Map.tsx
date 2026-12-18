@@ -158,9 +158,15 @@ export default function Map({
     if (land !== undefined && (grid || failed)) onReady?.();
   }, [land, grid, failed, onReady]);
   const ocean = useRef<HTMLCanvasElement>(null);
+  const [oceanBuffer] = useState(() => document.createElement("canvas"));
   const factor = field?.factor,
     time = frame?.time ?? field?.time;
-  const showTexture = layers.texture && !!time && !!grid;
+  const showTexture =
+    layers.texture &&
+    !!time &&
+    !!grid &&
+    Date.parse(time) >= Date.parse(grid.times[0]) &&
+    Date.parse(time) <= Date.parse(grid.times[grid.times.length - 1]);
   const [west, south, east, north] = bounds;
   const container = useRef<HTMLDivElement>(null);
   const [[width, height], setSize] = useState<Point>([800, 500]);
@@ -201,7 +207,7 @@ export default function Map({
   const Y = (lat: number) => height / 2 - (lat - cy) * sy;
   useLayoutEffect(() => {
     if (!ocean.current || !grid || !time || factor === undefined) return;
-    paintField(ocean.current, grid, time, factor, {
+    paintField(ocean.current, oceanBuffer, grid, time, factor, {
       width,
       height,
       sx,
@@ -209,7 +215,19 @@ export default function Map({
       cx,
       cy,
     });
-  }, [width, height, sx, sy, cx, cy, time, factor, grid, layers.texture]);
+  }, [
+    width,
+    height,
+    sx,
+    sy,
+    cx,
+    cy,
+    time,
+    factor,
+    grid,
+    layers.texture,
+    oceanBuffer,
+  ]);
   const markers = markerLayers(frame, comparison, sourceIds, memberIds, X, Y);
   const km =
     [100, 50, 20, 10, 5, 2, 1, 0.5, 0.2].find((d) => (d * sy) / 111.2 <= 96) ??

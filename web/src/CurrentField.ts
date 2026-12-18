@@ -122,27 +122,32 @@ interface Bounds {
   height: number;
 }
 export function paintField(
-  canvas: HTMLCanvasElement,
+  visible: HTMLCanvasElement,
+  buffer: HTMLCanvasElement,
   grid: CurrentGrid,
   time: string,
   factor: number,
   { cx, cy, sx, sy, width, height }: Bounds,
 ) {
   const sample = velocityAt(grid, time, factor);
+  const target = visible.getContext("2d");
+  if (!sample || !target) return;
+  // Render both speed and streaks offscreen. Resizing a canvas, even to
+  // its current size, discards its contents immediately.
   const ratio = Math.min(2, devicePixelRatio);
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  const ctx = canvas.getContext("2d");
-  if (!ctx || !sample) return;
+  buffer.width = Math.round(width * ratio);
+  buffer.height = Math.round(height * ratio);
+  const ctx = buffer.getContext("2d");
+  if (!ctx) return;
   ctx.scale(ratio, ratio);
   const point = (x: number, y: number) =>
     sample(cx + (x - width / 2) / sx, cy - (y - height / 2) / sy);
   const raster = document.createElement("canvas");
   raster.width = Math.ceil(width / 6);
   raster.height = Math.ceil(height / 6);
-  const buffer = raster.getContext("2d");
-  if (!buffer) return;
-  const image = buffer.createImageData(raster.width, raster.height);
+  const rasterContext = raster.getContext("2d");
+  if (!rasterContext) return;
+  const image = rasterContext.createImageData(raster.width, raster.height);
   for (let y = 0; y < raster.height; y++)
     for (let x = 0; x < raster.width; x++) {
       const v = point(x * 6 + 3, y * 6 + 3);
@@ -155,7 +160,7 @@ export function paintField(
           ramp[k][i] + (ramp[k + 1][i] - ramp[k][i]) * (p - k);
       image.data[index + 3] = 255;
     }
-  buffer.putImageData(image, 0, 0);
+  rasterContext.putImageData(image, 0, 0);
   ctx.drawImage(raster, 0, 0, raster.width * 6, raster.height * 6);
   // Stable pseudorandom sample locations. Stroke brightness increases downstream.
   let seed = 9182;
@@ -184,4 +189,10 @@ export function paintField(
       y = endY;
     }
   }
+
+  if (visible.width !== buffer.width) visible.width = buffer.width;
+  if (visible.height !== buffer.height) visible.height = buffer.height;
+  // Replace transparent masked cells too, without clearing the live layer first.
+  target.globalCompositeOperation = "copy";
+  target.drawImage(buffer, 0, 0);
 }
