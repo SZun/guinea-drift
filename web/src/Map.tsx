@@ -1,3 +1,4 @@
+import { markerLayers } from "./MarkerLayers";
 import { useLayers } from "./ChartLayers";
 import { useRef, useEffect, useState, useLayoutEffect } from "react";
 import { Crosshair, Plus, Minus } from "lucide-react";
@@ -6,6 +7,11 @@ import type { Frame } from "./types";
 
 type Point = [number, number];
 interface Props {
+  comparison?: Frame;
+  second?: Point;
+  habitats?: [number, number, number][];
+  sourceIds?: number[];
+  memberIds?: number[];
   frame: Frame | undefined;
   history: Frame[];
   bounds: number[];
@@ -83,6 +89,11 @@ export default function Map({
   bounds,
   frame,
   history,
+  comparison,
+  second,
+  habitats = [],
+  sourceIds = [],
+  memberIds = [],
 }: Props) {
   const layers = useLayers(frame);
   const [west, south, east, north] = bounds;
@@ -105,6 +116,7 @@ export default function Map({
     sx = sy * Math.cos((release[1] * Math.PI) / 180);
   const X = (lon: number) => width / 2 + (lon - cx) * sx;
   const Y = (lat: number) => height / 2 - (lat - cy) * sy;
+  const markers = markerLayers(frame, comparison, sourceIds, memberIds, X, Y);
   const km =
     [100, 50, 20, 10, 5, 2, 1, 0.5, 0.2].find((d) => (d * sy) / 111.2 <= 96) ??
     0.1;
@@ -119,9 +131,10 @@ export default function Map({
     const ctx = el.getContext("2d");
     if (!ctx) return;
     ctx.scale(ratio, ratio);
-    ctx.fillStyle = "#65f2ffba";
+    ctx.globalAlpha = 0.76;
     frame.lon.forEach((lon, i) => {
       if (frame.status[i] !== "active") return;
+      ctx.fillStyle = markers.color(i);
       ctx.beginPath();
       ctx.arc(
         X(lon),
@@ -208,6 +221,42 @@ export default function Map({
           strokeDasharray="5 5"
           d={`M${X(west)} ${Y(north)}H${X(east)}V${Y(south)}H${X(west)}Z`}
         />
+        {habitats.map(([lon, lat, radius], i) => (
+          <g
+            key={i}
+            transform={`translate(${X(lon)} ${Y(lat)})`}
+            aria-label={`Habitat ${i + 1} · ${radius} km radius`}
+          >
+            <circle
+              r={(radius * sy) / 111.2}
+              stroke="#92ffa6"
+              strokeDasharray="4 3"
+              fill="#92ffa625"
+            />
+            <text y={(-radius * sy) / 111.2 - 4} textAnchor="middle">
+              H{i + 1}
+            </text>
+          </g>
+        ))}
+        {second && (
+          <g
+            aria-label="Second release"
+            transform={`translate(${X(second[0])} ${Y(second[1])})`}
+          >
+            <rect
+              width="16"
+              height="16"
+              x="-8"
+              y="-8"
+              fill="none"
+              stroke="#e3a3ff"
+              strokeWidth="2"
+            />
+            <text x="11" y="-5">
+              2
+            </text>
+          </g>
+        )}
         {frame && (
           <>
             {layers.overlay(X, Y)}
@@ -249,10 +298,13 @@ export default function Map({
                     const id = Math.floor(
                       (i * frame.lon.length) / Math.min(frame.lon.length, 24),
                     );
+                    if (frame.status[id] === "unreleased") return null;
                     return (
                       <polyline
+                        stroke={markers.color(id)}
                         key={id}
                         points={history
+                          .filter((f) => f.status[id] !== "unreleased")
                           .map((f) => `${X(f.lon[id])},${Y(f.lat[id])}`)
                           .join(" ")}
                       />
@@ -276,6 +328,7 @@ export default function Map({
                 />
               </foreignObject>
             )}
+            {layers.particles && markers.overlay}
             <polyline
               aria-label="Reference trajectory"
               stroke="#ffbf58"
@@ -339,11 +392,9 @@ export default function Map({
         <span>
           <b>⊕</b> Release
         </span>
-        {layers.particles && (
-          <span className="active-key">
-            <b>●</b> Active
-          </span>
-        )}
+        {layers.particles && markers.legend}
+        {second && <span>□ Release 2</span>}
+        {habitats.length > 0 && <span>H · Habitat</span>}
         <span>
           <b style={{ color: "#ffbf58" }}>◆</b> Reference
         </span>

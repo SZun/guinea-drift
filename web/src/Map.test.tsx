@@ -183,3 +183,53 @@ it("shows a clear empty state for containment and relative stranded occupancy", 
   expect(screen.getByText("Peak cell · 1 / 1 stranded")).toBeTruthy();
   expect(screen.getByLabelText("Stranded occupancy")).toBeTruthy();
 });
+
+it("hides unreleased positions and trims the start of each delayed trail", () => {
+  const before = sample(["unreleased", "unreleased"]);
+  const now = sample(["active", "unreleased"]);
+  render(<Map {...props} frame={now} history={[before, now]} />);
+  const trails = screen.getByLabelText("Sampled particle trajectories");
+  expect(trails.children).toHaveLength(1);
+  expect(trails.children[0].getAttribute("points")!.split(" ")).toHaveLength(1);
+});
+
+it("distinguishes active source groups, member groups, comparison, habitats, and fates", () => {
+  const frame = sample([
+    "active",
+    "active",
+    "stranded",
+    "expired",
+    "settled",
+    "missing",
+    "exited",
+  ]);
+  const comparison = sample(["active", "unreleased", "stranded"]);
+  const { rerender } = render(
+    <Map
+      {...props}
+      frame={frame}
+      history={[frame]}
+      comparison={comparison}
+      second={[0.1, 5]}
+      habitats={[[0.1, 5, 2]]}
+      sourceIds={[0, 1, 1, 0, 0, 0, 0]}
+    />,
+  );
+  expect(screen.getByLabelText("Second release")).toBeTruthy();
+  expect(screen.getByLabelText("Habitat 1 · 2 km radius")).toBeTruthy();
+  expect(screen.getByLabelText("Pinned cloud · 1 active")).toBeTruthy();
+  expect(screen.getByText("Source 2")).toBeTruthy();
+  for (const fate of ["stranded", "settled", "expired", "exited", "missing"]) {
+    expect(screen.getByLabelText("1 " + fate + " marker")).toBeTruthy();
+  }
+  rerender(
+    <Map
+      {...props}
+      frame={frame}
+      history={[frame]}
+      memberIds={[0, 1, 2, 0, 1, 2, 0]}
+    />,
+  );
+  expect(screen.getByText("Member 3")).toBeTruthy();
+  expect(screen.queryByLabelText("Pinned cloud · 1 active")).toBeNull();
+});
