@@ -1,15 +1,16 @@
 import numpy as np
 import xarray as xr
+
 from drift.reader import reader
 
 
 def field():
-    coords = dict(
-        time=np.array(["2022-05-08T09", "2022-05-08T12"], dtype="datetime64[ns]"),
-        depth=[0.0, 10.0],
-        lat=[3.0, 5.0],
-        lon=[-1.0, 1.0],
-    )
+    coords = {
+        "time": np.array(["2022-05-08T09", "2022-05-08T12"], dtype="datetime64[ns]"),
+        "depth": [0.0, 10.0],
+        "lat": [3.0, 5.0],
+        "lon": [-1.0, 1.0],
+    }
     t, z, y, x = np.indices((2, 2, 2, 2))
     a = (t + 2 * z + 4 * y + 8 * x).astype(float)
     return xr.Dataset(

@@ -1,15 +1,17 @@
-from threading import Lock
-from pyproj import Geod
-from .land import is_land, first_contacts
 from dataclasses import dataclass
+from datetime import UTC, timedelta
+from threading import Lock
 from types import SimpleNamespace
-from datetime import timedelta, timezone
+
 import numpy as np
 import xarray as xr
-from opendrift.models.oceandrift import OceanDrift
 from opendrift.models.basemodel import Mode
+from opendrift.models.oceandrift import OceanDrift
+from pyproj import Geod
+
 from .config import Run
-from .reader import reader, CurrentReader
+from .land import first_contacts, is_land
+from .reader import CurrentReader, reader
 
 
 @dataclass
@@ -116,11 +118,14 @@ _lock = Lock()
 
 def _simulate(config, ds):
     o = OceanDrift(loglevel=50, seed=config.seed)
-    o.time = config.start.astimezone(timezone.utc).replace(tzinfo=None)
+    o.time = config.start.astimezone(UTC).replace(tzinfo=None)
     o.time_step = timedelta(seconds=config.step_s)
     n = config.count + 1
     field = reader(ds)
-    start = float((np.datetime64(o.time) - field.start) / np.timedelta64(1, "s"))
+    start = float(
+        (np.datetime64(o.time, "us") - field.start.astype("datetime64[us]"))
+        / np.timedelta64(1, "s")
+    )
     if (
         start < 0
         or start + config.hours * 3600 > field.axes[0][-1]
@@ -142,10 +147,12 @@ def _simulate(config, ds):
         o.set_config("vertical_mixing:timestep", 30)
         o.set_config("vertical_mixing:diffusivitymodel", "constant")
         o.set_config("environment:fallback:ocean_vertical_diffusivity", config.kz_m2_s)
-        o.environment_profiles = dict(
-            z=-field.axes[1],
-            ocean_vertical_diffusivity=np.full((len(field.axes[1]), n), config.kz_m2_s),
-        )
+        o.environment_profiles = {
+            "z": -field.axes[1],
+            "ocean_vertical_diffusivity": np.full(
+                (len(field.axes[1]), n), config.kz_m2_s
+            ),
+        }
     depths = []
     stages = Stages(field)
     stages.status = np.full(n, "active", dtype="U8")

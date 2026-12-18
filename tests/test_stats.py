@@ -1,6 +1,8 @@
-from drift.stats import summarize
 from types import SimpleNamespace
+
 import numpy as np
+
+from drift.stats import summarize
 
 
 def test_active_stats():

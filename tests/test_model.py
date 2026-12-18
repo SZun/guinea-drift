@@ -1,8 +1,9 @@
 import numpy as np
+from pyproj import Geod
 from test_reader import field
+
 from drift.config import Run
 from drift.model import simulate
-from pyproj import Geod
 
 
 def uniform(u=0):
@@ -15,16 +16,16 @@ def uniform(u=0):
 def run(**kwargs):
     return Run(
         **(
-            dict(
-                lon=0,
-                lat=4,
-                start="2022-05-08T09:00:00Z",
-                hours=1,
-                count=10,
-                spread_m=0,
-                kh_m2_s=0,
-                seed=14,
-            )
+            {
+                "lon": 0,
+                "lat": 4,
+                "start": "2022-05-08T09:00:00Z",
+                "hours": 1,
+                "count": 10,
+                "spread_m": 0,
+                "kh_m2_s": 0,
+                "seed": 14,
+            }
             | kwargs
         )
     )

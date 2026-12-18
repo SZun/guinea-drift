@@ -1,19 +1,20 @@
 """Analytic checks on controlled fields independent of HYCOM."""
 
-import xarray as xr
 import numpy as np
-from test_model import run, simulate
+import xarray as xr
 from pyproj import Geod
+from test_model import run, simulate
 
 
 def fixture(times, x, y, u, v):
     ds = xr.Dataset(
-        coords=dict(
-            time=np.datetime64("2022-05-08T09:00:00") + times.astype("timedelta64[s]"),
-            lat=y,
-            lon=x,
-            depth=[0.0, 10.0],
-        )
+        coords={
+            "time": np.datetime64("2022-05-08T09:00:00")
+            + times.astype("timedelta64[s]"),
+            "lat": y,
+            "lon": x,
+            "depth": [0.0, 10.0],
+        }
     )
     for name, data in [("u", u), ("v", v)]:
         ds[name] = (
