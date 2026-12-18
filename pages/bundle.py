@@ -51,6 +51,7 @@ def stage():
         for name in PACKAGES:
             add(name)
         list(pool.map(fetch, wheels.items()))
+    digests = {**pins, **wheels}
     files = [
         "drift/" + name + ".py"
         for name in [
@@ -80,6 +81,12 @@ def stage():
         path.parent.mkdir(parents=True, exist_ok=True)
         source = ROOT / "pages" if file.startswith("data/regional.") else ROOT
         shutil.copyfile(source / file, path)
+        if file.startswith("data/"):
+            digests[file] = hashlib.sha256(path.read_bytes()).hexdigest()
+    (DIST / "runtime-cache.js").write_text(
+        f"const digests = {json.dumps(digests)};\n"
+        + (ROOT / "pages/runtime-cache.js").read_text()
+    )
     shutil.copyfile(ROOT / "data/land.geojson", DIST / "land.geojson")
     shutil.copyfile(ROOT / "pages/worker.js", RUNTIME / "worker.js")
     (RUNTIME / "manifest.json").write_text(

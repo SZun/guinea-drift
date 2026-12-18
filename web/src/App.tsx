@@ -52,6 +52,7 @@ export default function App() {
   const [config, setConfig] = useState<Run>();
   const [pinned, pin] = useState<Result>();
   const [result, setResult] = useState<Result>();
+  const [starting, setStarting] = useState(isPages);
   const [previewTime, setPreviewTime] = useState<string>();
   const [index, setIndex] = useState(0);
   const [error, setError] = useState("");
@@ -94,6 +95,7 @@ export default function App() {
     } catch (err) {
       if (!signal.aborted) {
         setPresent(false);
+        setStarting(false);
         setError((err as Error).message);
       }
     } finally {
@@ -113,18 +115,21 @@ export default function App() {
         ),
       );
   }, []);
+  const startup = (
+    <div className="startup" role="status">
+      <Waves size={38} />
+      <h1>Guinea Drift</h1>
+      <p>
+        {meta ? "Preparing the 24-hour replay…" : "Starting the Python engine…"}
+      </p>
+      <small>Simulations run on this device.</small>
+    </div>
+  );
   if (!meta || !config)
     return error ? (
       <p role="alert">{error}</p>
     ) : isPages ? (
-      <div className="startup" role="status">
-        <Waves size={38} />
-        <h1>Guinea Drift</h1>
-        <p>Loading historical currents and the Python engine…</p>
-        <small>
-          The first visit downloads about 45 MB. Simulations run on this device.
-        </small>
-      </div>
+      startup
     ) : (
       <p>Loading historical data…</p>
     );
@@ -132,6 +137,7 @@ export default function App() {
   const fieldTime = frame?.time || previewTime || config.start || meta.start;
   return (
     <>
+      {starting && !error && startup}
       <header>
         <h1>
           <Waves />
@@ -219,6 +225,7 @@ export default function App() {
         <div className="viewer">
           <div className="ocean">
             <Map
+              onReady={starting && frame ? () => setStarting(false) : undefined}
               field={{
                 time: fieldTime,
                 depth: config.depth_m,

@@ -473,7 +473,10 @@ button:enabled:hover {
     padding: 0.58em;
   }
 }
+/* Let the chart measure and paint at its final size before revealing it. */
 .startup {
+  position: fixed;
+  inset: 0;
   display: grid;
   min-height: 100dvh;
   place-content: center;
@@ -485,3 +488,7 @@ button:enabled:hover {
 }
 .startup svg { color: #ffcb05; }
 .startup small { color: #c0dceb; }
+
+.startup ~ * {
+  visibility: hidden;
+}

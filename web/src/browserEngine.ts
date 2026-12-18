@@ -9,6 +9,31 @@ type RequestPayload = {
 type Reply = { id: number; result: string | ArrayBuffer; error?: string };
 const workerUrl = import.meta.env.BASE_URL + "runtime/worker.js";
 
+async function prepareCache() {
+  if (!("serviceWorker" in navigator)) return;
+  const workers = navigator.serviceWorker;
+  const registration = await workers.register(
+    import.meta.env.BASE_URL + "runtime-cache.js",
+  );
+  const next = registration.installing ?? registration.waiting;
+  if (!workers.controller || (next && next !== workers.controller)) {
+    await new Promise<void>((resolve) => {
+      workers.addEventListener("controllerchange", () => resolve(), {
+        once: true,
+      });
+    });
+  }
+}
+
+// Give the first visit a chance to cache the engine before starting its worker.
+// Browsers without service workers can still run directly from the network.
+const cacheReady =
+  isPages &&
+  Promise.race([
+    prepareCache().catch(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, 4000)),
+  ]);
+
 function createEngine() {
   const worker = new Worker(workerUrl);
   let sequence = 0;
@@ -50,6 +75,7 @@ function createEngine() {
 let shared: ReturnType<typeof createEngine> | undefined;
 export async function requestData(route: string, init?: RequestInit) {
   if (!isPages) return fetch(route, init);
+  await cacheReady;
   init?.signal?.throwIfAborted();
   try {
     const value = await (shared ??= createEngine()).call({

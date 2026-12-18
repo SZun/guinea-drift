@@ -16,6 +16,7 @@ import type { Frame } from "./types";
 type Point = [number, number];
 interface Props {
   field?: FieldSpec;
+  onReady?: () => void;
   comparison?: Frame;
   second?: Point;
   habitats?: [number, number, number][];
@@ -44,7 +45,7 @@ const places: [string, number, number][] = [
   ["Calabar", 8.330024, 4.960407],
   ["Warri", 5.76, 5.519959],
 ];
-function Shoreline({ transform, scale }: { transform: string; scale: number }) {
+function useShoreline() {
   const [land, setLand] = useState<string>();
   useEffect(() => {
     let subscribed = true;
@@ -66,6 +67,18 @@ function Shoreline({ transform, scale }: { transform: string; scale: number }) {
       subscribed = false;
     };
   }, []);
+  return land;
+}
+
+function Shoreline({
+  land,
+  transform,
+  scale,
+}: {
+  land?: string;
+  transform: string;
+  scale: number;
+}) {
   if (land === "")
     return (
       <text role="alert" x="20" y="60">
@@ -126,6 +139,7 @@ function signed(n: number) {
 export default function Map({
   release,
   field,
+  onReady,
   onRelease,
   bounds,
   frame,
@@ -138,6 +152,11 @@ export default function Map({
 }: Props) {
   const layers = useLayers(frame, !!field);
   const grid = useCurrentGrid(field);
+  const land = useShoreline();
+  useEffect(() => {
+    // Empty land and a null grid are settled failures with visible warnings.
+    if (land !== undefined && grid !== undefined) onReady?.();
+  }, [land, grid, onReady]);
   const ocean = useRef<HTMLCanvasElement>(null);
   const factor = field?.factor,
     time = frame?.time ?? field?.time;
@@ -286,6 +305,7 @@ export default function Map({
           </foreignObject>
         )}
         <Shoreline
+          land={land}
           scale={sy}
           transform={`translate(${width / 2 - cx * sx},${height / 2 + cy * sy}) scale(${sx},${-sy})`}
         />

@@ -14,6 +14,8 @@ Choose **Research**, select a 10 m release, set the duration to six hours and ru
 
 GitHub Pages serves static assets. A Web Worker loads the bundled Pyodide runtime and scientific packages. The main interface sends settings to the worker and receives hourly positions, status, currents and diagnostics. Files selected in the converter stay on the device. There is no application database. Keep exported run JSON to repeat an experiment.
 
+On the first visit, the browser downloads about 45 MB. A service worker stores the scientific packages, Python runtime and historical data in browser storage and checks each cached file against the build’s SHA-256 digest. A reload still starts Python and computes the replay on your device. Changed or missing files download again. Clearing site data, private browsing, storage restrictions or browser eviction can require a new download. Opening the site still requires a connection.
+
 The native installation uses OpenDrift. The browser uses [portable kernels](../drift/portable.py) for WGS84 position updates and horizontal and vertical random walks. Both paths share the interpolation, release scheduling, integration stages, shoreline handling, experiment rules, statistics, validation and export code. The two engines have distinct identifiers. Import a saved run with the matching engine and dataset. To compare across engines, enter the same parameters and seed explicitly.
 
 The [regional manifest](../pages/data/regional.json) identifies the public HYCOM subset and its checksum. The deployment uses a frozen copy so that class exercises remain reproducible when the archive is unavailable. The build checks runtime files against [pinned hashes](../pages/runtime.json) and each wheel against the Pyodide package index. All packages are served from the project site.
@@ -32,7 +34,7 @@ ln -sfn "$PWD/web/pages-dist" .pages-cache/site/guinea-drift
 python3 -m http.server 8321 --bind 127.0.0.1 --directory .pages-cache/site
 ```
 
-Open [the local static preview](http://127.0.0.1:8321/guinea-drift/). In another terminal at the repository root, run `node pages/verify.mjs` with Chrome installed. This test blocks requests outside the project and exercises all four modes, downloads, replay and the Field lab. Run `node pages/verify-lab.mjs` with the native development environment installed to check edited Python and compare a converted ROMS fixture with the native result.
+Open [the local static preview](http://127.0.0.1:8321/guinea-drift/). In another terminal at the repository root, run `node pages/verify.mjs` with Chrome installed. Run `node pages/verify-startup.mjs` to check the first visible map and confirm a reload reuses the scientific files with the ordinary HTTP cache disabled. The main verification script blocks requests outside the project and exercises all four modes, downloads, replay and the Field lab. Run `node pages/verify-lab.mjs` with the native development environment installed to check edited Python and compare a converted ROMS fixture with the native result.
 
 [Kernel tests](../tests/test_portable.py) compare trajectories and particle states with native OpenDrift on controlled inputs. Identical results in these cases do not guarantee bitwise agreement across all platforms or forecasts of real ocean behavior.
 
