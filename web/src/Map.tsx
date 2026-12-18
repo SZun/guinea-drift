@@ -115,14 +115,23 @@ export default function Map({
     return () => observer.disconnect();
   }, []);
   const [[dx, dy], setOffset] = useState<Point>([0, 0]);
-  const cx = release[0] + dx,
-    cy = release[1] + dy;
+  // A numeric field can temporarily contain a pole or an out-of-domain value.
+  // Keep the chart projection in the current grid until the edit is valid.
+  const anchorLon =
+    release[0] >= west && release[0] <= east ? release[0] : (west + east) / 2;
+  const anchorLat =
+    release[1] >= south && release[1] <= north
+      ? release[1]
+      : (south + north) / 2;
+  const valid = release[0] === anchorLon && release[1] === anchorLat;
+  const cx = anchorLon + dx,
+    cy = anchorLat + dy;
   const [zoom, setZoom] = useState(1);
   const base = Math.min(height / 1.5, width / 2);
   const fit =
     (Math.min(width / (east - west), height / (north - south)) * 0.88) / base;
   const sy = base * zoom,
-    sx = sy * Math.cos((release[1] * Math.PI) / 180);
+    sx = sy * Math.cos((anchorLat * Math.PI) / 180);
   const X = (lon: number) => width / 2 + (lon - cx) * sx;
   const Y = (lat: number) => height / 2 - (lat - cy) * sy;
   const markers = markerLayers(frame, comparison, sourceIds, memberIds, X, Y);
@@ -181,12 +190,12 @@ export default function Map({
           moved.current = true;
           setOffset([
             Math.max(
-              west - release[0],
-              Math.min(east - release[0], start.dx - x / sx),
+              west - anchorLon,
+              Math.min(east - anchorLon, start.dx - x / sx),
             ),
             Math.max(
-              south - release[1],
-              Math.min(north - release[1], start.dy + y / sy),
+              south - anchorLat,
+              Math.min(north - anchorLat, start.dy + y / sy),
             ),
           ]);
         }}
@@ -366,15 +375,17 @@ export default function Map({
             )}
           </>
         )}
-        <g
-          transform={`translate(${X(release[0])} ${Y(release[1])})`}
-          stroke="#fff"
-          strokeWidth="1.6"
-          fill="none"
-        >
-          <circle r="10" />
-          <path d="M-15 0h8M7 0h8M0 -15v8M0 7v8" />
-        </g>
+        {valid && (
+          <g
+            transform={`translate(${X(anchorLon)} ${Y(anchorLat)})`}
+            stroke="#fff"
+            strokeWidth="1.6"
+            fill="none"
+          >
+            <circle r="10" />
+            <path d="M-15 0h8M7 0h8M0 -15v8M0 7v8" />
+          </g>
+        )}
         <text x={X(6.07)} y={Y(5.12)} textAnchor="middle" fontStyle="italic">
           Niger Delta
         </text>
@@ -467,8 +478,8 @@ export default function Map({
           title="Fit current grid"
           onClick={() => {
             setOffset([
-              (east + west) / 2 - release[0],
-              (north + south) / 2 - release[1],
+              (east + west) / 2 - anchorLon,
+              (north + south) / 2 - anchorLat,
             ]);
             setZoom(fit);
           }}
@@ -494,7 +505,7 @@ export default function Map({
           onClick={() => {
             const stats = frame?.stats;
             if (!stats || stats.lon === null || stats.lat === null) return;
-            setOffset([stats.lon - release[0], stats.lat - release[1]]);
+            setOffset([stats.lon - anchorLon, stats.lat - anchorLat]);
             const target = Math.max(
               1,
               Math.min(32, 20000 / Math.max(1, stats.rms_m ?? 1)),

@@ -275,3 +275,13 @@ it("keeps latitude labels clear of the scale bar", () => {
   expect(screen.getByText("5°N")).toBeTruthy();
   expect(screen.queryByText("4.5°N")).toBeNull();
 });
+
+it("keeps the chart usable while an out-of-range latitude is being edited", () => {
+  const onRelease = vi.fn();
+  render(<Map {...props} release={[-0.2, 90]} onRelease={onRelease} />);
+  fireEvent.click(screen.getByRole("img", { name: /Gulf of Guinea/ }), {
+    clientX: 400,
+    clientY: 250,
+  });
+  expect(onRelease).toHaveBeenCalledWith(-0.2, 4.5);
+});
