@@ -4,6 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
+    "build:pages": "tsc --noEmit && vite build --mode pages --base /guinea-drift/ --outDir pages-dist && python3 ../pages/bundle.py",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "dev": "vite",

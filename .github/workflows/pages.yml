@@ -1,0 +1,52 @@
+name: Publish Guinea Drift
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "walkthrough/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Compile application and stage verified scientific runtime
+        working-directory: web
+        run: |
+          npm install -g pnpm@12.23.0
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm test
+          pnpm run build:pages
+      - name: Test static-only simulations under the project path
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/guinea-drift"
+          cp -R web/pages-dist/. "$RUNNER_TEMP/site/guinea-drift/"
+          python3 -m http.server 8321 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" &
+          trap 'kill $!' EXIT
+          node pages/verify.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/pages-dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

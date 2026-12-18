@@ -1,0 +1,20 @@
+{
+  "sha256": "16435f45f5f9773868a0d9f5efe13f045aff552b2f70f2ad910056dcb819e3c9",
+  "source": "https://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0/uv3z/2022",
+  "query": [
+    "water_u[1015:1023][0:5:10][2090:2170][4462:4499],water_v[1015:1023][0:5:10][2090:2170][4462:4499]",
+    "water_u[1015:1023][0:5:10][2090:2170][0:125],water_v[1015:1023][0:5:10][2090:2170][0:125]"
+  ],
+  "prepared": "2026-12-18T13:38:37.172489+00:00",
+  "start": "2022-05-08T09:00:00.000000000",
+  "end": "2022-05-09T09:00:00.000000000",
+  "time_basis": "UTC by CF 1.6 section 4.4 (no explicit offset)",
+  "attribution": "HYCOM GOFS 3.1 GLBy0.08 experiment 93.0, Fleet Numerical Meteorology and Oceanography Center",
+  "distribution_statement": "Approved for public release. Distribution unlimited.",
+  "terms_source": "https://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0/uv3z/2022.das",
+  "processing": "Mask -30000 before scaling by 0.001 m/s. Subtract 360 degrees from western longitudes, then concatenate west to east.",
+  "versions": {
+    "xarray": "2026.12.0",
+    "netCDF4": "1.7.5.1.post1"
+  }
+}

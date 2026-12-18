@@ -10,3 +10,6 @@ test-results/
 .superpowers/
 data/hycom.json
 data/regional.json
+.pages-cache/
+!pages/data/regional.nc
+web/pages-dist/

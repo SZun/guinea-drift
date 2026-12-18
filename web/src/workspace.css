@@ -473,3 +473,15 @@ button:enabled:hover {
     padding: 0.58em;
   }
 }
+.startup {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  justify-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(ellipse at top, #074c6d, #001b35 70%);
+}
+.startup svg { color: #ffcb05; }
+.startup small { color: #c0dceb; }

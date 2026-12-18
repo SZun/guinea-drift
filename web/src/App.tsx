@@ -1,3 +1,5 @@
+import { requestData, isPages } from "./browserEngine";
+import { BrowserLab } from "./BrowserLab";
 import { FieldLab } from "./FieldLab";
 import { useEffect, useState, useRef } from "react";
 import type { Metadata, Run, Result } from "./types";
@@ -30,7 +32,7 @@ function timestamp(iso: string) {
   );
 }
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await requestData(url, init);
   const data = await res.json();
   if (!res.ok)
     throw new Error(
@@ -107,6 +109,15 @@ export default function App() {
   if (!meta || !config)
     return error ? (
       <p role="alert">{error}</p>
+    ) : isPages ? (
+      <div className="startup" role="status">
+        <Waves size={38} />
+        <h1>Guinea Drift</h1>
+        <p>Loading historical currents and the Python engine…</p>
+        <small>
+          The first visit downloads about 45 MB. Simulations run on this device.
+        </small>
+      </div>
     ) : (
       <p>Loading historical data…</p>
     );
@@ -152,6 +163,7 @@ export default function App() {
               : "Search and rescue · Passive surface markers"}
         </span>
         <FieldLab predict={predict} />
+        {isPages && <BrowserLab />}
         <button onClick={() => showLesson(true)}>Lessons</button>
         {lesson && (
           <Lessons

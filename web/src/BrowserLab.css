@@ -1,0 +1,64 @@
+dialog.browser-lab {
+  width: min(96vw, 58rem);
+  font-size: 1rem;
+}
+.browser-lab textarea,
+.browser-lab pre {
+  display: block;
+  width: 100%;
+  border: 1px solid #6489ab;
+  border-radius: 0.45rem;
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  color: white;
+  background: var(--lab-frame);
+  font:
+    0.95rem/1.48 Mono,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.browser-lab textarea {
+  height: clamp(12rem, 35dvh, 22rem);
+  resize: vertical;
+  tab-size: 4;
+}
+.browser-lab pre:empty {
+  display: none;
+}
+.browser-lab pre[role="alert"] {
+  color: #ffcfda;
+}
+.browser-lab p {
+  color: var(--lab-ice);
+  margin: 0.75rem 0;
+}
+.browser-lab label {
+  margin-top: 1rem;
+}
+.browser-lab :is(input, select) {
+  margin-top: 0.35rem;
+}
+.browser-lab input::file-selector-button {
+  color: var(--lab-ice);
+  background: var(--lab-frame);
+  border: 1px solid #6489ab;
+  padding: 0.45rem;
+  border-radius: 0.3rem;
+  margin-right: 0.75rem;
+}
+.python-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.9rem 0;
+  flex-wrap: wrap;
+}
+.python-actions button {
+  width: auto;
+  margin: 0;
+  min-height: 40px;
+  padding-inline: 1.2rem;
+}
+.browser-lab [role="status"] a {
+  color: var(--lab-accent);
+}

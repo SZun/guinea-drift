@@ -1,3 +1,4 @@
+import { engineLabel } from "./browserEngine";
 import type { Run, Result, Metadata, Frame } from "./types";
 import {
   ChartNoAxesCombined,
@@ -172,7 +173,7 @@ export default function Inspector({
             scaled by diffusivity K (m²/s).
           </p>
           <p>
-            OpenDrift {meta.engine} moves markers on WGS84.{" "}
+            {engineLabel(meta.engine)} moves markers on WGS84.{" "}
             {config.method === "euler"
               ? "Euler uses velocity at the start of each step."
               : "The local RK4 calculation places the last velocity sample a full step ahead, correcting the half-step placement in version 1.14.13."}

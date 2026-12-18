@@ -1,3 +1,4 @@
+import { requestData, engineLabel } from "./browserEngine";
 import { toCanvas } from "html-to-image";
 import "./exchange.css";
 import { useState } from "react";
@@ -25,7 +26,7 @@ export function replay(text: string, meta: Metadata): Run {
   if (!meta.sha256 || saved.sha256 !== meta.sha256)
     throw new Error("This run needs a different historical cache.");
   if (saved.engine !== meta.engine)
-    throw new Error("This run needs another OpenDrift version.");
+    throw new Error("This run needs a matching simulation engine.");
   const c = saved.config;
   const [west, south, east, north] = meta.bounds;
   const bounds: [keyof Run, number, number, boolean?][] = [
@@ -174,7 +175,7 @@ function report(data: Result, meta: Metadata, index: number) {
   return [
     "Guinea Drift | Historical transport",
     "Educational simulation only. Never use for rescue decisions.",
-    meta.source + " · OpenDrift " + meta.engine,
+    meta.source + " · " + engineLabel(meta.engine),
     "Cache SHA-256 " + meta.sha256,
     "Start " + data.config.start + " · End " + data.frames.at(-1)!.time,
     "Selected hour +" + index + " · " + frame.time,
@@ -199,7 +200,7 @@ function download(blob: Blob, extension: string) {
 }
 
 async function netcdf(config: Run) {
-  const res = await fetch("/netcdf", {
+  const res = await requestData("/netcdf", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(config),
@@ -209,7 +210,7 @@ async function netcdf(config: Run) {
     throw new Error(
       typeof data?.detail === "string"
         ? data.detail
-        : "Cannot generate NetCDF. Check the local server.",
+        : "Cannot generate NetCDF. Check the run settings.",
     );
   }
   return res.blob();

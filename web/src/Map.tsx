@@ -48,7 +48,7 @@ function Shoreline({ transform, scale }: { transform: string; scale: number }) {
   const [land, setLand] = useState<string>();
   useEffect(() => {
     let subscribed = true;
-    fetch("/land.geojson")
+    fetch(import.meta.env.BASE_URL + "land.geojson")
       .then((response) => response.json())
       .then(
         (payload: { features: { geometry: { coordinates: Point[][] } }[] }) => {

@@ -1,3 +1,4 @@
+import { requestData } from "./browserEngine";
 import { useRef, useState } from "react";
 import type { Result } from "./types";
 import "./DepthLab.css";
@@ -12,7 +13,7 @@ type Point = [number, number];
 async function compare() {
   const runs = await Promise.all(
     levels.map(async (depth_m) => {
-      const response = await fetch("/runs", {
+      const response = await requestData("/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

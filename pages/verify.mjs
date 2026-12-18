@@ -1,0 +1,137 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(
+  new URL("../web/package.json", import.meta.url),
+)("@playwright/test");
+const base = process.argv[2] ?? "http://127.0.0.1:8321/guinea-drift/";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  page.setDefaultTimeout(120000);
+  const errors = [];
+  page.on("pageerror", (e) => {
+    console.error(e.message);
+    errors.push(e.message);
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error") console.log(m.text().slice(-1000));
+  });
+  await page.route("**/*", (route) => {
+    const url = route.request().url();
+    if (
+      url.startsWith("http") &&
+      (!url.startsWith(base) || route.request().method() !== "GET")
+    ) {
+      errors.push(url);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  const res = await page.goto(base);
+  assert.equal(res.status(), 200);
+  assert.ok(
+    (
+      await page.locator("script[type=module]").first().getAttribute("src")
+    ).startsWith("/guinea-drift/"),
+    "Page assets must resolve under the project path",
+  );
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const ready = async () => {
+    await page
+      .locator('[aria-label="Elapsed hours"],[role=alert]')
+      .first()
+      .waitFor();
+    assert.equal(
+      await page.getByRole("alert").count(),
+      0,
+      await page.locator("body").innerText(),
+    );
+  };
+  await ready();
+  assert.equal(await page.getByLabel("Elapsed hours").inputValue(), "24");
+  await page.getByText("41.54 km", { exact: true }).first().waitFor();
+  console.log("default run verified");
+  await button("Research").click();
+  await page.getByLabel("Duration (h)").fill("6");
+  await page.getByLabel("Particles", { exact: true }).first().fill("119");
+  await page.getByLabel("Depth (m)").fill("10");
+  await page.getByLabel("Vertical Kz (m²/s)").fill("0.001");
+  await button("Run simulation").click();
+  await ready();
+  assert.equal(await page.getByLabel("Elapsed hours").inputValue(), "6");
+  console.log("custom mixed-depth run verified");
+  await button("Explore").click();
+  await button("Pin run").click();
+  await page.getByText("Layers", { exact: true }).click();
+  await page.getByLabel("Density", { exact: true }).check();
+  await page.getByLabel("Containment").selectOption("75");
+  await page.getByText("75% target").waitFor();
+  await page.getByText("Layers", { exact: true }).click();
+  for (const [mode, label] of [
+    ["debris", "Released mass"],
+    ["larvae", "Connectivity"],
+    ["ensemble", "Forcing members"],
+  ]) {
+    await page.getByLabel("Experiment", { exact: true }).selectOption(mode);
+    await page.getByLabel("Particles", { exact: true }).first().fill("120");
+    if (mode === "debris") await page.getByLabel("Interval (h)").fill("4");
+    await button("Run simulation").click();
+    await ready();
+    await page.getByText(label, { exact: true }).waitFor();
+    console.log(mode, "verified");
+  }
+  await page.getByText("Save & export", { exact: true }).click();
+  let jsonPath;
+  for (const name of [
+    "CSV",
+    "GeoJSON",
+    "Report",
+    "PNG",
+    "NetCDF",
+    "Run JSON",
+  ]) {
+    const [download] = await Promise.all([
+      page.waitForEvent("download", { timeout: 60000 }),
+      button(name).click(),
+    ]);
+    assert.equal(await download.failure(), null);
+    const path = await download.path();
+    const bytes = readFileSync(path);
+    assert.ok(bytes.length > 100);
+    if (name === "NetCDF") assert.equal(bytes.subarray(0, 3).toString(), "CDF");
+    if (name === "Run JSON") jsonPath = path;
+    console.log("export", name, bytes.length);
+  }
+  await page.getByLabel("Experiment", { exact: true }).selectOption("rescue");
+  await page
+    .getByLabel("Load run JSON")
+    .first()
+    .setInputFiles({
+      name: "ensemble.json",
+      mimeType: "application/json",
+      buffer: readFileSync(jsonPath),
+    });
+  await ready();
+  assert.equal(
+    await page.getByLabel("Experiment", { exact: true }).inputValue(),
+    "ensemble",
+  );
+  await button("Lessons").click();
+  await button("Close lessons").click();
+  await button("Field lab").click();
+  await page.getByRole("radio", { name: "East" }).check();
+  await button("Compare depths").click();
+  await page.getByText("0.213° W").waitFor();
+  await button("Real drifter").click();
+  assert.equal(
+    await page.getByLabel("Model separation").innerText(),
+    "16.95 km",
+  );
+  console.log("lessons and observed drifter verified");
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

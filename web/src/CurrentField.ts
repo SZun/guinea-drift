@@ -1,3 +1,4 @@
+import { requestData } from "./browserEngine";
 import { useEffect, useState } from "react";
 export interface CurrentGrid {
   depth: number;
@@ -66,7 +67,9 @@ export function useCurrentGrid(field?: FieldSpec) {
     )
       return;
     const controller = new AbortController();
-    fetch("/metadata/current?depth_m=" + depth, { signal: controller.signal })
+    requestData("/metadata/current?depth_m=" + depth, {
+      signal: controller.signal,
+    })
       .then(async (r) => {
         if (!r.ok) throw Error();
         const value: CurrentGrid = await r.json();
