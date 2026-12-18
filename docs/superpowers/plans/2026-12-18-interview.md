@@ -121,7 +121,7 @@ Run configuration keys are lon, lat, start (ISO time), hours, count, spread_m, k
 
 ### Task 9 — Historical map and controls
 
-**Files:** web/src/App.tsx, web/src/Map.tsx, web/src/style.css, web/package.json, web/pnpm-lock.yaml. Test with web/src/App.test.tsx.
+**Files:** web/src/App.tsx, web/src/Map.tsx, web/src/style.css, web/index.html, web/src/main.tsx, web/tsconfig.json, web/vite.config.ts, web/package.json, web/pnpm-lock.yaml. Test with web/src/App.test.tsx.
 
 **Interface:** React client of /metadata and /runs.
 
@@ -145,12 +145,12 @@ Run configuration keys are lon, lat, start (ISO time), hours, count, spread_m, k
 
 ### Task 11 — Offline release
 
-**Files:** tests/e2e/demo.spec.ts, scripts/benchmark.py, README.md, docs/validation.md. Test with tests/e2e/demo.spec.ts.
+**Files:** web/playwright.config.ts, web/tests/e2e/demo.spec.ts, scripts/benchmark.py, README.md, docs/validation.md. Test with web/tests/e2e/demo.spec.ts.
 
 **Interface:** make demo launches cached build on loopback.
 
 - [ ] Start cold with external requests blocked. Fail on external dependency, console error, unresponsive control or incorrect replay. Inspect 1280×720 and 2560×1440 screenshots.
-- [ ] Run `pnpm exec playwright test tests/e2e/demo.spec.ts` and confirm failure for the missing behavior before implementing each increment.
+- [ ] Run `pnpm --dir web exec playwright test tests/e2e/demo.spec.ts` and confirm failure for the missing behavior before implementing each increment.
 - [ ] Run Playwright and agent-browser on Mac. Measure 100, 1000, 5000 and 10000 particles at 6 and 24 h. Record actual timing, errors, versions, tolerances and limitations. Run locked install, lint, type checks, builds, all suites, independent code review and verification before tagging verified release.
 - [ ] Rerun the same command to green and refactor with passing tests.
 - [ ] Review and commit only the scoped files.
