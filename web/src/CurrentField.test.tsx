@@ -79,7 +79,13 @@ it("drops mismatched grids and blocks invalid depths without an API request", as
     );
     expect(request).not.toHaveBeenCalled();
     hook.rerender(0);
-    await waitFor(() => expect(hook.result.current).toBeNull());
+    await waitFor(() =>
+      expect(hook.result.current).toEqual({
+        grid: undefined,
+        failed: true,
+        pending: false,
+      }),
+    );
   } finally {
     cleanup();
     vi.unstubAllGlobals();
@@ -114,10 +120,63 @@ it("offers a retry if the initial grid stays unavailable and shows currents afte
     const retry = await screen.findByRole("button", { name: "Retry currents" });
     offline = false;
     fireEvent.click(retry);
-    expect(
-      await screen.findByLabelText("Current texture at release depth"),
-    ).toBeTruthy();
+    expect(await screen.findByLabelText("Current texture at 0 m")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Retry currents" })).toBeNull();
+  } finally {
+    context.mockRestore();
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("keeps the displayed depth accurate after a failed change and retries in place", async () => {
+  let offline = true;
+  const context = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(null);
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url === "/land.geojson") return Response.json({ features: [] });
+    const depth = Number(url.split("=")[1]);
+    if (depth === 10 && offline) return new Response(null, { status: 503 });
+    return Response.json({ ...grid, depth });
+  });
+  const chart = (depth: number) => (
+    <Map
+      release={[-0.2, 5.16]}
+      bounds={[-3, 3, 10, 7]}
+      field={{ time: grid.times[0], depth, factor: 1, digest: "123" }}
+      history={[]}
+      frame={undefined}
+      onRelease={() => {}}
+    />
+  );
+  try {
+    const view = render(chart(0));
+    const canvas = await screen.findByLabelText("Current texture at 0 m");
+    view.rerender(chart(10));
+    const retry = await screen.findByRole("button", { name: "Retry currents" });
+    expect(canvas.isConnected).toBe(true);
+    expect(screen.getByLabelText("Map legend").textContent).toContain(
+      "Current · 0 m",
+    );
+    expect(retry.isConnected).toBe(true);
+    expect(canvas.getAttribute("aria-label")).toBe("Current texture at 0 m");
+    view.rerender(chart(0));
+    view.rerender(chart(10));
+    expect(screen.queryByRole("button", { name: "Retry currents" })).toBeNull();
+    expect(screen.getByText("Loading 10 m…")).toBeTruthy();
+    const nextRetry = await screen.findByRole("button", {
+      name: "Retry currents",
+    });
+    offline = false;
+    fireEvent.click(nextRetry);
+    await waitFor(() =>
+      expect(screen.getByLabelText("Map legend").textContent).toContain(
+        "Current · 10 m",
+      ),
+    );
+    expect(canvas.isConnected).toBe(true);
+    expect(canvas.getAttribute("aria-label")).toBe("Current texture at 10 m");
   } finally {
     context.mockRestore();
     cleanup();

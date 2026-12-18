@@ -58,15 +58,20 @@ export interface FieldSpec {
 export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
   const depth = field?.depth,
     digest = field?.digest;
-  const [grid, save] = useState<CurrentGrid | null>();
+  // Keep the last verified field visible while the next depth loads.
+  const [grid, save] = useState<CurrentGrid>();
+  const [failure, fail] = useState<{
+    depth: number;
+    digest: string;
+    attempt: number;
+  }>();
+  const displayed = grid?.sha256 === digest ? grid : undefined;
+  const ready = displayed !== undefined && displayed.depth === depth;
+  const valid =
+    depth !== undefined && Number.isFinite(depth) && depth >= 0 && depth <= 30;
   useEffect(() => {
-    if (
-      depth === undefined ||
-      !Number.isFinite(depth) ||
-      depth < 0 ||
-      depth > 30
-    )
-      return;
+    fail(undefined);
+    if (!valid || !digest || ready) return;
     const controller = new AbortController();
     const load = async () => {
       const response = await requestData("/metadata/current?depth_m=" + depth, {
@@ -83,18 +88,22 @@ export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
       .then(async (r) => {
         const value: CurrentGrid = await r.json();
         if (value.sha256 !== digest || value.depth !== depth) throw Error();
-        if (!controller.signal.aborted) save(value);
+        if (!controller.signal.aborted) {
+          save(value);
+          fail(undefined);
+        }
       })
       .catch(() => {
-        if (!controller.signal.aborted) save(null);
+        if (!controller.signal.aborted) fail({ depth, digest, attempt });
       });
     return () => controller.abort();
-  }, [depth, digest, attempt]);
-  return grid === null
-    ? null
-    : grid?.depth === depth && grid?.sha256 === digest
-      ? grid
-      : undefined;
+  }, [depth, digest, attempt, ready, valid]);
+  const failed =
+    failure !== undefined &&
+    failure.depth === depth &&
+    failure.digest === digest &&
+    failure.attempt === attempt;
+  return { grid: displayed, failed, pending: valid && !ready && !failed };
 }
 
 // Four samples in the Shoal speed ramp, spaced by 1/3.55 m/s.

@@ -152,12 +152,11 @@ export default function Map({
 }: Props) {
   const layers = useLayers(frame, !!field);
   const [attempt, retry] = useState(0);
-  const grid = useCurrentGrid(field, attempt);
+  const { grid, failed, pending } = useCurrentGrid(field, attempt);
   const land = useShoreline();
   useEffect(() => {
-    // Empty land and a null grid are settled failures with visible warnings.
-    if (land !== undefined && grid !== undefined) onReady?.();
-  }, [land, grid, onReady]);
+    if (land !== undefined && (grid || failed)) onReady?.();
+  }, [land, grid, failed, onReady]);
   const ocean = useRef<HTMLCanvasElement>(null);
   const factor = field?.factor,
     time = frame?.time ?? field?.time;
@@ -252,7 +251,7 @@ export default function Map({
         <canvas
           ref={ocean}
           style={{ width, height }}
-          aria-label="Current texture at release depth"
+          aria-label={`Current texture at ${grid.depth} m`}
         />
       )}
       <svg
@@ -532,9 +531,9 @@ export default function Map({
         </g>
       </svg>
       {layers.controls}
-      {layers.texture && grid === null && (
+      {layers.texture && failed && (
         <div className="grid-warning" role="status">
-          Current texture unavailable
+          Currents unavailable at {field?.depth} m
           <button onClick={() => retry((previous) => previous + 1)}>
             Retry currents
           </button>
@@ -554,7 +553,8 @@ export default function Map({
         )}
         {showTexture && (
           <span>
-            <b style={{ color: "#84ede8" }}>↗</b> Current · {field?.depth} m
+            <b style={{ color: "#84ede8" }}>↗</b> Current · {grid.depth} m
+            {pending && <span role="status">Loading {field?.depth} m…</span>}
           </span>
         )}
         {layers.currents && (

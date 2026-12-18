@@ -38,7 +38,7 @@ test("switching experiments keeps the current map and clears run overlays", asyn
   await slider.press("ArrowLeft");
   await expect(slider).toHaveValue("23");
   await page.getByRole("button", { name: "Zoom in" }).click();
-  const texture = page.getByLabel("Current texture at release depth");
+  const texture = page.getByLabel("Current texture at 0 m");
   const pixels = () =>
     texture.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const before = await pixels();
@@ -107,9 +107,7 @@ test("a first-load grid failure recovers without a refresh and paints visible wa
   await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
     timeout: 45000,
   });
-  await expect(
-    page.getByLabel("Current texture at release depth"),
-  ).toBeVisible();
+  await expect(page.getByLabel("Current texture at 0 m")).toBeVisible();
   // A browser may populate an SVG foreignObject canvas without compositing it.
   await page.addStyleTag({ content: "foreignObject { visibility:hidden }" });
   expect(failed).toBe(true);
@@ -120,4 +118,48 @@ test("a first-load grid failure recovers without a refresh and paints visible wa
   await page.getByLabel("Current texture", { exact: true }).uncheck();
   await page.getByText("Layers", { exact: true }).click();
   expect((await sampleWater(page)).teal).toBeLessThan(0.1);
+});
+
+test("depth changes keep the same painted map until verified currents arrive", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
+    timeout: 45000,
+  });
+  const texture = page.getByLabel("Current texture at 0 m");
+  const legend = page.getByLabel("Map legend");
+  const depth = (m: number) =>
+    page.getByRole("button", { name: m + " m", exact: true }).click();
+  await expect(texture).toBeVisible();
+  const original = await texture.elementHandle();
+  const pixels = () =>
+    original!.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const surface = await pixels();
+  let resume!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/metadata/current?depth_m=10", async (route) => {
+    await hold;
+    await route.continue();
+  });
+  const pending = page.waitForRequest("**/metadata/current?depth_m=10");
+  await depth(10);
+  await pending;
+  try {
+    expect((await sampleWater(page)).streaks).toBeGreaterThan(0.005);
+    await expect(legend).toContainText("Current · 0 m");
+    expect((await pixels()) === surface).toBe(true);
+    await depth(30);
+    await expect(legend).toContainText("Current · 30 m");
+    expect((await pixels()) === surface).toBe(false);
+  } finally {
+    resume();
+  }
+  await depth(0);
+  await expect(legend).toContainText("Current · 0 m");
+  expect((await pixels()) === surface).toBe(true);
+  expect(await original!.evaluate((c) => c.isConnected)).toBe(true);
 });

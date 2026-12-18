@@ -22,6 +22,6 @@ The workspace keeps release settings next to the chart. Give the simulated track
 
 The left panel sets the release. The right panel reports measurements at the selected hour. Navy and maize frame the controls, while ivory land separates the coastline from the water. Color within the chart encodes scientific information. In the depth lesson, line styles also distinguish the tracks.
 
-Current streaks show a sampled model velocity field at the selected time and depth. Read direction toward the brighter end. The number of streaks is a display choice. Use the numerical measurements to compare speeds. Neither streak length nor streak count gives the distance or number of markers transported.
+Current streaks show modeled water velocity at the displayed time and the depth in the map legend. When you change depth, the chart keeps the previous currents visible and labels the requested depth as loading. Once the data arrives, the streaks, water colors and legend update together. If the request fails, choose **Retry currents**. Read direction toward the brighter end. The number of streaks is a display choice. Use the numerical measurements to compare speeds. Neither streak length nor streak count gives the distance or number of markers transported.
 
 [Open the browser workspace](https://szun.github.io/guinea-drift/) to edit the Python exercises or convert a ROMS file. Follow the [local setup instructions](../README.md#run-locally) to use OpenDrift and the notebooks.

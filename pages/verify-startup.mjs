@@ -19,7 +19,7 @@ try {
         return;
       }
       const texture = chart.querySelector(
-        'canvas[aria-label="Current texture at release depth"]',
+        'canvas[aria-label="Current texture at 0 m"]',
       );
       window.firstMap = {
         coast: !!chart.querySelector('[aria-label="Natural Earth shoreline"]'),
