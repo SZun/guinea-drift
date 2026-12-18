@@ -4,7 +4,7 @@
 
 For an offline screening, keep the four files in [renders](renders) together and open **Watch.html** in a browser. Press Tab to focus the video, then Space to start or pause. The 17 chapter buttons jump to specific moments. When paused, the current line also appears below the video. The captions are part of the picture, so loading the separate WebVTT track during playback will duplicate them.
 
-The map and lab views come from Chrome running the production app. Playwright advances the app clock and moves both lesson sliders hour by hour. The edit compresses wait times, magnifies chart details and adds a pointer to guide attention. The Python chapters show the browser editor, keystrokes, Run Python output and the ROMS converter using a synthetic history file. The May 8 depth experiment and the May 21 buoy comparison are separate cases.
+The map and lab views come from Chrome running the production app. Playwright advances the app clock and moves both lesson sliders hour by hour. At 0:13 the presentation view shows faint broken streaks near shore. These [coastal estimates](../docs/methods.md#coastal-texture) affect only the chart. The edit compresses wait times, magnifies chart details and adds a pointer to guide attention. The Python chapters show the browser editor, keystrokes, Run Python output and the ROMS converter using a synthetic history file. The May 8 depth experiment and the May 21 buoy comparison are separate cases.
 
 ## Choose a chapter
 

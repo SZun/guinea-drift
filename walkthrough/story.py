@@ -4,12 +4,12 @@ chapters = [
     (
         "map",
         "Explore the Gulf of Guinea",
-        "Explore shows a release off Accra. The clock advances from zero to 24 hours. A presentation view expands the map.",
+        "Explore shows a release off Accra. The clock advances from zero to 24 hours. A presentation view expands the map. Faint broken streaks extend nearby currents toward shore for display only.",
         [
             "Where will two thousand markers go in a day?",
             "Here in Guinea Drift, I'll press play off the coast of Ghana.",
             "The gold path follows historical currents. The cloud spreads east.",
-            "In presentation mode, the map fills the screen.",
+            "Broken coastal streaks are visual estimates.",
         ],
     ),
     (

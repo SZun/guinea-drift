@@ -2,12 +2,12 @@ Guinea Drift — Ocean transport lab
 Descriptive transcript · English
 
 0:00  Explore the Gulf of Guinea
-Visual description — Explore shows a release off Accra. The clock advances from zero to 24 hours. A presentation view expands the map.
+Visual description — Explore shows a release off Accra. The clock advances from zero to 24 hours. A presentation view expands the map. Faint broken streaks extend nearby currents toward shore for display only.
 [Soft instrumental music begins]
 Where will two thousand markers go in a day?
 Here in Guinea Drift, I'll press play off the coast of Ghana.
 The gold path follows historical currents. The cloud spreads east.
-In presentation mode, the map fills the screen.
+Broken coastal streaks are visual estimates.
 
 0:16  Search and rescue
 Visual description — In this teaching simulation, the Layers menu enables arrows, trails, density and hotspots. Focus active cloud enlarges a half-kilometre grid.

@@ -31,6 +31,12 @@ class Tour(unittest.TestCase):
         self.assertEqual(len(keys), len(chapters))
         self.assertTrue(any("buoy" in line for *_, lines in chapters for line in lines))
 
+    def test_map_explains_coastal_estimates(self):
+        _, _, description, narration = chapters[0]
+        self.assertIn("display only", description)
+        self.assertIn("coastal", " ".join(narration))
+        self.assertIn("estimates", " ".join(narration))
+
     def test_browser_tools(self):
         for key in ("python", "roms"):
             _, _, description, narration = next(c for c in chapters if c[0] == key)
