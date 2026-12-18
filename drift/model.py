@@ -28,14 +28,18 @@ class Tracks:
 class Stages:
     """Provide identical strict interpolation to every OpenDrift RK stage."""
 
-    def __init__(self, currents: CurrentReader):
+    def __init__(self, currents: CurrentReader, config: Run):
         self.currents = currents
+        self.config = config
+        self.wind = config.windage * np.array([config.wind_u, config.wind_v])
 
     def velocity(self, time, lon, lat, z):
         seconds = float(
             (np.datetime64(time, "us") - self.currents.start) / np.timedelta64(1, "s")
         )
         uv = self.currents.sample(seconds, lon, lat, -z)
+        uv *= self.config.current_factor
+        uv += self.wind
         self.check(uv, lon, lat)
         # A failed RK stage invalidates the entire proposed step. Keep the
         # scratch arrays finite until we restore the last accepted position.
@@ -61,6 +65,9 @@ class Stages:
             return self.velocity(ocean.time + fraction * dt, lon, lat, e.z)
 
         k1 = self.velocity(ocean.time, e.lon, e.lat, e.z)
+        if self.config.method == "euler":
+            ocean.update_positions(*k1.T)
+            return
         k2 = stage(k1, 0.5)
         k3 = stage(k2, 0.5)
         k4 = stage(k3, 1.0)
@@ -154,7 +161,7 @@ def _simulate(config, ds):
             ),
         }
     depths = []
-    stages = Stages(field)
+    stages = Stages(field, config)
     stages.status = np.full(n, "active", dtype="U8")
     statuses = []
     # We own the time loop and environment, OpenDrift owns the transport kernels.

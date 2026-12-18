@@ -1,6 +1,14 @@
 from datetime import UTC, datetime
+from typing import Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 class Run(BaseModel):
@@ -16,6 +24,19 @@ class Run(BaseModel):
     step_s: int = Field(default=300, ge=60, le=600)
     depth_m: float = Field(default=0, ge=0, le=30)
     kz_m2_s: float = Field(default=0, ge=0, le=0.005)
+
+    mode: Literal["rescue", "debris", "larvae", "ensemble"] = "rescue"
+    method: Literal["rk4", "euler"] = "rk4"
+    current_factor: float = Field(default=1, ge=0, le=2)
+    wind_u: float = Field(default=0, ge=-50, le=50)
+    wind_v: float = Field(default=0, ge=-50, le=50)
+    windage: float = Field(default=0, ge=0, le=0.1)
+
+    @model_validator(mode="after")
+    def validate_scenario(self) -> Self:
+        if self.windage and (self.mode != "debris" or self.depth_m):
+            raise ValueError("Windage is only available for surface debris")
+        return self
 
     @field_validator("start")
     @classmethod
