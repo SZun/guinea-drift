@@ -1,6 +1,7 @@
 # ![Guinea Drift — Ocean transport off the coast of Ghana. Three modeled trajectories from a common release at 0, 10 and 30 metres.](docs/media/guinea-drift.svg)
 
 <p align="center">
+  <a href="https://szun.github.io/guinea-drift/"><strong>Open Guinea Drift ↗</strong></a> &nbsp; · &nbsp;
   <a href="https://github.com/SZun/guinea-drift/raw/refs/heads/main/walkthrough/renders/Walkthrough.mp4"><strong>▶ Watch the tour · 3:49</strong></a> &nbsp; · &nbsp;
   <a href="#run-locally"><strong>Run locally</strong></a> &nbsp; · &nbsp;
   <a href="#research-workflow"><strong>Research</strong></a> &nbsp; · &nbsp;
@@ -8,7 +9,9 @@
   <a href="docs/methods.md"><strong>Methods</strong></a>
 </p>
 
-**Where do 2,000 markers go in a day off the coast of Ghana?** Guinea Drift is an interactive ocean transport lab built with OpenDrift and historical HYCOM currents. Follow a release near Accra, change the physics, and compare the model with a NOAA drifter.
+**Where do 2,000 markers go in a day off the coast of Ghana?** Guinea Drift is an interactive ocean transport lab driven by historical HYCOM currents. Follow a release near Accra, change the physics, and compare the model with a NOAA drifter.
+
+Run all four experiments, edit Python exercises and convert ROMS files without an account or installation. The first visit downloads about 45 MB. Your device computes each simulation.
 
 ![Guinea Drift showing the release off Accra, 2,000 simulated markers, the reference trajectory and the 24-hour timeline.](docs/media/workspace.png)
 
@@ -87,6 +90,18 @@ The model came closer than the stationary baseline, but it carried the marker to
 
 [Observation sources and reproduction steps](docs/observations.md) · [Hourly comparison data](web/src/observations.json)
 
+## Browser or native Python?
+
+| | [GitHub Pages](https://szun.github.io/guinea-drift/) | [Local installation](#run-locally) |
+| --- | --- | --- |
+| Simulation engine | Guinea Drift Web in a Pyodide worker | OpenDrift with FastAPI |
+| Explore, Research, Field lab and lessons | All four experiments | All four experiments |
+| Python | Edit and run depth and diffusion exercises | Run the full notebooks and scripts |
+| ROMS | Convert a local history file to NetCDF | Convert and run custom currents in Python |
+| Save and share | JSON, CSV, GeoJSON, PNG, report and NetCDF | Same formats |
+
+The engines share the historical data and experiment logic. They use separate implementations of the transport kernels. Reopen run JSON with the engine and dataset that created it. [Read about browser verification and limitations](docs/browser.md).
+
 ## Run locally
 
 Use Python 3.12 through uv, Node.js 24, pnpm 12, Git and Make. The tested platform is macOS on Apple silicon. Windows has not been verified.
@@ -101,11 +116,11 @@ make demo
 
 Open [127.0.0.1:8000](http://127.0.0.1:8000/) and keep the terminal running. Press Control-C to stop. On later visits, run just `make demo`.
 
-**Preparing for an offline class?** The first two Make targets need internet access. Preparation downloads a regional HYCOM subset. Keep the generated `data/regional.nc` and `data/regional.json` together. They are excluded from Git. If the archive times out, retry `make prepare` before class. Run `uv run --offline --frozen python -m scripts.offline_check` to check the prepared model without network access.
+**Preparing for an offline class?** The first two Make targets need internet access. Preparation downloads a regional HYCOM subset. Keep the generated `data/regional.nc` and `data/regional.json` together. The local cache is excluded from Git. The browser build includes a separate [frozen copy](pages/data/regional.json). If the archive times out, retry `make prepare` before class. Run `uv run --offline --frozen python -m scripts.offline_check` to check the prepared model without network access.
 
 ## Explore the science and code
 
-Guinea Drift reads gridded velocities from HYCOM GOFS 3.1 experiment 93.0 and computes particle transport using OpenDrift. The regional replay samples 0, 10 and 30 m. The application does not solve the regional ocean circulation. The plastic, biology and current-strength parameters are illustrative.
+Guinea Drift reads gridded velocities from HYCOM GOFS 3.1 experiment 93.0 and uses OpenDrift for its native reference calculations. The regional replay samples 0, 10 and 30 m. The application does not solve the regional ocean circulation. The plastic, biology and current-strength parameters are illustrative.
 
 | I want to… | Start here |
 | --- | --- |
