@@ -1,7 +1,7 @@
 import { markerLayers } from "./MarkerLayers";
 import { useLayers } from "./ChartLayers";
 import { useRef, useEffect, useState, useLayoutEffect } from "react";
-import { Crosshair, Plus, Minus } from "lucide-react";
+import { Crosshair, Plus, Minus, ScanSearch, Globe2 } from "lucide-react";
 import "./map.css";
 import type { Frame } from "./types";
 
@@ -19,15 +19,21 @@ interface Props {
   onRelease: (lon: number, lat: number) => void;
 }
 
+// Natural Earth 1:10m Populated Places, simple point coordinates.
+// https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/
 const places: [string, number, number][] = [
-  ["Accra", -0.187, 5.56],
-  ["Tema", 0.015, 5.67],
-  ["Cape Coast", -1.246, 5.105],
-  ["Takoradi", -1.755, 4.895],
-  ["Lomé", 1.225, 6.14],
-  ["Keta", 0.989, 5.918],
-  ["Winneba", -0.625, 5.353],
-  ["Ada", 0.633, 5.78],
+  ["Accra", -0.218662, 5.55198],
+  ["Lomé", 1.220811, 6.133883],
+  ["Cotonou", 2.404355, 6.36298],
+  ["Lagos", 3.389585, 6.445208],
+  ["Port Harcourt", 7.008055, 4.811948],
+  ["Douala", 9.708045, 4.062356],
+  ["Cape Coast", -1.249986, 5.110372],
+  ["Tema", 0.010015, 5.640365],
+  ["Winneba", -0.63005, 5.350434],
+  ["Sekondi", -1.704015, 4.943276],
+  ["Calabar", 8.330024, 4.960407],
+  ["Warri", 5.76, 5.519959],
 ];
 function Shoreline({ transform }: { transform: string }) {
   const [land, setLand] = useState<string>();
@@ -112,7 +118,10 @@ export default function Map({
   const cx = release[0] + dx,
     cy = release[1] + dy;
   const [zoom, setZoom] = useState(1);
-  const sy = Math.min(height / 1.5, width / 2) * zoom,
+  const base = Math.min(height / 1.5, width / 2);
+  const fit =
+    (Math.min(width / (east - west), height / (north - south)) * 0.88) / base;
+  const sy = base * zoom,
     sx = sy * Math.cos((release[1] * Math.PI) / 180);
   const X = (lon: number) => width / 2 + (lon - cx) * sx;
   const Y = (lat: number) => height / 2 - (lat - cy) * sy;
@@ -149,6 +158,7 @@ export default function Map({
   const drag = useRef<{ x: number; y: number; dx: number; dy: number } | null>(
     null,
   );
+  const occupied = new Set<string>();
   const moved = useRef(false);
   return (
     <div className="chart" data-chart="" ref={container}>
@@ -272,6 +282,9 @@ export default function Map({
                     speed = Math.hypot(u, v);
                   if (speed === 0 || x < 0 || x > width || y < 0 || y > height)
                     return null;
+                  const key = Math.floor(x / 38) + "," + Math.floor(y / 38);
+                  if (occupied.has(key)) return null;
+                  occupied.add(key);
                   const length = 60 * speed;
                   return (
                     <g
@@ -329,22 +342,26 @@ export default function Map({
               </foreignObject>
             )}
             {layers.particles && markers.overlay}
-            <polyline
-              aria-label="Reference trajectory"
-              stroke="#ffbf58"
-              fill="none"
-              strokeWidth="2.5"
-              points={history
-                .map((f) => `${X(f.reference[0])},${Y(f.reference[1])}`)
-                .join(" ")}
-            />
-            <path
-              d="M0 -8L8 0 0 8 -8 0Z"
-              fill="#ffbf58"
-              stroke="#462908"
-              strokeWidth="1.5"
-              transform={`translate(${X(frame.reference[0])} ${Y(frame.reference[1])})`}
-            />
+            {layers.reference && (
+              <>
+                <polyline
+                  aria-label="Reference trajectory"
+                  stroke="#ffbf58"
+                  fill="none"
+                  strokeWidth="2.5"
+                  points={history
+                    .map((f) => `${X(f.reference[0])},${Y(f.reference[1])}`)
+                    .join(" ")}
+                />
+                <path
+                  d="M0 -8L8 0 0 8 -8 0Z"
+                  fill="#ffbf58"
+                  stroke="#462908"
+                  strokeWidth="1.5"
+                  transform={`translate(${X(frame.reference[0])} ${Y(frame.reference[1])})`}
+                />
+              </>
+            )}
           </>
         )}
         <g
@@ -356,14 +373,20 @@ export default function Map({
           <circle r="10" />
           <path d="M-15 0h8M7 0h8M0 -15v8M0 7v8" />
         </g>
+        <text x={X(6.07)} y={Y(5.12)} textAnchor="middle" fontStyle="italic">
+          Niger Delta
+        </text>
         {places
-          .filter(([, lon, lat], index) =>
-            places
-              .slice(0, index)
-              .every(
-                ([, x, y]) =>
-                  Math.abs(X(x) - X(lon)) > 86 || Math.abs(Y(y) - Y(lat)) > 27,
-              ),
+          .filter(
+            ([, lon, lat], index) =>
+              index < 6 ||
+              places
+                .slice(0, index)
+                .every(
+                  ([, x, y]) =>
+                    Math.abs(X(x) - X(lon)) > 86 ||
+                    Math.abs(Y(y) - Y(lat)) > 27,
+                ),
           )
           .map(([name, lon, lat]) => (
             <g
@@ -372,7 +395,11 @@ export default function Map({
               transform={`translate(${X(lon)} ${Y(lat)})`}
             >
               <circle r="3" />
-              <text textAnchor="end" x="-6" y="-5">
+              <text
+                textAnchor={name === "Lagos" ? "start" : "end"}
+                x={name === "Lagos" ? 6 : -6}
+                y={name === "Lomé" || name === "Port Harcourt" ? 15 : -5}
+              >
                 {name}
               </text>
             </g>
@@ -395,9 +422,11 @@ export default function Map({
         {layers.particles && markers.legend}
         {second && <span>□ Release 2</span>}
         {habitats.length > 0 && <span>H · Habitat</span>}
-        <span>
-          <b style={{ color: "#ffbf58" }}>◆</b> Reference
-        </span>
+        {layers.reference && (
+          <span>
+            <b style={{ color: "#ffbf58" }}>◆</b> Reference
+          </span>
+        )}
         {layers.currents && (
           <span>
             <svg aria-hidden="true" width="32" height="12">
@@ -418,19 +447,34 @@ export default function Map({
           type="button"
           aria-label="Zoom in"
           disabled={zoom >= 32}
-          onClick={() => setZoom(zoom * 2)}
+          onClick={() => setZoom(Math.min(32, zoom * 2))}
         >
           <Plus />
         </button>
         <button
           type="button"
           aria-label="Zoom out"
-          disabled={zoom <= 0.5}
-          onClick={() => setZoom(zoom / 2)}
+          disabled={zoom <= fit}
+          onClick={() => setZoom(Math.max(fit, zoom / 2))}
         >
           <Minus />
         </button>
         <button
+          type="button"
+          aria-label="Fit current grid"
+          title="Fit current grid"
+          onClick={() => {
+            setOffset([
+              (east + west) / 2 - release[0],
+              (north + south) / 2 - release[1],
+            ]);
+            setZoom(fit);
+          }}
+        >
+          <Globe2 />
+        </button>
+        <button
+          title="Center on release"
           type="button"
           aria-label="Center on release"
           onClick={() => {
@@ -439,6 +483,24 @@ export default function Map({
           }}
         >
           <Crosshair />
+        </button>
+        <button
+          type="button"
+          title="Focus active cloud"
+          aria-label="Focus active cloud"
+          disabled={!frame?.stats.active}
+          onClick={() => {
+            const stats = frame?.stats;
+            if (!stats || stats.lon === null || stats.lat === null) return;
+            setOffset([stats.lon - release[0], stats.lat - release[1]]);
+            const target = Math.max(
+              1,
+              Math.min(32, 20000 / Math.max(1, stats.rms_m ?? 1)),
+            );
+            setZoom(2 ** Math.round(Math.log2(target)));
+          }}
+        >
+          <ScanSearch />
         </button>
       </div>
     </div>

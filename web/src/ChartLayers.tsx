@@ -19,6 +19,7 @@ const blank = { cells: [], regions: [], total: 0 };
 export function useLayers(frame: Frame | undefined) {
   const [layers, change] = useState({
     currents: true,
+    reference: true,
     particles: true,
     trails: true,
     density: false,
@@ -40,7 +41,13 @@ export function useLayers(frame: Frame | undefined) {
   const peak = active.cells[0]?.count;
   const toggle = (
     label: string,
-    key: "currents" | "particles" | "trails" | "density" | "hotspots",
+    key:
+      | "reference"
+      | "currents"
+      | "particles"
+      | "trails"
+      | "density"
+      | "hotspots",
   ) => (
     <label>
       <input
@@ -62,6 +69,7 @@ export function useLayers(frame: Frame | undefined) {
         {toggle("Particles", "particles")}
         {toggle("Trails", "trails")}
         {toggle("Density", "density")}
+        {toggle("Reference", "reference")}{" "}
         {toggle("Stranding hotspots", "hotspots")}
         <label>
           Containment
@@ -96,6 +104,7 @@ export function useLayers(frame: Frame | undefined) {
             describes this run.
           </small>
         )}
+        <small>Land and cities · Natural Earth</small>
       </div>
     </details>
   );
@@ -183,5 +192,13 @@ export function useLayers(frame: Frame | undefined) {
       </>
     );
   }
-  return { currents, trails, particles, controls, legend, overlay };
+  return {
+    reference: layers.reference,
+    currents,
+    trails,
+    particles,
+    controls,
+    legend,
+    overlay,
+  };
 }

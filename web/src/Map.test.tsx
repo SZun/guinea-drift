@@ -233,3 +233,39 @@ it("distinguishes active source groups, member groups, comparison, habitats, and
   expect(screen.getByText("Member 3")).toBeTruthy();
   expect(screen.queryByLabelText("Pinned cloud · 1 active")).toBeNull();
 });
+
+it("centers the active cloud for a close view and allows an unobscured density layer", () => {
+  const frame = sample(["active", "active"]);
+  const onRelease = vi.fn();
+  render(
+    <Map {...props} frame={frame} history={[frame]} onRelease={onRelease} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Focus active cloud" }));
+  fireEvent.click(screen.getByRole("img", { name: /Gulf of Guinea/ }), {
+    clientX: 400,
+    clientY: 250,
+  });
+  expect(onRelease.mock.lastCall![0]).toBeCloseTo(0);
+  expect(onRelease.mock.lastCall![1]).toBeCloseTo(5.1);
+  fireEvent.click(screen.getByText("Layers"));
+  fireEvent.click(screen.getByLabelText("Reference"));
+  expect(screen.queryByLabelText("Reference trajectory")).toBeNull();
+  expect(screen.getByLabelText("2 active particle positions")).toBeTruthy();
+});
+
+it("fits the entire regional grid and identifies the West African coast", () => {
+  const onRelease = vi.fn();
+  render(
+    <Map {...props} bounds={[-3.04, 3.6, 10, 6.8]} onRelease={onRelease} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Fit current grid" }));
+  fireEvent.click(screen.getByRole("img", { name: /Gulf of Guinea/ }), {
+    clientX: 400,
+    clientY: 250,
+  });
+  expect(onRelease.mock.lastCall![0]).toBeCloseTo(3.48);
+  expect(onRelease.mock.lastCall![1]).toBeCloseTo(5.2);
+  for (const city of ["Lomé", "Cotonou", "Lagos", "Niger Delta"]) {
+    expect(screen.getByText(city)).toBeTruthy();
+  }
+});

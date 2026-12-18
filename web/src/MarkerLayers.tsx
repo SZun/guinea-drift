@@ -7,6 +7,9 @@ const palette = [
   "#9af8ad",
   "#ffaf96",
   "#8db4ff",
+  "#fc92bc",
+  "#f9ce85",
+  "#98ffe2",
 ];
 const fates = [
   ["stranded", "#ff956a", "■", "m-3 -3h6v6h-6Z"],
