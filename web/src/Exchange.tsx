@@ -28,8 +28,35 @@ export function replay(text: string, meta: Metadata): Run {
     throw new Error("This run needs another OpenDrift version.");
   const c = saved.config;
   const [west, south, east, north] = meta.bounds;
-  const within = (x: number, min: number, max: number) =>
-    Number.isFinite(x) && x >= min && x <= max;
+  const bounds: [keyof Run, number, number, boolean?][] = [
+    ["lon", west, east],
+    ["lat", south, north],
+    ["second_lon", west, east],
+    ["second_lat", south, north],
+    ["count", 1, 10000, true],
+    ["hours", 1, 48, true],
+    ["seed", 0, 2147483647, true],
+    ["step_s", 60, 600, true],
+    ["spread_m", 0, 3000],
+    ["kh_m2_s", 0, 100],
+    ["depth_m", 0, 30],
+    ["kz_m2_s", 0, 0.005],
+    ["members", 3, 9, true],
+    ["current_factor", 0, 2],
+    ["current_range", 0, 1],
+    ["release_every_h", 0, 48, true],
+    ["mass_kg", 0.001, 1e9],
+    ["wind_u", -50, 50],
+    ["wind_v", -50, 50],
+    ["windage", 0, 0.1],
+    ["mortality_h", 0, 1],
+    ["settle_probability", 0, 1],
+    ["settle_start_h", 0, 48, true],
+    ["lifetime_h", 1, 48, true],
+    ["habitat_lon", -180, 180],
+    ["habitat_lat", -90, 90],
+    ["habitat_radius_km", 0.01, 100],
+  ];
   if (
     !c ||
     Object.keys(c).some((key) => !Object.hasOwn(meta.defaults, key)) ||
@@ -42,28 +69,26 @@ export function replay(text: string, meta: Metadata): Run {
       !["rescue", "larvae", "ensemble", "debris"].includes(c.mode)) ||
     (c.method !== undefined && !["euler", "rk4"].includes(c.method)) ||
     (c.second_lon == null) !== (c.second_lat == null) ||
-    (c.second_lon != null &&
-      (!within(c.second_lon, west, east) ||
-        !within(c.second_lat, south, north))) ||
-    !within(c.lon, west, east) ||
-    !within(c.lat, south, north) ||
-    !Number.isInteger(c.count) ||
-    !within(c.count, 1, 10000) ||
-    !Number.isInteger(c.seed) ||
-    !within(c.seed, 0, 2147483647) ||
-    !Number.isInteger(c.hours) ||
-    !within(c.hours, 1, 48) ||
-    !within(
-      Date.parse(c.start),
-      Date.parse(meta.start),
-      Date.parse(meta.end) - c.hours * 3600000,
-    ) ||
-    !within(c.spread_m, 0, 3000) ||
-    !within(c.kh_m2_s, 0, 100) ||
-    !within(c.depth_m, 0, 30) ||
-    !within(c.kz_m2_s, 0, c.depth_m ? 0.005 : 0) ||
-    !Number.isInteger(c.step_s) ||
-    !within(c.step_s, 60, 600) ||
+    bounds.some(([key, min, max, integer]) => {
+      const value = c[key];
+      return (
+        value != null &&
+        (!Number.isFinite(value) ||
+          value < min ||
+          value > max ||
+          (integer && !Number.isInteger(value)))
+      );
+    }) ||
+    !/(Z|[+-]\d{2}:\d{2})$/.test(c.start) ||
+    !Number.isFinite(Date.parse(c.start)) ||
+    Date.parse(c.start) < Date.parse(meta.start) ||
+    Date.parse(c.start) + c.hours * 3600000 > Date.parse(meta.end) ||
+    (c.kz_m2_s && (!c.depth_m || c.step_s % 30)) ||
+    (c.windage && (c.mode !== "debris" || c.depth_m)) ||
+    c.count <
+      Math.ceil(c.hours / (c.release_every_h || c.hours)) *
+        (c.second_lon == null ? 1 : 2) *
+        (c.mode === "ensemble" ? c.members : 1) ||
     3600 % c.step_s !== 0
   )
     throw new Error(

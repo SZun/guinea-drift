@@ -210,3 +210,36 @@ test("rejects unknown experiment names and nested objects in nullable coordinate
     expect(() => replay(JSON.stringify(corrupt), expanded)).toThrow();
   }
 });
+
+test("numeric scenario settings obey replay bounds and cohort constraints", () => {
+  const config: Run = {
+    ...defaults,
+    count: 12,
+    mode: "ensemble",
+    members: 3,
+    current_range: 0.2,
+    mortality_h: 0,
+    windage: 0,
+    release_every_h: 0,
+  };
+  const expanded = { ...meta, defaults: config };
+  const file = JSON.parse(saveRun({ ...result, config }, expanded));
+  expect(replay(JSON.stringify(file), expanded)).toEqual(config);
+  for (const invalid of [
+    { members: 5000 },
+    { members: 3.5 },
+    { current_range: 1.5 },
+    { mortality_h: -1 },
+    { windage: 0.01 },
+    { count: 2 },
+    { release_every_h: 0.5 },
+    { start: "2022-05-08T09:00:00" },
+  ]) {
+    expect(() =>
+      replay(
+        JSON.stringify({ ...file, config: { ...config, ...invalid } }),
+        expanded,
+      ),
+    ).toThrow();
+  }
+});
