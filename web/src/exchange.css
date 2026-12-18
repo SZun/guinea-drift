@@ -1,0 +1,28 @@
+.exchange .export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.9rem, 1fr));
+  gap: 0.4rem;
+  margin: 0.65rem 0;
+}
+.exchange .export-grid button {
+  font-size: 0.9rem;
+  padding: 0.48rem 0.2rem;
+}
+.exchange label,
+.exchange input {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.exchange input {
+  padding: 0.32rem;
+}
+.exchange input::file-selector-button {
+  background: transparent;
+  border: 0;
+  color: var(--cyan);
+  cursor: pointer;
+}
+.exchange [role="alert"] {
+  overflow-wrap: anywhere;
+}
