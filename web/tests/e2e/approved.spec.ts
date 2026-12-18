@@ -226,3 +226,31 @@ test("depth switches never clear the visible ocean or expose an unfinished field
   expect(report.frames).toBeGreaterThan(6);
   expect(report).toMatchObject({ resets: 0, partialPaints: 0, blankFrames: 0 });
 });
+
+test("the water just offshore of Accra has a labeled texture across the 30 m grid gap", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
+    timeout: 45000,
+  });
+  await page.getByRole("button", { name: "30 m", exact: true }).click();
+  const water = page.getByLabel("Current texture at 30 m");
+  await expect(water).toBeVisible();
+  // At this viewport this patch is offshore, above the first complete 30 m cell.
+  const patch = await water.evaluate((c: HTMLCanvasElement) => {
+    const pixels = c.getContext("2d")!.getImageData(245, 174, 85, 43).data;
+    let filled = 0,
+      streaks = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3]) filled++;
+      // The speed ramp never exceeds 18 red. Only streaks can exceed 24.
+      if (pixels[i] > 24) streaks++;
+    }
+    return { coverage: filled / (pixels.length / 4), streaks };
+  });
+  expect(patch.coverage).toBeGreaterThan(0.98);
+  expect(patch.streaks).toBeGreaterThan(5);
+  await expect(page.getByLabel("Map legend")).toContainText("Coastal estimate");
+});

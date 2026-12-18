@@ -8,6 +8,12 @@ The [regional subset](../pages/data/regional.json) spans 8 May 2022 09 UTC to 9 
 
 The reader joins longitudes on both sides of Greenwich. Packed eastward water_u and northward water_v have scale 0.001 and offset zero in m/s. Mask −30000 before scaling. The decoded u and v arrays are indexed by time, positive-down depth, latitude and longitude. For each velocity component, interpolate linearly on each axis. A missing corner with positive weight invalidates the sample. A zero-weight missing neighbor has no effect. The display samples current vectors at release depth, even for mixed trajectories.
 
+## Coastal texture
+
+The shoreline is finer than the HYCOM grid. Near shore, especially at 30 m, the model may lack one or more neighboring velocities. To avoid a stair-step edge on the chart, the [renderer](../web/src/CurrentField.ts) makes a separate copy of the velocity grid for each depth and time. It fills missing pairs with the mean east and north components of available neighbors from the preceding pass. Each of six passes considers north and south neighbors. Every second pass also considers east and west neighbors because longitude spacing is twice latitude spacing. No values extend outside the grid.
+
+The chart uses this copy for the water color and texture. Faint broken streaks mark estimates. The extension can cross unresolved coastline features and cannot establish water depth, flow along the coast or whether a release is supported. Particle transport, current arrows, numerical readouts and exported velocity data retain the original mask. A chart PNG includes the visual estimates and their legend.
+
 ## Dynamics
 
 Each marker starts with independent east and north offsets of standard deviation σ metres around the release. Reject and redraw offsets on mapped land or unsupported water. This conditions the release near shore. The reference starts at the exact center and retains the initial depth without diffusion.

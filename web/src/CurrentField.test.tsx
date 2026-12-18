@@ -8,7 +8,12 @@ import {
 } from "@testing-library/react";
 import Map from "./Map";
 import { expect, it, vi } from "vitest";
-import { velocityAt, useCurrentGrid } from "./CurrentField";
+import {
+  paintField,
+  coastalTexture,
+  velocityAt,
+  useCurrentGrid,
+} from "./CurrentField";
 const grid = {
   sha256: "123",
   depth: 0,
@@ -210,5 +215,82 @@ it("does not present a previous map as currents for a time outside the archive",
     context.mockRestore();
     cleanup();
     vi.unstubAllGlobals();
+  }
+});
+
+it("estimates only the display texture from neighbors at the same depth and time", () => {
+  const source = {
+    ...grid,
+    uv: [
+      [2, 4, null, null, 6, 8, null, null, null, null, null, null],
+      Array(12).fill(null),
+    ],
+  };
+  const texture = coastalTexture(source);
+  const sample = velocityAt(texture, grid.times[0], 1)!;
+  expect(sample(0, 1)).toEqual([4, 6]);
+  expect(sample(-1, 1)).toEqual([2, 4]);
+  expect(sample(-2, 1)).toBeUndefined();
+  expect(velocityAt(texture, grid.times[1], 1)!(0, 1)).toBeUndefined();
+  expect(velocityAt(source, grid.times[0], 1)!(0, 1)).toBeUndefined();
+});
+
+it("bounds the coastal estimate and never wraps the last column onto the next row", () => {
+  const lon = Array.from({ length: 10 }, (_, i) => i);
+  const row = Array(40).fill(null);
+  row[18] = 1;
+  row[19] = 2;
+  const display = coastalTexture({ ...grid, lon, uv: [row, row] });
+  const sample = velocityAt(display, grid.times[0], 1)!;
+  expect(sample(0, 2)).toBeUndefined();
+  expect(sample(6, 1)).toEqual([1, 2]);
+  expect(sample(5, 1)).toBeUndefined();
+});
+
+it("breaks streaks that cross from supported water into a masked cell", () => {
+  // With this projection the right half of the canvas is masked.
+  const field = {
+    ...grid,
+    lon: [0, 1, 2],
+    lat: [0, 1],
+    uv: [0, 1].map(() => [1, 0, 1, 0, null, null, 1, 0, 1, 0, null, null]),
+  };
+  const strokes: Array<{ color: string; start: number; end: number }> = [];
+  let start = 0;
+  const ctx = {
+    strokeStyle: "",
+    scale() {},
+    drawImage() {},
+    beginPath() {},
+    stroke() {},
+    putImageData() {},
+    createImageData(w: number, h: number) {
+      return { data: new Uint8ClampedArray(4 * w * h) };
+    },
+    moveTo(x: number) {
+      start = x;
+    },
+    lineTo(end: number) {
+      strokes.push({ color: this.strokeStyle, start, end });
+    },
+  };
+  const spy = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  try {
+    paintField(
+      document.createElement("canvas"),
+      document.createElement("canvas"),
+      field,
+      coastalTexture(field),
+      grid.times[0],
+      1,
+      { width: 400, height: 200, cx: 1, cy: 0.5, sx: 200, sy: 200 },
+    );
+    const crossing = strokes.filter((s) => s.start < 200 && s.end > 200);
+    expect(crossing.length).toBeGreaterThan(0);
+    expect(crossing.every((s) => s.color === "#a0d7ed")).toBe(true);
+  } finally {
+    spy.mockRestore();
   }
 });

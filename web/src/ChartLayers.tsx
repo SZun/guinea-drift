@@ -75,7 +75,8 @@ export function useLayers(frame: Frame | undefined, textureAvailable = false) {
         {textureAvailable && layers.texture && (
           <small>
             Release depth · Brighter water indicates faster flow. Streaks
-            brighten downstream. Arrows give the speed scale.
+            brighten downstream. Arrows give the speed scale. Faint broken
+            streaks extend nearby currents into gaps for display only.
           </small>
         )}
         {toggle("Reference", "reference")}{" "}

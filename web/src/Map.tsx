@@ -1,7 +1,12 @@
-import { paintField, useCurrentGrid, type FieldSpec } from "./CurrentField";
+import {
+  coastalTexture,
+  paintField,
+  useCurrentGrid,
+  type FieldSpec,
+} from "./CurrentField";
 import { markerLayers } from "./MarkerLayers";
 import { useLayers } from "./ChartLayers";
-import { useRef, useEffect, useState, useLayoutEffect } from "react";
+import { useMemo, useRef, useEffect, useState, useLayoutEffect } from "react";
 import {
   Crosshair,
   Plus,
@@ -153,6 +158,7 @@ export default function Map({
   const layers = useLayers(frame, !!field);
   const [attempt, retry] = useState(0);
   const { grid, failed, pending } = useCurrentGrid(field, attempt);
+  const texture = useMemo(() => grid && coastalTexture(grid), [grid]);
   const land = useShoreline();
   useEffect(() => {
     if (land !== undefined && (grid || failed)) onReady?.();
@@ -206,8 +212,9 @@ export default function Map({
   const X = (lon: number) => width / 2 + (lon - cx) * sx;
   const Y = (lat: number) => height / 2 - (lat - cy) * sy;
   useLayoutEffect(() => {
-    if (!ocean.current || !grid || !time || factor === undefined) return;
-    paintField(ocean.current, oceanBuffer, grid, time, factor, {
+    if (!ocean.current || !grid || !texture || !time || factor === undefined)
+      return;
+    paintField(ocean.current, oceanBuffer, grid, texture, time, factor, {
       width,
       height,
       sx,
@@ -226,6 +233,7 @@ export default function Map({
     factor,
     grid,
     layers.texture,
+    texture,
     oceanBuffer,
   ]);
   const markers = markerLayers(frame, comparison, sourceIds, memberIds, X, Y);
@@ -573,6 +581,11 @@ export default function Map({
           <span>
             <b style={{ color: "#84ede8" }}>↗</b> Current · {grid.depth} m
             {pending && <span role="status">Loading {field?.depth} m…</span>}
+          </span>
+        )}
+        {showTexture && (
+          <span title="Broken streaks extend nearby currents for display only. Simulations use the original grid.">
+            <b style={{ color: "#a0d7ed" }}>┄</b> Coastal estimate
           </span>
         )}
         {layers.currents && (

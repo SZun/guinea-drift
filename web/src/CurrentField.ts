@@ -106,6 +106,46 @@ export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
   return { grid: displayed, failed, pending: valid && !ready && !failed };
 }
 
+// Display only. The historical field and simulation retain every missing value.
+export function coastalTexture(grid: CurrentGrid): CurrentGrid {
+  const width = grid.lon.length;
+  const uv = grid.uv.map((row) => {
+    let values = row;
+    // The regional grid is 0.04° north-south and 0.08° east-west. Advance
+    // one row per pass and one column every other pass, up to ~27 km per axis.
+    for (let pass = 1; pass <= 6; pass++) {
+      const next = values.slice();
+      for (let i = 0; i < values.length; i += 2) {
+        if (values[i] !== null && values[i + 1] !== null) continue;
+        const column = (i / 2) % width;
+        const neighbors = [i - 2 * width, i + 2 * width];
+        if (pass % 2 === 0) {
+          if (column > 0) neighbors.push(i - 2);
+          if (column < width - 1) neighbors.push(i + 2);
+        }
+        let east = 0,
+          north = 0,
+          count = 0;
+        for (const j of neighbors) {
+          const u = values[j],
+            v = values[j + 1];
+          if (u == null || v == null) continue;
+          east += u;
+          north += v;
+          count++;
+        }
+        if (count) {
+          next[i] = east / count;
+          next[i + 1] = north / count;
+        }
+      }
+      values = next;
+    }
+    return values;
+  });
+  return { ...grid, uv };
+}
+
 // Four samples in the Shoal speed ramp, spaced by 1/3.55 m/s.
 const ramp = [
   [4, 23, 55],
@@ -125,13 +165,15 @@ export function paintField(
   visible: HTMLCanvasElement,
   buffer: HTMLCanvasElement,
   grid: CurrentGrid,
+  texture: CurrentGrid,
   time: string,
   factor: number,
   { cx, cy, sx, sy, width, height }: Bounds,
 ) {
-  const sample = velocityAt(grid, time, factor);
+  const sample = velocityAt(texture, time, factor);
+  const original = velocityAt(grid, time, factor);
   const target = visible.getContext("2d");
-  if (!sample || !target) return;
+  if (!sample || !original || !target) return;
   // Render both speed and streaks offscreen. Resizing a canvas, even to
   // its current size, discards its contents immediately.
   const ratio = Math.min(2, devicePixelRatio);
@@ -166,7 +208,6 @@ export function paintField(
   let seed = 9182;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   ctx.lineCap = "round";
-  ctx.strokeStyle = "#84ede8";
   for (let i = 0; i < (width * height) / 192; i++) {
     let x = random() * width,
       y = random() * height;
@@ -175,15 +216,26 @@ export function paintField(
       weight = 0.45 + random() * 0.75;
     const v = point(x, y);
     if (!v || (!v[0] && !v[1])) continue;
+    let estimated = !original(
+      cx + (x - width / 2) / sx,
+      cy - (y - height / 2) / sy,
+    );
     ctx.lineWidth = weight;
     for (let j = 1; j <= 4; j++) {
       const endX = x + v[0] * mult,
         endY = y - v[1] * mult;
       if (!point(endX, endY)) break;
-      ctx.globalAlpha = (alpha * j) / 4;
+      // A streak that enters a gap must not imply support beyond its origin.
+      estimated ||= !original(
+        cx + (endX - width / 2) / sx,
+        cy - (endY - height / 2) / sy,
+      );
+      ctx.strokeStyle = estimated ? "#a0d7ed" : "#84ede8";
+      ctx.globalAlpha = ((alpha * j) / 4) * (estimated ? 0.95 : 1);
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(endX, endY);
+      if (estimated) ctx.lineTo(x + 0.7 * (endX - x), y + 0.7 * (endY - y));
+      else ctx.lineTo(endX, endY);
       ctx.stroke();
       x = endX;
       y = endY;
