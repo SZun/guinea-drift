@@ -69,7 +69,10 @@ export default function App() {
       setResult(data);
       setIndex(data.frames.length - 1);
     } catch (err) {
-      if (!signal.aborted) setError((err as Error).message);
+      if (!signal.aborted) {
+        setPresent(false);
+        setError((err as Error).message);
+      }
     } finally {
       if (!signal.aborted) setBusy(false);
     }
@@ -154,6 +157,7 @@ export default function App() {
         </div>
         {!present && (
           <Inspector
+            meta={meta}
             config={config}
             result={result}
             index={index}
@@ -173,7 +177,9 @@ export default function App() {
         <span>
           {config.depth_m || 0} m ·{" "}
           {config.kz_m2_s
-            ? "Kz " + config.kz_m2_s + " m²/s"
+            ? "Illustrative Kz " +
+              config.kz_m2_s +
+              " m²/s · No vertical advection"
             : "No vertical mixing"}
         </span>
         <span>Educational use only · No rescue guidance</span>

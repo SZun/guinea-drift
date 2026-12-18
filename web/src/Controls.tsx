@@ -31,19 +31,38 @@ export default function Controls({
     step: number | "any" = "any",
   ) {
     const value = config[name];
+    const slider =
+      name === "spread_m"
+        ? "Adjust spread (m)"
+        : name === "kh_m2_s"
+          ? "Adjust horizontal K (m²/s)"
+          : undefined;
     return (
-      <label>
-        {label}
-        <input
-          type="number"
-          required
-          min={min}
-          max={max}
-          step={step}
-          value={Number.isFinite(value) ? value : ""}
-          onChange={(event) => edit({ [name]: event.target.valueAsNumber })}
-        />
-      </label>
+      <div>
+        <label>
+          {label}
+          <input
+            type="number"
+            required
+            min={min}
+            max={max}
+            step={step}
+            value={Number.isFinite(value) ? value : ""}
+            onChange={(event) => edit({ [name]: event.target.valueAsNumber })}
+          />
+        </label>
+        {slider && (
+          <input
+            type="range"
+            aria-label={slider}
+            min={min}
+            max={max}
+            step={name === "spread_m" ? 1 : 0.1}
+            value={Number.isFinite(value) ? value : 0}
+            onChange={(event) => edit({ [name]: event.target.valueAsNumber })}
+          />
+        )}
+      </div>
     );
   }
   return (
@@ -85,13 +104,21 @@ export default function Controls({
         {research &&
           config.depth_m > 0 &&
           field("kz_m2_s", "Vertical Kz (m²/s)", 0, 0.005)}
+        {research && (
+          <label>
+            Time step (s)
+            <select
+              value={config.step_s}
+              onChange={(event) => edit({ step_s: +event.target.value })}
+            >
+              {[150, 300, 600].map((step) => (
+                <option key={step}>{step}</option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
-      {research && (
-        <p>
-          Illustrative constant Kz. No vertical advection. Set depth to 0 m for
-          surface drift.
-        </p>
-      )}
+      {research && <p>Illustrative Kz. No vertical advection.</p>}
       <button className="primary" disabled={busy}>
         <Play size={15} fill="currentColor" />
         {busy ? "Computing…" : "Run simulation"}

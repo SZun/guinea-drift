@@ -24,6 +24,9 @@ const defaults: Run = {
   step_s: 300,
 };
 const meta = {
+  engine: "1.14.13",
+  grid_step_deg: [0.08, 0.04],
+  depths_m: [0, 10, 30],
   defaults,
   start,
   end: "2022-05-10T09:00:00Z",
@@ -54,6 +57,7 @@ function response(config = defaults) {
   return Response.json({
     config,
     rejected: 4,
+    engine: "1.14.13",
     frames: [frame, { ...frame, time: "2022-05-08T10:00:00Z" }],
   });
 }
@@ -192,4 +196,54 @@ test("names the active experiment and discloses rejected draws in Research", asy
   expect(screen.getByText("4 rejected draws")).toBeTruthy();
   change("Depth (m)", "10");
   expect(screen.getByText("Depth lab")).toBeTruthy();
+});
+test("research exposes transport assumptions and submitted integration interval", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  expect(screen.queryByText("Method & data")).toBeNull();
+  click("Research");
+  fireEvent.click(screen.getByText("Method & data"));
+  expect(screen.getByText(/OpenDrift 1.14.13/)).toBeTruthy();
+  expect(screen.getByText(/RK4/)).toBeTruthy();
+  expect(screen.getByText(/2KΔt/)).toBeTruthy();
+  change("Time step (s)", "150");
+  api.mockResolvedValueOnce(response({ ...defaults, step_s: 150 }));
+  click("Run simulation");
+  await screen.findByText(/10:00 UTC/);
+  expect(JSON.parse(api.mock.calls[2][1].body).step_s).toBe(150);
+});
+test("diffusion and spread sliders stay synchronized with numeric controls", async () => {
+  mount();
+  await screen.findByText(/10:00 UTC/);
+  change("Adjust spread (m)", "750");
+  expect(
+    (screen.getByLabelText("Spread σ (m)") as HTMLInputElement).value,
+  ).toBe("750");
+  change("Horizontal K (m²/s)", "2.5");
+  expect(
+    (screen.getByLabelText("Adjust horizontal K (m²/s)") as HTMLInputElement)
+      .value,
+  ).toBe("2.5");
+});
+
+test("a failed mixed run exits presentation to expose the reason and retry controls", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  click("Research");
+  change("Depth (m)", "10");
+  change("Vertical Kz (m²/s)", "0.001");
+  const pending = Promise.withResolvers<Response>();
+  api.mockReturnValueOnce(pending.promise);
+  click("Run simulation");
+  click("Present");
+  expect(screen.getByRole("contentinfo").textContent).toMatch(
+    /illustrative Kz.*no vertical advection/i,
+  );
+  await act(async () => {
+    pending.resolve(
+      Response.json({ detail: "Outside water" }, { status: 422 }),
+    );
+  });
+  expect(screen.getByRole("alert").textContent).toContain("Outside water");
+  expect(screen.getByRole("button", { name: "Run simulation" })).toBeTruthy();
 });

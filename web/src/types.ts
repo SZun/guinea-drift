@@ -13,6 +13,9 @@ export interface Run {
 }
 
 export interface Metadata {
+  engine: string;
+  grid_step_deg: [number, number];
+  depths_m: number[];
   start: string;
   end: string;
   bounds: number[];

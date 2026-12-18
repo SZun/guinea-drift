@@ -1,4 +1,4 @@
-import type { Run, Result } from "./types";
+import type { Run, Result, Metadata } from "./types";
 import { ChartNoAxesCombined } from "lucide-react";
 import Depth from "./Depth";
 
@@ -8,11 +8,13 @@ function coordinate(n: number | null, axis: string) {
     : Math.abs(n).toFixed(3) + "° " + axis[Number(n >= 0)];
 }
 export default function Inspector({
+  meta,
   config,
   result,
   index,
   research,
 }: {
+  meta: Metadata;
   config: Run;
   result?: Result;
   index: number;
@@ -48,6 +50,50 @@ export default function Inspector({
           </span>
         )}
       </p>
+      {research && (
+        <details>
+          <summary>Method &amp; data</summary>
+          <h3>Historical currents</h3>
+          <p>
+            {meta.source}
+            <br />
+            {meta.start.slice(0, 16).replace("T", " ")} to{" "}
+            {meta.end.slice(0, 16).replace("T", " ")} UTC
+          </p>
+          <p>
+            Grid spacing{" "}
+            {meta.grid_step_deg
+              .map((step) => step.toFixed(3) + "°")
+              .join(" × ")}{" "}
+            (longitude × latitude). Depths {meta.depths_m.join(", ")} m. Arrows
+            sample the release depth.
+          </p>
+          <h3>Horizontal motion</h3>
+          <p>Δx = ū Δt + √(2KΔt) Z</p>
+          <p>
+            On each horizontal axis, displacement (m) combines mean current
+            (m/s) over Δt seconds with an independent standard normal draw Z
+            scaled by diffusivity K (m²/s).
+          </p>
+          <p>
+            OpenDrift {meta.engine} moves markers on WGS84. The local RK4
+            calculation places the last velocity sample a full step ahead,
+            correcting the half-step placement in version 1.14.13.
+          </p>
+          <h3>Depth and support</h3>
+          <p>
+            With Kz above zero, a vertical random walk uses uniform draws every
+            30 s and reflects at the surface. The amber reference stays at
+            release depth without diffusion.
+          </p>
+          <p>
+            Gaussian releases are resampled until supported by water and
+            currents. Missing interpolation support stops a track. Cloud
+            statistics include active particles only. A straight step can miss a
+            curved path across land.
+          </p>
+        </details>
+      )}
       {stats && result && frame ? (
         <>
           <dl>
