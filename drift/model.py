@@ -1,3 +1,4 @@
+import sys
 from dataclasses import dataclass
 from datetime import UTC, timedelta
 from threading import Lock
@@ -5,8 +6,6 @@ from types import SimpleNamespace
 
 import numpy as np
 import xarray as xr
-from opendrift.models.basemodel import Mode
-from opendrift.models.oceandrift import OceanDrift
 from pyproj import Geod
 
 from .config import Run
@@ -46,7 +45,7 @@ class Stages:
         uv[self.status != "active"] = 0
         return uv
 
-    def advect(self, ocean: OceanDrift):
+    def advect(self, ocean):
         """Classical RK4 stage positions on WGS84.
 
         In OpenDrift 1.14.13 advect_ocean_current uses dt/2 for dist3.
@@ -139,17 +138,46 @@ def simulate(config: Run, ds: xr.Dataset, *, pad_member: bool = False) -> Tracks
 _lock = Lock()
 
 
-def _simulate(config, ds, pad_member):
+def _native(config, x, y, levels):
+    from opendrift.models.basemodel import Mode
+    from opendrift.models.oceandrift import OceanDrift
+
+    n = len(x)
     o = OceanDrift(loglevel=50, seed=config.seed)
-    o.time = config.start.astimezone(UTC).replace(tzinfo=None)
     o.time_step = timedelta(seconds=config.step_s)
+    o.elements = o.ElementType(ID=np.arange(n), lon=x, lat=y, z=np.zeros(n))
+    o.elements.lon = x
+    o.elements.lat = y
+    o.elements.z = np.full(n, -config.depth_m, dtype=float)
+    if config.kz_m2_s:
+        o.set_config("drift:vertical_mixing", True)
+        o.set_config("drift:vertical_mixing_at_surface", True)
+        o.set_config("vertical_mixing:timestep", 30)
+        o.set_config("vertical_mixing:diffusivitymodel", "constant")
+        o.set_config("environment:fallback:ocean_vertical_diffusivity", config.kz_m2_s)
+        o.environment_profiles = {
+            "z": -levels,
+            "ocean_vertical_diffusivity": np.full((len(levels), n), config.kz_m2_s),
+        }
+    o.mode = Mode.Run
+    return o
+
+
+if sys.platform == "emscripten":
+    from .portable import PortableOcean as _engine
+else:
+    _engine = _native
+
+
+def _simulate(config, ds, pad_member):
+    start_time = config.start.astimezone(UTC).replace(tzinfo=None)
     retained = config.count
     if pad_member:
         config = config.model_copy(update={"count": retained + 1})
     n = config.count + 1
     field = reader(ds)
     start = float(
-        (np.datetime64(o.time, "us") - field.start.astype("datetime64[us]"))
+        (np.datetime64(start_time, "us") - field.start.astype("datetime64[us]"))
         / np.timedelta64(1, "s")
     )
     if (
@@ -159,34 +187,18 @@ def _simulate(config, ds, pad_member):
     ):
         raise ValueError("Use whole steps within the available historical period")
     x, y, rejected, released = release(config, field, start, retained)
-    o.elements = o.ElementType(ID=np.arange(n), lon=x, lat=y, z=np.zeros(n))
-    o.elements.lon = x
-    o.elements.lat = y
-    o.elements.z = np.full(n, -config.depth_m, dtype=float)
-    if config.kz_m2_s:
-        if not config.depth_m or config.step_s % 30:
-            raise ValueError(
-                "Mixing requires submerged markers and steps divisible by 30 s"
-            )
-        o.set_config("drift:vertical_mixing", True)
-        o.set_config("drift:vertical_mixing_at_surface", True)
-        o.set_config("vertical_mixing:timestep", 30)
-        o.set_config("vertical_mixing:diffusivitymodel", "constant")
-        o.set_config("environment:fallback:ocean_vertical_diffusivity", config.kz_m2_s)
-        o.environment_profiles = {
-            "z": -field.axes[1],
-            "ocean_vertical_diffusivity": np.full(
-                (len(field.axes[1]), n), config.kz_m2_s
-            ),
-        }
+    if config.kz_m2_s and (not config.depth_m or config.step_s % 30):
+        raise ValueError(
+            "Mixing requires submerged markers and steps divisible by 30 s"
+        )
+    o = _engine(config, x, y, field.axes[1])
+    o.time = start_time
     depths = []
     stages = Stages(field, config)
     stages.status = np.full(n, "active", dtype="U10")
     release_seconds = np.r_[released * 3600, 0]
     stages.status[release_seconds > 0] = "unreleased"
     statuses = []
-    # We own the time loop and environment, OpenDrift owns the transport kernels.
-    o.mode = Mode.Run
     frames = []
     for i in range(config.hours * 3600 // config.step_s + 1):
         e = o.elements

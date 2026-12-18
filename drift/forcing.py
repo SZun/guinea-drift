@@ -9,9 +9,7 @@ from tempfile import TemporaryDirectory
 
 import netCDF4
 import numpy as np
-import requests
 import xarray as xr
-from pydap.client import StreamReader, dds_to_dataset, parse_das, unpack_dap2_data
 
 SOURCE = "https://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0/uv3z/2022"
 AXES = ("time", "depth", "lat", "lon")
@@ -19,6 +17,9 @@ DEPTHS = np.array([0, 2, 4, 6, 8, 10, 12, 15, 20, 25, 30, 35, 40])
 
 
 def _fetch(query: str) -> xr.Dataset:
+    import requests
+    from pydap.client import StreamReader, dds_to_dataset, unpack_dap2_data
+
     r = requests.get(SOURCE + ".dods?" + query, timeout=330)
     r.raise_for_status()
     header, payload = r.content.split(b"\nData:\n", 1)
@@ -51,6 +52,9 @@ def _fetch(query: str) -> xr.Dataset:
 
 def prepare(target: Path, *, grid: str = "native") -> Path:
     """Default to the native 24-hour window to stay within archive read limits."""
+    import requests
+    from pydap.client import parse_das
+
     regions = {
         "regional": ["[1015:1023][0:5:10][2090:2170]"],
         "native": ["[1015:1023][0:5:10][2100:2138]"],
