@@ -20,6 +20,7 @@ class Tracks:
     status: np.ndarray
     reference_status: np.ndarray
     rejected: int
+    depth_m: np.ndarray
 
 
 class Stages:
@@ -52,7 +53,9 @@ class Stages:
 
 def release(c, field, seconds):
     def wet(x, y):
-        return (~is_land(x, y)) & np.isfinite(field.sample(seconds, x, y, 0)[..., 0])
+        return (~is_land(x, y)) & np.isfinite(
+            field.sample(seconds, x, y, c.depth_m)[..., 0]
+        )
 
     if not wet(c.lon, c.lat):
         raise ValueError("Select open water inside the historical current grid.")
@@ -109,6 +112,22 @@ def _simulate(config, ds):
     o.elements = o.ElementType(ID=np.arange(n), lon=x, lat=y, z=np.zeros(n))
     o.elements.lon = x
     o.elements.lat = y
+    o.elements.z = np.full(n, -config.depth_m, dtype=float)
+    if config.kz_m2_s:
+        if not config.depth_m or config.step_s % 30:
+            raise ValueError(
+                "Mixing requires submerged markers and steps divisible by 30 s"
+            )
+        o.set_config("drift:vertical_mixing", True)
+        o.set_config("drift:vertical_mixing_at_surface", True)
+        o.set_config("vertical_mixing:timestep", 30)
+        o.set_config("vertical_mixing:diffusivitymodel", "constant")
+        o.set_config("environment:fallback:ocean_vertical_diffusivity", config.kz_m2_s)
+        o.environment_profiles = dict(
+            z=-field.axes[1],
+            ocean_vertical_diffusivity=np.full((len(field.axes[1]), n), config.kz_m2_s),
+        )
+    depths = []
     stages = Stages(field)
     stages.status = np.full(n, "active", dtype="U8")
     statuses = []
@@ -119,6 +138,7 @@ def _simulate(config, ds):
     for i in range(config.hours * 3600 // config.step_s + 1):
         e = o.elements
         if i * config.step_s % 3600 == 0:
+            depths.append(-e.z[:-1])
             statuses.append(stages.status.copy())
             frames.append(np.stack([e.lon, e.lat], axis=1))
         if i * config.step_s == config.hours * 3600:
@@ -130,6 +150,18 @@ def _simulate(config, ds):
         )
         o.advect_ocean_current()
         o.horizontal_diffusion()
+        old_z = e.z.copy()
+        if config.kz_m2_s:
+            # No seafloor forcing. Terminate below data support instead of reflecting there.
+            o.environment.sea_floor_depth_below_sea_level = np.full(n, np.inf)
+            o.environment.sea_surface_height = np.zeros(n)
+            o.environment.ocean_mixed_layer_thickness = np.full(n, field.axes[1][-1])
+            path = o.vertical_mixing(store_depths=True)
+            e.z[-1] = old_z[-1]
+            unsupported = (-path).max(axis=0) > field.axes[1][-1]
+            unsupported[-1] = False
+            stages.status[unsupported & (stages.status == "active")] = "missing"
+            e.z[stages.status != "active"] = old_z[stages.status != "active"]
         end = np.column_stack([e.lon, e.lat])
         end[stages.status != "active"] = prev[stages.status != "active"]
         end[np.abs(end - prev) < 1e-13] = prev[np.abs(end - prev) < 1e-13]
@@ -140,6 +172,7 @@ def _simulate(config, ds):
         uv = field.sample(start + (i + 1) * config.step_s, end[:, 0], end[:, 1], -e.z)
         stages.check(uv, end[:, 0], end[:, 1])
         invalid = np.isin(stages.status, ["exited", "missing"])
+        e.z[invalid] = old_z[invalid]
         end[invalid] = prev[invalid]
         e.lon, e.lat = end.T
         o.time += o.time_step
@@ -151,4 +184,5 @@ def _simulate(config, ds):
         np.stack(statuses)[:, :-1],
         np.stack(statuses)[:, -1],
         rejected,
+        np.stack(depths),
     )
