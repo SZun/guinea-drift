@@ -103,3 +103,11 @@ def test_debris_accounting_and_netcdf():
     assert binary.status_code == 200
     with xr.open_dataset(io.BytesIO(binary.content), engine="scipy") as ds:
         assert ds.sizes["particle"] == 10 and ds.sizes["time"] == 3
+
+
+def test_reference_displacement_uses_release_not_cloud_centroid():
+    client = TestClient(create_app(uniform(1)))
+    config = run(spread_m=500, kh_m2_s=20).model_dump(mode="json")
+    frames = client.post("/runs", json=config).json()["frames"]
+    assert frames[0]["reference_distance_m"] == 0
+    assert abs(frames[-1]["reference_distance_m"] - 3600) < 0.1

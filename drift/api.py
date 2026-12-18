@@ -9,6 +9,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pyproj import Geod
 
 from .config import Run
 from .exports import netcdf
@@ -17,6 +18,7 @@ from .reader import reader
 from .scenarios import experiment
 from .stats import summarize
 
+GEOD = Geod(ellps="WGS84")
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data/regional.nc"
 if not CACHE.exists():
@@ -78,6 +80,28 @@ def create_app(ds=None, path: Path = CACHE) -> FastAPI:
             "source": "HYCOM GOFS 3.1 · 93.0",
         }
 
+    @app.get("/metadata/current")
+    def current(depth_m: float):
+        """East/north pairs in row-major order, at each archived instant."""
+        available()
+        if not ds.depth.values[0] <= depth_m <= ds.depth.values[-1]:
+            raise HTTPException(422, "Depth outside the current grid")
+        grid = reader(ds)
+        x, y = np.meshgrid(ds.lon.values, ds.lat.values)
+        pairs = grid.sample(grid.axes[0][:, None, None], x, y, depth_m)
+        return JSONResponse(
+            {
+                "depth": depth_m,
+                "sha256": ds.attrs.get("sha256", ""),
+                "times": [instant(t).isoformat() for t in ds.time.values],
+                "lon": ds.lon.values.tolist(),
+                "lat": ds.lat.values.tolist(),
+                "uv": np.where(np.isfinite(pairs), pairs.round(6), None)
+                .reshape(len(ds.time), -1)
+                .tolist(),
+            }
+        )
+
     @app.get("/land.geojson")
     def land():
         return FileResponse(
@@ -109,6 +133,11 @@ def create_app(ds=None, path: Path = CACHE) -> FastAPI:
                     "depth_m": t.depth_m[i].tolist(),
                     "status": t.status[i].tolist(),
                     "reference": t.reference[i].tolist(),
+                    "reference_distance_m": (
+                        GEOD.inv(c.lon, c.lat, *t.reference[i])[2]
+                        if t.reference_status[i] in ("active", "stranded")
+                        else None
+                    ),
                     "reference_status": str(t.reference_status[i]),
                     "stats": row,
                     "vectors": arrows.tolist(),
