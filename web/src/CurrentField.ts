@@ -55,7 +55,7 @@ export interface FieldSpec {
   factor: number;
   digest: string;
 }
-export function useCurrentGrid(field?: FieldSpec) {
+export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
   const depth = field?.depth,
     digest = field?.digest;
   const [grid, save] = useState<CurrentGrid | null>();
@@ -68,11 +68,19 @@ export function useCurrentGrid(field?: FieldSpec) {
     )
       return;
     const controller = new AbortController();
-    requestData("/metadata/current?depth_m=" + depth, {
-      signal: controller.signal,
-    })
+    const load = async () => {
+      const response = await requestData("/metadata/current?depth_m=" + depth, {
+        signal: controller.signal,
+      });
+      if (!response.ok) throw Error("Current grid unavailable");
+      return response;
+    };
+    load()
+      .catch((error) => {
+        if (controller.signal.aborted) throw error;
+        return load();
+      })
       .then(async (r) => {
-        if (!r.ok) throw Error();
         const value: CurrentGrid = await r.json();
         if (value.sha256 !== digest || value.depth !== depth) throw Error();
         if (!controller.signal.aborted) save(value);
@@ -81,7 +89,7 @@ export function useCurrentGrid(field?: FieldSpec) {
         if (!controller.signal.aborted) save(null);
       });
     return () => controller.abort();
-  }, [depth, digest]);
+  }, [depth, digest, attempt]);
   return grid === null
     ? null
     : grid?.depth === depth && grid?.sha256 === digest

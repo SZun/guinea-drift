@@ -151,7 +151,8 @@ export default function Map({
   memberIds = [],
 }: Props) {
   const layers = useLayers(frame, !!field);
-  const grid = useCurrentGrid(field);
+  const [attempt, retry] = useState(0);
+  const grid = useCurrentGrid(field, attempt);
   const land = useShoreline();
   useEffect(() => {
     // Empty land and a null grid are settled failures with visible warnings.
@@ -247,6 +248,13 @@ export default function Map({
   const moved = useRef(false);
   return (
     <div className="chart" data-chart="" ref={container}>
+      {showTexture && (
+        <canvas
+          ref={ocean}
+          style={{ width, height }}
+          aria-label="Current texture at release depth"
+        />
+      )}
       <svg
         width="100%"
         height="100%"
@@ -289,21 +297,6 @@ export default function Map({
             onRelease(lon, lat);
         }}
       >
-        {showTexture && (
-          <foreignObject
-            width={width}
-            height={height}
-            x="0"
-            y="0"
-            pointerEvents="none"
-          >
-            <canvas
-              ref={ocean}
-              style={{ width, height }}
-              aria-label="Current texture at release depth"
-            />
-          </foreignObject>
-        )}
         <Shoreline
           land={land}
           scale={sy}
@@ -541,7 +534,10 @@ export default function Map({
       {layers.controls}
       {layers.texture && grid === null && (
         <div className="grid-warning" role="status">
-          Texture unavailable · Try current arrows
+          Current texture unavailable
+          <button onClick={() => retry((previous) => previous + 1)}>
+            Retry currents
+          </button>
         </div>
       )}
       <div className="chart-key" aria-label="Map legend">

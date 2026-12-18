@@ -265,3 +265,19 @@ test("the texture and active particles both survive chart export", () => {
     Array.from(copy.querySelectorAll("image"), (el) => el.getAttribute("href")),
   ).toEqual(["ocean", "cloud"]);
 });
+
+test("chart export preserves the ocean canvas behind the SVG", () => {
+  const { container } = render(
+    <div>
+      <canvas width={900} height={600} />
+      <svg />
+    </div>,
+  );
+  const chart = container.firstElementChild as HTMLElement;
+  const drawImage = vi.fn();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    drawImage,
+  } as unknown as CanvasRenderingContext2D);
+  snapshotCopy(chart);
+  expect(drawImage).toHaveBeenCalledWith(chart.querySelector("canvas"), 0, 0);
+});

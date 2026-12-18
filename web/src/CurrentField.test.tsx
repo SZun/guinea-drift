@@ -85,3 +85,42 @@ it("drops mismatched grids and blocks invalid depths without an API request", as
     vi.unstubAllGlobals();
   }
 });
+
+it("offers a retry if the initial grid stays unavailable and shows currents after recovery", async () => {
+  let offline = true;
+  const context = vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue(null);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url === "/land.geojson") return Response.json({ features: [] });
+      return offline
+        ? new Response(null, { status: 503 })
+        : Response.json(grid);
+    }),
+  );
+  try {
+    render(
+      <Map
+        release={[-0.2, 5.16]}
+        bounds={[-3, 3, 10, 7]}
+        field={{ time: grid.times[0], depth: 0, factor: 1, digest: "123" }}
+        history={[]}
+        frame={undefined}
+        onRelease={() => {}}
+      />,
+    );
+    const retry = await screen.findByRole("button", { name: "Retry currents" });
+    offline = false;
+    fireEvent.click(retry);
+    expect(
+      await screen.findByLabelText("Current texture at release depth"),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Retry currents" })).toBeNull();
+  } finally {
+    context.mockRestore();
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});

@@ -1,3 +1,4 @@
+import { sampleWater } from "../web/tests/water.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(
@@ -6,7 +7,9 @@ const { chromium } = createRequire(
 const base = process.argv[2] ?? "http://127.0.0.1:8321/guinea-drift/";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
   page.setDefaultTimeout(120000);
   await page.addInitScript(() => {
     function inspect() {
@@ -44,6 +47,8 @@ try {
     currents: true,
     hour: "24",
   });
+  const water = await sampleWater(page);
+  assert.ok(water.teal > 0.5 && water.streaks > 0.005, JSON.stringify(water));
   console.log(
     "First visible map includes coastline, painted currents and hour 24",
   );

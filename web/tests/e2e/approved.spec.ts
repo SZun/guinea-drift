@@ -1,3 +1,4 @@
+import { sampleWater } from "../water.mjs";
 import { test, expect } from "@playwright/test";
 test("the two science panels flank the replay controls and the prediction shortcut opens the lab", async ({
   page,
@@ -87,4 +88,36 @@ test("the favicon matches the menu waves and colors", async ({ page }) => {
       };
     });
   expect(icon).toEqual(menu);
+});
+
+test("a first-load grid failure recovers without a refresh and paints visible water", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  let failed = false;
+  await page.route(
+    "**/metadata/current?*",
+    (route) => {
+      failed = true;
+      return route.fulfill({ status: 503 });
+    },
+    { times: 1 },
+  );
+  await page.goto("/");
+  await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
+    timeout: 45000,
+  });
+  await expect(
+    page.getByLabel("Current texture at release depth"),
+  ).toBeVisible();
+  // A browser may populate an SVG foreignObject canvas without compositing it.
+  await page.addStyleTag({ content: "foreignObject { visibility:hidden }" });
+  expect(failed).toBe(true);
+  const water = await sampleWater(page);
+  expect(water.streaks).toBeGreaterThan(0.005);
+  expect(water.teal).toBeGreaterThan(0.5);
+  await page.getByText("Layers", { exact: true }).click();
+  await page.getByLabel("Current texture", { exact: true }).uncheck();
+  await page.getByText("Layers", { exact: true }).click();
+  expect((await sampleWater(page)).teal).toBeLessThan(0.1);
 });

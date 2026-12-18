@@ -220,6 +220,14 @@ async function netcdf(config: Run) {
 // convert nested canvas pixels before serialization, leaving the live map alone.
 export function snapshotCopy(chart: HTMLElement) {
   const copy = chart.cloneNode(true) as HTMLElement;
+  // cloneNode copies the canvas size but leaves its pixels blank.
+  const ocean = chart.querySelector<HTMLCanvasElement>(":scope > canvas");
+  if (ocean) {
+    copy
+      .querySelector<HTMLCanvasElement>(":scope > canvas")
+      ?.getContext("2d")
+      ?.drawImage(ocean, 0, 0);
+  }
   const originals = chart.querySelectorAll("svg *");
   copy.querySelectorAll<SVGElement>("svg *").forEach((node, i) => {
     const paint = getComputedStyle(originals[i]);
