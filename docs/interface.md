@@ -1,16 +1,27 @@
-# Comparing Guinea Drift layouts
+# Designing a chart for the classroom
 
-Open [the disposable preview](../web/prototypes.html) locally. Use the left and right arrow keys or the floating switcher. Each view has its own query string. Select the panel headings to fold them.
+The workspace keeps release settings next to the chart. Give the simulated track, its spread and the observation distinct visual roles. A newcomer should be able to find the release, play one day and describe where the marker went before opening Research.
 
-```
-?variant=A                         ?variant=B
-[release | map | sample]           [        map       ]
-[       timeline       ]           [     timeline     ]
-                                   [release | sample  ]
-```
+## Four useful precedents
 
-A keeps controls on the left and a model profile on the right while preserving vertical space. B gives the coastline the full width and groups the timeline and inspector below it. Compare the space available to point out Accra and the ease of reading the 30 m current while discussing the surface release.
+| Interface | Relevant interaction | Application to Guinea Drift |
+| --- | --- | --- |
+| [Copernicus MyOcean Pro](https://help.marine.copernicus.eu/en/articles/6482737-introduction-to-myocean-pro-viewer) | Links geographic selections to plots of time and depth. | Keep the inspected hour and depth consistent across chart, slider and measurements. |
+| [NOAA WebGNOME](https://gnome.orr.noaa.gov/doc/uncertainty.html) | Gives uncertainty its own trajectory display. | Visually separate the reference line and the dispersed cloud. Our spread comes from different assumptions and provides no operational search region. |
+| [Ocean Navigator](https://www.oceannavigator.ca/public/) | Offers dataset comparison, depth selection and controls for vector density. | Put the depth choice near the release. Keep optional current layers under one labelled control. |
+| [Earth](https://earth.nullschool.net/) | Offers animation controls and ocean current layers on a map. | Use a quiet directional texture beneath the simulated paths. Make its visibility independent of playback. |
 
-A nautical chart anchors both layouts. Use navy #081c30 for the frame, blue #0d3550 for water, slate #476675 for land, cyan #73edff for particles and amber #ffbf58 for the reference. Use system sans for place names and tabular numerals aligned by column for measurements. The sample belongs on the chart at its own location, separate from the proposed release.
+## What the class should be able to read
 
-The coastline is a schematic. The profile reproduces the single [historical sample in the design](superpowers/specs/2026-12-18-guinea-drift-design.md#forcing-and-provenance). The timeline and release settings are static proposals. Neither view computes trajectories. The production choice remains open.
+- **At a glance** — location, UTC time, depth, a visible release and a distinguishable endpoint. Keep land and water distinct in a bright room.
+- **After one action** — a depth change updates the reference track and measurements together. Playback describes successive simulation hours. Background current marks indicate local direction and are separate from particle trajectories.
+- **In a discussion** — identify displacement from the start separately from spread about the active centroid. Show the stationary baseline beside model error on the observed case.
+- **With a keyboard** — tab to settings, move the hour slider with arrow keys, and return focus to the launcher when closing a lesson. Put exact values in text beside graphics.
+
+## Reading the workspace
+
+The left panel sets the release. The right panel reports measurements at the selected hour. Navy and maize frame the controls, while ivory land separates the coastline from the water. Color within the chart encodes scientific information. In the depth lesson, line styles also distinguish the tracks.
+
+Current streaks show a sampled model velocity field at the selected time and depth. Read direction toward the brighter end. The number of streaks is a display choice. Use the numerical measurements to compare speeds. Neither streak length nor streak count gives the distance or number of markers transported.
+
+[Open the workspace](http://127.0.0.1:8000/) after following the [local setup instructions](../README.md#run-locally).

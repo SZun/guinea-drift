@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 346" width="1280" height="346" role="img" aria-labelledby="title desc">
+<title id="title">Guinea Drift</title>
+<desc id="desc">Three simulated marker trajectories over one day off Accra. The surface and 10 metre releases travel east. The 30 metre release ends slightly west.</desc>
+<defs>
+ <linearGradient id="sea" x2="1" y2=".35"><stop stop-color="#001b35"/><stop offset=".65" stop-color="#00274c"/><stop offset="1" stop-color="#075975"/></linearGradient>
+ <pattern id="net" width="74" height="74" patternUnits="userSpaceOnUse"><path d="M0 74V0H74" stroke="#71c5da" stroke-opacity=".19" fill="none"/><circle r="2" fill="#95d6de" opacity=".32"/></pattern>
+ <linearGradient id="shade"><stop offset=".2" stop-color="#001b35"/><stop offset=".76" stop-color="#001b35" stop-opacity="0"/></linearGradient>
+ <clipPath id="edge"><rect width="1280" height="346" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#edge)">
+<rect width="1280" height="346" fill="url(#sea)"/>
+<rect width="1280" height="346" fill="url(#net)"/>
+<path d="M450 192 Q610 202 710 122 T1020 32 T1320 -23" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 185 Q610 195 710 115 T1020 25 T1320 -30" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 178 Q610 188 710 108 T1020 18 T1320 -37" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 171 Q610 181 710 101 T1020 11 T1320 -44" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 164 Q610 174 710 94 T1020 4 T1320 -51" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 157 Q610 167 710 87 T1020 -3 T1320 -58" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 150 Q610 160 710 80 T1020 -10 T1320 -65" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 143 Q610 153 710 73 T1020 -17 T1320 -72" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 136 Q610 146 710 66 T1020 -24 T1320 -79" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 129 Q610 139 710 59 T1020 -31 T1320 -86" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 122 Q610 132 710 52 T1020 -38 T1320 -93" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 115 Q610 125 710 45 T1020 -45 T1320 -100" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 108 Q610 118 710 38 T1020 -52 T1320 -107" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 101 Q610 111 710 31 T1020 -59 T1320 -114" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 94 Q610 104 710 24 T1020 -66 T1320 -121" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 87 Q610 97 710 17 T1020 -73 T1320 -128" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 80 Q610 90 710 10 T1020 -80 T1320 -135" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 73 Q610 83 710 3 T1020 -87 T1320 -142" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 66 Q610 76 710 -4 T1020 -94 T1320 -149" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 59 Q610 69 710 -11 T1020 -101 T1320 -156" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 52 Q610 62 710 -18 T1020 -108 T1320 -163" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 45 Q610 55 710 -25 T1020 -115 T1320 -170" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 38 Q610 48 710 -32 T1020 -122 T1320 -177" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 31 Q610 41 710 -39 T1020 -129 T1320 -184" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<path d="M450 24 Q610 34 710 -46 T1020 -136 T1320 -191" stroke="#85d6d8" stroke-opacity=".16" fill="none"/>
+<rect width="1280" height="346" fill="url(#shade)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<g stroke="#ffcb05" stroke-width="3.4" fill="none" stroke-linecap="round"><path id="ripple" d="M64 69q8 -7 16 0t16 0t16 0"/><path d="M64 78q8 -7 16 0t16 0t16 0M64 87q8 -7 16 0t16 0t16 0"/></g>
+<text x="133" y="85" fill="#ffffff" font-size="17" font-weight="bold" letter-spacing="3.5">GULF OF GUINEA</text>
+<text x="59" y="178" font-size="80" font-weight="bold" letter-spacing="-4" fill="#f4fbff">Guinea Drift</text>
+<text x="64" y="230" font-size="25" fill="#d0e9f1">Ocean transport off the coast of Ghana</text>
+<text x="65" y="287" font-size="17" letter-spacing="2.1" fill="#a9cdda">HYCOM   /   OPENDRIFT   /   PYTHON</text>
+<text x="1225" text-anchor="end" y="53" fill="#afd5e0" font-size="16" letter-spacing="2">8–9 MAY 2022   ·   24 H</text>
+<polyline points="674.00,228.00 696.27,216.86 718.57,206.08 740.92,195.62 763.10,185.69 785.06,176.42 806.78,167.81 828.08,159.96 848.70,152.98 868.62,146.92 887.92,141.69 906.64,137.20 924.75,133.45 942.42,130.24 959.79,127.33 976.83,124.75 993.70,122.48 1010.55,120.45 1027.39,118.60 1044.22,116.90 1061.03,115.37 1077.80,114.06 1094.74,112.93 1112.05,112.02 1129.73,111.42" fill="none" stroke="#65eadb" stroke-linecap="round" stroke-dasharray="none" stroke-width="4"/>
+<circle cx="806.8" cy="167.8" r="4" stroke="#65eadb" stroke-width="2" fill="#0a2634"/>
+<circle cx="924.8" cy="133.5" r="4" stroke="#65eadb" stroke-width="2" fill="#0a2634"/>
+<circle cx="1027.4" cy="118.6" r="4" stroke="#65eadb" stroke-width="2" fill="#0a2634"/>
+<circle cx="1129.7" cy="111.4" r="14" opacity=".18" fill="#65eadb"/><circle cx="1129.7" cy="111.4" r="6" fill="#65eadb"/>
+<text x="1147.7" y="117.4" font-weight="bold" fill="#65eadb" font-size="21">0 m</text>
+<polyline points="674.00,228.00 690.06,222.03 706.04,216.66 721.98,211.78 737.74,207.47 753.10,203.85 768.11,200.90 782.83,198.56 797.25,196.77 811.38,195.52 825.33,194.58 839.16,193.81 852.81,193.27 866.36,192.86 879.92,192.47 893.44,192.09 906.94,191.77 920.49,191.53 934.13,191.29 947.71,191.11 961.11,191.04 974.37,191.08 987.56,191.16 1000.69,191.27 1013.78,191.47" fill="none" stroke="#ffc367" stroke-linecap="round" stroke-dasharray="11 7" stroke-width="4"/>
+<circle cx="768.1" cy="200.9" r="4" stroke="#ffc367" stroke-width="2" fill="#0a2634"/>
+<circle cx="852.8" cy="193.3" r="4" stroke="#ffc367" stroke-width="2" fill="#0a2634"/>
+<circle cx="934.1" cy="191.3" r="4" stroke="#ffc367" stroke-width="2" fill="#0a2634"/>
+<circle cx="1013.8" cy="191.5" r="14" opacity=".18" fill="#ffc367"/><circle cx="1013.8" cy="191.5" r="6" fill="#ffc367"/>
+<text x="1031.8" y="197.5" font-weight="bold" fill="#ffc367" font-size="21">10 m</text>
+<polyline points="674.00,228.00 677.21,226.43 680.12,225.18 682.75,224.26 684.94,223.64 686.58,223.31 687.66,223.25 688.20,223.45 688.22,223.91 687.73,224.63 686.91,225.41 685.94,226.06 684.81,226.59 683.56,227.03 682.22,227.43 680.79,227.78 679.14,228.20 677.18,228.79 674.91,229.54 672.37,230.25 669.59,230.76 666.57,231.05 663.51,231.03 660.61,230.59 657.85,229.75" fill="none" stroke="#ffadcc" stroke-linecap="round" stroke-dasharray="3 5" stroke-width="4"/>
+<circle cx="687.7" cy="223.2" r="4" stroke="#ffadcc" stroke-width="2" fill="#0a2634"/>
+<circle cx="684.8" cy="226.6" r="4" stroke="#ffadcc" stroke-width="2" fill="#0a2634"/>
+<circle cx="674.9" cy="229.5" r="4" stroke="#ffadcc" stroke-width="2" fill="#0a2634"/>
+<circle cx="657.9" cy="229.8" r="14" opacity=".18" fill="#ffadcc"/><circle cx="657.9" cy="229.8" r="6" fill="#ffadcc"/>
+<text x="593.9" y="253.8" font-weight="bold" fill="#ffadcc" font-size="21">30 m</text>
+<circle cx="674" cy="228" r="6" fill="#082234" stroke="white" stroke-width="3"/><path d="M674 242v26h22" stroke="white" fill="none"/><text x="705" y="274" font-size="18" fill="white">Release</text>
+<g stroke="#a9d4dd" stroke-width="2"><path d="M1100 287h114m-114 -5v10m114-10v10"/></g><text x="1157" y="276" text-anchor="middle" font-size="16" fill="#cde4e9">10 km</text>
+</g></g></svg>

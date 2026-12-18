@@ -1,33 +1,103 @@
-# Guinea Drift
+# ![Guinea Drift — Ocean transport off the coast of Ghana. Three modeled trajectories from a common release at 0, 10 and 30 metres.](docs/media/guinea-drift.svg)
 
-An independent student project for exploring Lagrangian transport off Ghana. Historical HYCOM model currents drive four experiments in rescue drift, marine plastic, passive larvae and forcing sensitivity. The application provides no operational rescue predictions or emergency guidance. No university, instructor or partner organization endorses this work.
+<p align="center">
+  <a href="#try-the-depth-lesson"><strong>Try the depth lesson</strong></a> &nbsp; · &nbsp;
+  <a href="#run-locally"><strong>Run locally</strong></a> &nbsp; · &nbsp;
+  <a href="docs/observations.md"><strong>Check the buoy data</strong></a> &nbsp; · &nbsp;
+  <a href="docs/methods.md"><strong>Read the methods</strong></a>
+</p>
 
-**Field lab** opens a [depth prediction exercise](docs/depth.md) with simultaneous trajectories and an [editable Python notebook](notebooks/03_depth.ipynb). Choose Real drifter to examine the [NOAA comparison](docs/observations.md). The [ROMS importer](docs/roms.md) runs through Python or the command line.
+**If a marker at the surface drifts east, will one 30 metres down follow it?** Guinea Drift lets students make a prediction, replay a day of historical currents off Accra, and check their reasoning against a model. A second exercise asks how well the model follows a real buoy.
 
-[New narrated teaching film and offline player](crossing/README.md) · [Original 80-second demo and replay instructions](film/README.md) · [Four-mode walkthrough](docs/platform.md) · [Measurements](docs/labs-validation.md) · [Teaching materials](docs/lessons.md) · [Interview guide and backup views](docs/interview.md) · [Methods and API](docs/methods.md) · [Validation](docs/validation.md) · [Research and sources](docs/research.md)
+Explore the [chart and controls](docs/interface.md) in the browser without writing code. Then change one input in [Python](notebooks/03_depth.ipynb) and ask a partner to reproduce the result.
 
-## Run the prepared demo
+![Guinea Drift showing the release off Accra, 2,000 simulated markers, the reference trajectory and the 24-hour timeline.](docs/media/workspace.png)
 
-From the project folder run `make demo` and open [Guinea Drift](http://127.0.0.1:8000/). Keep the terminal open. Stop the process with Control-C. If port 8000 is in use by this demo, open the existing URL. A cold start includes scientific imports and a real simulation.
+*8–9 May 2022 · A single reference follows modeled currents. The surrounding cloud also reflects the initial release spread and horizontal diffusion.*
 
-1. Let the 24-hour run finish. Restart playback and follow the amber reference and cyan cloud across the Greenwich meridian.
-2. Hold the seed and release spread fixed. Set horizontal K to zero, rerun and compare the active RMS radius. The initial spread still exists.
-3. Open Research. Set depth to 30 m with zero vertical mixing to compare currents. For a mixed run start at 10 m with illustrative Kz of 0.001 m²/s. Check how many markers lose data support.
-4. Select water on the map or enter coordinates. Pick an earlier start or shorten the run if it would extend past 9 May 2022 09:00 UTC. Reload for defaults.
+> [!IMPORTANT]
+> This independent educational project uses historical model output. It provides no operational forecasts, rescue guidance, or emergency advice.
 
-## Prepare another machine
+## Try the depth lesson
 
-Use Python 3.12 via uv, Node 24, pnpm 12 and Make. The verified environment is macOS arm64. Windows operation has not been tested. Only setup needs the internet.
+1. Open **Field lab → Depth lesson**. Predict which side of the release point the deepest marker will reach.
+2. Select **Compare depths**. Drag the timeline back to the first hour, then watch the three paths separate.
+3. Check the longitude table. Which markers crossed the Greenwich meridian? What stayed constant across the runs?
+
+<details>
+<summary><strong>Reveal the 24-hour result and teaching notes</strong></summary>
+
+All three markers started at 0.200° W, 5.160° N on 8 May at 09 UTC. Each stayed at a fixed depth with diffusion and vertical mixing switched off.
+
+| Release depth | Final longitude | Net displacement | Direction |
+| --- | ---: | ---: | --- |
+| Surface | 0.163° E | 41.54 km | Mostly east |
+| 10 m | 0.071° E | 30.19 km | Mostly east |
+| 30 m | 0.213° W | 1.43 km | Slightly west |
+
+The deepest marker finished west of the release. Its small displacement is less than the distance between neighboring longitude grid points. Try another location before drawing a regional conclusion.
+
+[Reproduce the experiment](docs/depth.md) · [Edit the notebook](notebooks/03_depth.ipynb)
+
+</details>
+
+## Compare the model with a real drifter
+
+**Field lab → Real drifter** follows [NOAA buoy 300234066891220](data/observed.csv) off Ghana on 21–22 May 2022. Start the simulated marker at the first observed position. At each hour, compare its distance from the buoy with the distance you would get by leaving it at the start.
+
+| Distance from the observed buoy | 6 hours | 12 hours | 24 hours |
+| --- | ---: | ---: | ---: |
+| Following HYCOM surface currents | 2.14 km | 4.84 km | **16.95 km** |
+| Staying at the release point | 10.11 km | 21.31 km | 41.04 km |
+
+The model came closer than the stationary baseline, but it carried the marker too far east and too little north. The buoy had lost its underwater drag device. Direct wind slip could matter here. One track cannot establish forecast skill, and independence from the assimilated observations is unverified.
+
+[Observation sources and reproduction steps](docs/observations.md) · [Hourly comparison data](web/src/observations.json)
+
+## Four experiments, one current field
+
+| Experiment | Question for the group | What to change |
+| --- | --- | --- |
+| Passive rescue drift | How can a cloud widen while its center moves east? | Release spread and diffusivity |
+| Marine plastic | How much of a hypothetical release remains afloat? | Windage, source location and release interval |
+| Fish larvae | Which spawning sites connect to each habitat? | Settlement timing and mortality |
+| Uncertainty | How much spread comes from changing the current strength? | Range of current multipliers |
+
+[Four-mode walkthrough](docs/platform.md) · [Ten classroom activities](docs/lessons.md) · [Measured results](docs/labs-validation.md)
+
+## Run locally
+
+Use Python 3.12 through uv, Node.js 24, pnpm 12, Git and Make. The tested platform is macOS on Apple silicon. Windows has not been verified.
 
 ```sh
+git clone https://github.com/SZun/guinea-drift.git
+cd guinea-drift
 make install
 make prepare
 make demo
 ```
 
-Run preparation only when the local cache is absent or needs refreshing. The archive can time out. Keep a local backup of the matching `data/regional.nc` and `data/regional.json` pair before traveling. They are excluded from Git. The browser uses local vector land, system fonts and bundled scripts. Nothing needs a cloud account or online map service during replay.
+Open [127.0.0.1:8000](http://127.0.0.1:8000/) and keep the terminal running. Press Control-C to stop. On later visits, run just `make demo`.
 
-## Verify
+**Preparing for an offline class?** The first two Make targets need internet access. Preparation downloads a regional HYCOM subset. Keep the generated `data/regional.nc` and `data/regional.json` together. They are excluded from Git. If the archive times out, retry `make prepare` before class. Run `uv run --offline --frozen python -m scripts.offline_check` to check the prepared model without network access.
+
+## Explore the science and code
+
+Guinea Drift reads gridded velocities from HYCOM GOFS 3.1 experiment 93.0 and computes particle transport using OpenDrift. The regional replay samples 0, 10 and 30 m. The application does not solve the regional ocean circulation. The plastic, biology and current-strength parameters are illustrative.
+
+| I want to… | Start here |
+| --- | --- |
+| Follow a velocity sample into a trajectory | [Transport notebook](notebooks/01_transport.ipynb) |
+| Compare scenarios in Python | [Scenario notebook](notebooks/02_scenarios.ipynb) |
+| Teach a first Python loop | [Depth notebook](notebooks/03_depth.ipynb) |
+| Use a local ROMS history file | [Python and command-line importer](docs/roms.md) |
+| Inspect numerical assumptions and data processing | [Methods and API](docs/methods.md) · [Verification](docs/validation.md) |
+| Save and exchange experiments | [JSON, CSV, GeoJSON, NetCDF and chart exports](docs/platform.md#replay-and-export) |
+
+<details>
+<summary><strong>Developer checks</strong></summary>
+
+Run these from the repository root after setup. Browser tests use installed Google Chrome and a local server on port 8012.
 
 ```sh
 make test
@@ -40,10 +110,12 @@ pnpm build
 pnpm exec playwright test
 ```
 
-The Playwright test uses installed Google Chrome and a separate loopback server on port 8012. Python tests use controlled fixtures. The offline check and browser test need prepared historical data.
+See [Contributing](CONTRIBUTING.md) and the [glossary](GLOSSARY.md).
 
-## Scope
+</details>
 
-The interview build covers a single regional historical period. The teaching question is how depth and unresolved dispersion affect transport. Experiments share historical currents, active containment, exports and a timeline. The next scientific steps require longer records and independent observations. See the [design](docs/superpowers/specs/2026-12-18-guinea-drift-design.md) for the original target and [validation report](docs/validation.md) for the actual scope.
+---
 
-Original code uses the BSD 3-Clause license. Dependencies and scientific inputs retain their own terms. See [data notes](docs/methods.md) before sharing anything.
+**Data credits** · [HYCOM](https://www.hycom.org/dataserver/gofs-3pt1/analysis) · [NOAA Global Drifter Program](https://doi.org/10.25921/x46c-3620) · [Natural Earth](https://www.naturalearthdata.com/)
+
+Original code is available under the [BSD 3-Clause license](LICENSE). Scientific inputs and dependencies retain their own terms. This is an independent student project with no institutional endorsement.
