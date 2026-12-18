@@ -1,0 +1,13 @@
+.hyperframes/
+.thumbnails/
+.waveform-cache/
+renders/*
+!renders/Walkthrough.mp4
+!renders/Walkthrough.vtt
+!renders/Transcript.txt
+!renders/Watch.html
+targets.json
+timing.json
+compositions/
+index.html
+assets/

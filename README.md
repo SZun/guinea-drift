@@ -9,6 +9,8 @@
 
 **If a marker at the surface drifts east, will one 30 metres down follow it?** Guinea Drift lets students make a prediction, replay a day of historical currents off Accra, and check their reasoning against a model. A second exercise asks how well the model follows a real buoy.
 
+**[Watch the 1 min 56 s walkthrough](https://github.com/SZun/guinea-drift/raw/refs/heads/main/walkthrough/renders/Walkthrough.mp4)** · [Descriptive transcript](walkthrough/renders/Transcript.txt) · [Captions](walkthrough/renders/Walkthrough.vtt) · [Offline player](walkthrough/README.md)
+
 Explore the [chart and controls](docs/interface.md) in the browser without writing code. Then change one input in [Python](notebooks/03_depth.ipynb) and ask a partner to reproduce the result.
 
 ![Guinea Drift showing the release off Accra, 2,000 simulated markers, the reference trajectory and the 24-hour timeline.](docs/media/workspace.png)

@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.000
+[Soft instrumental music begins]
+
+00:00:02.000 --> 00:00:04.700
+See that little cloud off the
+coast of Ghana?
+
+00:00:04.900 --> 00:00:08.300
+I'll hit play in Guinea Drift.
+Watch which way it moves.
+
+00:00:08.500 --> 00:00:11.500
+Over one day, the surface
+current carries it east.
+
+00:00:11.700 --> 00:00:14.700
+Would a marker thirty metres
+down go the same way?
+
+00:00:15.500 --> 00:00:18.400
+Let's open the field lab and
+make a prediction.
+
+00:00:18.600 --> 00:00:21.200
+East, west, or neither? What
+would you pick?
+
+00:00:21.400 --> 00:00:24.400
+I'll go with east. Now I'll
+click Compare depths.
+
+00:00:25.200 --> 00:00:28.800
+I'll pull the slider back so we can
+see how the paths split.
+
+00:00:29.000 --> 00:00:32.900
+Same starting point, same day. All
+we've changed is the depth.
+
+00:00:33.100 --> 00:00:36.400
+The solid line is the surface
+marker. It heads east.
+
+00:00:36.600 --> 00:00:40.400
+At ten metres, the dashed line goes
+east too, but not as far.
+
+00:00:41.100 --> 00:00:44.800
+Now look just left of the white dot.
+There's the third marker.
+
+00:00:45.000 --> 00:00:48.900
+At thirty metres, it actually ended up
+west of where we started.
+
+00:00:49.100 --> 00:00:52.600
+So my guess was wrong. How could we
+check the model itself?
+
+00:00:53.300 --> 00:00:57.100
+I'll switch to Real Drifter. This is
+a different day off Ghana.
+
+00:00:57.300 --> 00:01:00.300
+Here we have positions from a
+real research buoy.
+
+00:01:00.500 --> 00:01:03.600
+Let's start the model exactly
+where the buoy was.
+
+00:01:04.300 --> 00:01:08.800
+Six hours in, the two positions are only
+about two kilometres apart.
+
+00:01:09.000 --> 00:01:12.000
+Keep an eye on the solid line.
+That's the buoy.
+
+00:01:12.200 --> 00:01:16.300
+See how it bends north? The dashed
+model track keeps going east.
+
+00:01:16.500 --> 00:01:20.400
+By the end of the day, they're nearly
+seventeen kilometres apart.
+
+00:01:21.100 --> 00:01:25.400
+Is that any good? Let's compare it with
+leaving the marker at the start.
+
+00:01:25.600 --> 00:01:28.200
+That would put us forty-one
+kilometres away.
+
+00:01:28.400 --> 00:01:31.000
+The model came closer. But
+there's a catch.
+
+00:01:31.200 --> 00:01:34.000
+The buoy had lost its
+underwater drag device.
+
+00:01:34.200 --> 00:01:37.800
+Wind could push it in ways this
+simulation doesn't capture.
+
+00:01:38.500 --> 00:01:42.300
+Back in the depth lesson, I'll
+download the Python exercise.
+
+00:01:42.500 --> 00:01:45.200
+Try adding ten metres to the
+list of depths.
+
+00:01:45.400 --> 00:01:49.100
+Before you run it, ask a partner
+where the marker will end up.
+
+00:01:49.300 --> 00:01:52.900
+What would you change to test that
+prediction on another day?
+
+00:01:53.600 --> 00:01:56.000
+[Music fades]
