@@ -1,0 +1,48 @@
+export interface Run {
+  lon: number;
+  lat: number;
+  start: string;
+  hours: number;
+  count: number;
+  spread_m: number;
+  kh_m2_s: number;
+  seed: number;
+  step_s: number;
+  depth_m: number;
+  kz_m2_s: number;
+}
+
+export interface Metadata {
+  start: string;
+  end: string;
+  bounds: number[];
+  defaults: Run;
+  sha256: string;
+  source: string;
+}
+
+export interface Frame {
+  time: string;
+  lon: number[];
+  lat: number[];
+  depth_m: number[];
+  status: string[];
+  reference: [number, number];
+  reference_status: string;
+  stats: {
+    lon: number | null;
+    lat: number | null;
+    rms_m: number | null;
+    active: number;
+    stranded: number;
+    missing: number;
+    exited: number;
+  };
+  vectors: [number, number, number, number][];
+}
+
+export interface Result {
+  rejected: number;
+  config: Run;
+  frames: Frame[];
+}

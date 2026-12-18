@@ -1,0 +1,101 @@
+import type { Run, Metadata } from "./types";
+import { LocateFixed, Play } from "lucide-react";
+
+type Props = {
+  research: boolean;
+  meta: Metadata;
+  config: Run;
+  edit: (changes: Partial<Run>) => void;
+  submit: () => void;
+  busy: boolean;
+};
+const utcField = (iso: string) =>
+  iso ? new Date(iso).toISOString().slice(0, 16) : "";
+export default function Controls({
+  research,
+  meta,
+  config,
+  edit,
+  submit,
+  busy,
+}: Props) {
+  const [w, s, e, n] = meta.bounds;
+  const remaining = Math.floor(
+    (Date.parse(meta.end) - Date.parse(config.start)) / 3600000,
+  );
+  function field(
+    name: Exclude<keyof Run, "start">,
+    label: string,
+    min: number,
+    max: number,
+    step: number | "any" = "any",
+  ) {
+    const value = config[name];
+    return (
+      <label>
+        {label}
+        <input
+          type="number"
+          required
+          min={min}
+          max={max}
+          step={step}
+          value={Number.isFinite(value) ? value : ""}
+          onChange={(event) => edit({ [name]: event.target.valueAsNumber })}
+        />
+      </label>
+    );
+  }
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
+      <h2>
+        <LocateFixed />
+        Release
+      </h2>
+      <p>Choose water on the map or enter coordinates.</p>
+      <div className="fields">
+        {field("lat", "Latitude (°)", s, n)}
+        {field("lon", "Longitude (°)", w, e)}
+        <label className="wide">
+          Start (UTC)
+          <input
+            type="datetime-local"
+            required
+            min={utcField(meta.start)}
+            max={utcField(
+              new Date(Date.parse(meta.end) - 3600000).toISOString(),
+            )}
+            value={utcField(config.start)}
+            onChange={(e) =>
+              edit({ start: e.target.value ? e.target.value + "Z" : "" })
+            }
+          />
+        </label>
+        {field("hours", "Duration (h)", 1, Math.min(48, remaining || 48), 1)}
+        {field("count", "Particles", 1, 10000, 1)}
+        {field("spread_m", "Spread σ (m)", 0, 3000)}
+        {field("kh_m2_s", "Horizontal K (m²/s)", 0, 100)}
+        {field("seed", "Seed", 0, 2147483647, 1)}
+        {research && field("depth_m", "Depth (m)", 0, 30)}
+        {research &&
+          config.depth_m > 0 &&
+          field("kz_m2_s", "Vertical Kz (m²/s)", 0, 0.005)}
+      </div>
+      {research && (
+        <p>
+          Illustrative constant Kz. No vertical advection. Set depth to 0 m for
+          surface drift.
+        </p>
+      )}
+      <button className="primary" disabled={busy}>
+        <Play size={15} fill="currentColor" />
+        {busy ? "Computing…" : "Run simulation"}
+      </button>
+    </form>
+  );
+}

@@ -1,0 +1,183 @@
+import { useEffect, useState, useRef } from "react";
+import type { Metadata, Run, Result } from "./types";
+import { Waves, Maximize, Minimize } from "lucide-react";
+import Timeline from "./Timeline";
+import Inspector from "./Inspector";
+import Controls from "./Controls";
+import Map from "./Map";
+
+function timestamp(iso: string) {
+  return (
+    new Date(iso).toLocaleString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "UTC",
+    }) + " UTC"
+  );
+}
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const data = await res.json();
+  if (!res.ok)
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "Check the release settings and try again.",
+    );
+  return data;
+}
+
+export default function App() {
+  const [research, setResearch] = useState(false);
+  const [present, setPresent] = useState(false);
+  const [meta, setMeta] = useState<Metadata>();
+  const [config, setConfig] = useState<Run>();
+  const [result, setResult] = useState<Result>();
+  const [index, setIndex] = useState(0);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  function edit(changes: Partial<Run>) {
+    pending.current?.abort();
+    setConfig({
+      ...config!,
+      ...changes,
+      ...(changes.depth_m === 0 ? { kz_m2_s: 0 } : {}),
+    });
+    setIndex(0);
+    setResult(undefined);
+    setError("");
+    setBusy(false);
+  }
+  async function run(settings: Run) {
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+    setError("");
+    setBusy(true);
+    try {
+      const data = await request<Result>("/runs", {
+        signal,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      if (signal.aborted) return;
+      setResult(data);
+      setIndex(data.frames.length - 1);
+    } catch (err) {
+      if (!signal.aborted) setError((err as Error).message);
+    } finally {
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+  useEffect(() => {
+    request<Metadata>("/metadata")
+      .then((metadata) => {
+        setMeta(metadata);
+        setConfig(metadata.defaults);
+        return run(metadata.defaults);
+      })
+      .catch((err) =>
+        setError(
+          err.message || "Cannot load local data. Check the server and reload.",
+        ),
+      );
+  }, []);
+  if (!meta || !config)
+    return error ? (
+      <p role="alert">{error}</p>
+    ) : (
+      <p>Loading historical data…</p>
+    );
+  const frame = result?.frames[index];
+  return (
+    <>
+      <header>
+        <h1>
+          <Waves />
+          Guinea Drift
+        </h1>
+        <nav>
+          {["Explore", "Research"].map((mode) => (
+            <button
+              key={mode}
+              aria-pressed={research === (mode === "Research")}
+              onClick={() => setResearch(mode === "Research")}
+            >
+              {mode}
+            </button>
+          ))}
+        </nav>
+        <span className="experiment">
+          {config.depth_m
+            ? "Depth lab"
+            : "Search and rescue · Passive surface markers"}
+        </span>
+        <time>{timestamp(frame?.time || config.start || meta.start)}</time>
+        <button onClick={() => setPresent(!present)}>
+          {present ? <Minimize /> : <Maximize />}
+          {present ? "Exit presentation" : "Present"}
+        </button>
+      </header>
+      <main className={present ? "present" : ""}>
+        {!present && (
+          <aside>
+            <Controls
+              research={research}
+              meta={meta}
+              config={config}
+              edit={edit}
+              submit={() => run(config)}
+              busy={busy}
+            />
+            {error && <p role="alert">{error}</p>}
+          </aside>
+        )}
+        <div className="ocean">
+          <Map
+            frame={frame}
+            history={result?.frames.slice(0, index + 1) ?? []}
+            bounds={meta.bounds}
+            release={[
+              Number.isFinite(config.lon) ? config.lon : meta.defaults.lon,
+              Number.isFinite(config.lat) ? config.lat : meta.defaults.lat,
+            ]}
+            onRelease={(lon, lat) => {
+              setPresent(false);
+              edit({ lon, lat });
+            }}
+          />
+        </div>
+        {!present && (
+          <Inspector
+            config={config}
+            result={result}
+            index={index}
+            research={research}
+          />
+        )}
+      </main>
+      {result && (
+        <Timeline
+          index={index}
+          end={result.frames.length - 1}
+          seek={setIndex}
+        />
+      )}
+      <footer>
+        <span title={meta.sha256}>Historical {meta.source}</span>
+        <span>
+          {config.depth_m || 0} m ·{" "}
+          {config.kz_m2_s
+            ? "Kz " + config.kz_m2_s + " m²/s"
+            : "No vertical mixing"}
+        </span>
+        <span>Educational use only · No rescue guidance</span>
+      </footer>
+    </>
+  );
+}
