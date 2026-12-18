@@ -14,7 +14,7 @@ The workspace keeps release settings next to the chart. Give the simulated track
 ## What the class should be able to read
 
 - **At a glance** — location, UTC time, depth, a visible release and a distinguishable endpoint. Keep land and water distinct in a bright room.
-- **After one action** — a depth change updates the reference track and measurements together. Playback describes successive simulation hours. Background current marks indicate local direction and are separate from particle trajectories.
+- **After changing settings** — select **Run simulation** to update tracks and measurements. The current field remains visible between experiments. Playback describes successive simulation hours.
 - **In a discussion** — identify displacement from the start separately from spread about the active centroid. Show the stationary baseline beside model error on the observed case.
 - **With a keyboard** — tab to settings, move the hour slider with arrow keys, and return focus to the launcher when closing a lesson. Put exact values in text beside graphics.
 
@@ -24,4 +24,4 @@ The left panel sets the release. The right panel reports measurements at the sel
 
 Current streaks show a sampled model velocity field at the selected time and depth. Read direction toward the brighter end. The number of streaks is a display choice. Use the numerical measurements to compare speeds. Neither streak length nor streak count gives the distance or number of markers transported.
 
-[Open the workspace](http://127.0.0.1:8000/) after following the [local setup instructions](../README.md#run-locally).
+[Open the browser workspace](https://szun.github.io/guinea-drift/) to edit the Python exercises or convert a ROMS file. Follow the [local setup instructions](../README.md#run-locally) to use OpenDrift and the notebooks.

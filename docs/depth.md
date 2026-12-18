@@ -6,6 +6,8 @@ The lab starts fresh simulations using the same historical data for all three ma
 
 The model returns longitude changes of +0.36316°, +0.27077° and −0.01287° respectively over 24 hours with the prepared regional cache. The small westward change at 30 m is less than the spacing of adjacent longitude grid points. Repeat the experiment at a different location before generalizing. These modeled endpoints do not establish real-world drift skill.
 
-Download [the Python notebook](../notebooks/03_depth.ipynb) into the project folder and select the project interpreter in a notebook editor with a Python kernel. Change a depth, add an item to the loop and compare 12 hours with 24 hours. Ask a partner to rerun the notebook and check the reasoning against the worked solution. Python runs locally in the notebook editor. The web app accepts numerical inputs only for this exercise.
+In the [browser lab](https://szun.github.io/guinea-drift/), select **Python → Compare depths**. Change the list to `depths = [0, 10, 30]`, keep `hours = 24` and select **Run Python**. Repeat with `hours = 12`. The three changes are now +0.19982°, +0.14249° and +0.00862°. Add the starting longitude of −0.200° to compare with the table in Field lab. Even the surface marker is just west of Greenwich at hour 12.
 
-For an optional notebook editor, run `uv run --with jupyterlab --with ipykernel jupyter lab notebooks/03_depth.ipynb` from the repository root after preparing the cache. The first launch downloads additional dependencies. Choose the Python kernel from this environment. The [offline check](lessons.md) also runs the supplied code with the existing project dependencies.
+The [Python notebook](../notebooks/03_depth.ipynb) wraps the same calculation in a function and includes worked results. Use the [local setup](../README.md#run-the-notebooks) to run it with OpenDrift. Ask a partner to rerun it and explain why the sign changes at 30 m.
+
+See the [offline checks](lessons.md#repeat-the-notebooks) to replay all three notebooks.

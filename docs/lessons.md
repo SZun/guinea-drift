@@ -146,21 +146,8 @@ Record the seed, release coordinates, active count, center, and RMS radius. Save
 
 ## Repeat the notebooks
 
-Use a Python kernel with the repository dependencies. The first two notebooks prefer the verified local regional cache and fall back to the prepared Ghana cache. The first output records the file digest and available dates. The cached examples start at 09:00 UTC on 8 May 2022. The [methods](methods.md) explain source processing and the model limits.
+Follow the [notebook setup](../README.md#run-the-notebooks). All three notebooks load `data/regional.nc` and print its digest, dates and depth levels. The examples start at 09 UTC on 8 May 2022. The [methods](methods.md) explain source processing and model limits.
 
-To replay all cells without a notebook server, run this from the repository root.
-
-```sh
-uv run --offline --frozen python - <<'PY'
-import json
-from pathlib import Path
-
-for path in sorted(Path("notebooks").glob("0[123]_*.ipynb")):
-    namespace = {}
-    for cell in json.loads(path.read_text())["cells"]:
-        if cell["cell_type"] == "code":
-            exec(compile("".join(cell["source"]), str(path), "exec"), namespace)
-PY
-```
+After `make prepare`, run `uv run --offline --frozen pytest -q tests/test_notebooks.py` from the repository root. The tests replay the code and compare key outputs with the saved examples. They skip when the regional file is absent.
 
 The city points use [Natural Earth Populated Places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/). The Niger Delta label marks an approximate region. The dashed rectangle shows the available current grid. Neither land outlines nor city locations establish whether a model cell has valid velocity data.

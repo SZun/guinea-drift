@@ -1,12 +1,14 @@
 # Rehearse Guinea Drift
 
+> This archive records the original smaller grid and earlier interface. For the current demonstration use the [regional walkthrough](platform.md) and [film](../walkthrough/README.md).
+
 Start with one question. **Would a marker 30 metres below the surface travel in the same direction?** Give the listener time to predict.
 
 ## Set up the room
 
 1. Before the interview, run `make install` from the repository root. Run `make prepare` online if the historical cache is absent.
 2. Run `make demo`. Open [Guinea Drift](http://127.0.0.1:8000/) and [the dataset metadata](http://127.0.0.1:8000/metadata) in separate tabs.
-3. Check the UTC range. Match the SHA-256 digest to `data/hycom.json`. Keep the cache local. Check that the chart, counts, and source appear with Wi-Fi off.
+3. Check the UTC range. Match the SHA-256 digest to `data/regional.json` for a current installation or `data/hycom.json` for the original rehearsal. Keep the cache local. Check that the chart, counts, and source appear with Wi-Fi off.
 4. Record the default end frame before changing settings. Capture a second frame at 30 m with vertical mixing off. On macOS, press Shift-Command-4 and select the full window. Keep the date, controls, legend, source, and educational warning visible.
 5. Save the images locally as `surface.png` and `depth-30m.png`. Open both in Preview. Reload the live page to reset the experiment.
 

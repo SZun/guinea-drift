@@ -11,7 +11,7 @@
 
 **Where do 2,000 markers go in a day off the coast of Ghana?** Guinea Drift is an interactive ocean transport lab driven by historical HYCOM currents. Follow a release near Accra, change the physics, and compare the model with a NOAA drifter.
 
-Run all four experiments, edit Python exercises and convert ROMS files without an account or installation. The first visit downloads about 45 MB. Your device computes each simulation.
+Run all four experiments, edit Python exercises and convert ROMS files without an account or installation. The first visit downloads about 45 MB. Later visits reuse the [cached runtime and data](docs/browser.md#what-runs-where) when browser storage is available. Your device starts Python and computes the opening replay on each visit.
 
 ![Guinea Drift showing the release off Accra, 2,000 simulated markers, the reference trajectory and the 24-hour timeline.](docs/media/workspace.png)
 
@@ -33,6 +33,8 @@ Run all four experiments, edit Python exercises and convert ROMS files without a
 
 [Four-mode walkthrough](docs/platform.md) · [Ten classroom activities](docs/lessons.md) · [Measured results](docs/labs-validation.md)
 
+The map shows current streaks as soon as the opening replay appears. Switching experiments clears the previous tracks and measurements. Select **Run simulation** to calculate the new tracks. The water colors and streaks describe the modeled current at the displayed time and depth.
+
 ## Research workflow
 
 In **Explore**, use the [chart controls](docs/interface.md) to set a release and replay it hour by hour. Switch to **Research** to inspect the source grid, change the integration method and time step, or examine how the cloud spreads along each axis.
@@ -40,7 +42,7 @@ In **Explore**, use the [chart controls](docs/interface.md) to set a release and
 ### What changes when the water mixes vertically?
 
 1. Run the default surface experiment. Select **Pin run** in Measurements.
-2. Set **Depth** to 10 m and **Vertical Kz** to 0.001 m²/s. Keep seed 212 and run again.
+2. Select **Research**. Set **Depth** to 10 m and **Vertical Kz** to 0.001 m²/s. Keep seed 212 and run again.
 3. Compare both clouds at hour 24. Their centers are **12.58 km apart**. The root mean square radius grows from 2.52 km to 6.61 km among active markers.
 
 This comparison changes both depth and mixing. To isolate mixing, pin the 10 m run, set Kz to zero and repeat at 10 m.
@@ -69,11 +71,24 @@ All three markers started at 0.200° W, 5.160° N on 8 May at 09 UTC. Each staye
 | 10 m | 0.071° E | 30.19 km | Mostly east |
 | 30 m | 0.213° W | 1.43 km | Slightly west |
 
-**Does the answer depend on when you stop?** Set `depths = [0, 10, 30]` in the [Python exercise](notebooks/03_depth.ipynb). At 12 hours, all three markers are east of the release. At 24 hours, the deepest marker finishes west of it. Its small displacement is less than the distance between neighboring longitude grid points. Try another location before drawing a regional conclusion.
+The 30 m marker’s small westward displacement is less than the distance between neighboring longitude grid points. Try another location before drawing a regional conclusion.
 
 [Reproduce the experiment](docs/depth.md) · [Edit the notebook](notebooks/03_depth.ipynb)
 
 </details>
+
+### Run the Python shown in the tour
+
+In the [browser lab](https://szun.github.io/guinea-drift/), open **Python → Compare depths**. In the highlighted editor, change the first line to `depths = [0, 10, 30]` and select **Run Python**. Then change `hours = 24` to `hours = 12` and run again.
+
+| Change in longitude | Surface | 10 m | 30 m |
+| --- | ---: | ---: | ---: |
+| 24 hours | +0.36316° | +0.27077° | −0.01287° |
+| 12 hours | +0.19982° | +0.14249° | +0.00862° |
+
+All three markers finish east of the release after 12 hours. By hour 24, the deepest marker finishes west of it. The editor prints **changes**. Add each change to −0.200° to recover the **longitude** shown in Field lab. The [depth notebook](notebooks/03_depth.ipynb) works through both runs.
+
+For a second experiment, select **Measure diffusion** and run the supplied loop. Compare the simulated and theoretical radii with the [transport notebook](notebooks/01_transport.ipynb).
 
 ## Compare the model with a real drifter
 
@@ -118,6 +133,10 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/) and keep the terminal running. Pre
 
 **Preparing for an offline class?** The first two Make targets need internet access. Preparation downloads a regional HYCOM subset. Keep the generated `data/regional.nc` and `data/regional.json` together. The local cache is excluded from Git. The browser build includes a separate [frozen copy](pages/data/regional.json). If the archive times out, retry `make prepare` before class. Run `uv run --offline --frozen python -m scripts.offline_check` to check the prepared model without network access.
 
+### Run the notebooks
+
+After `make prepare`, open the notebooks with the project Python environment. To start JupyterLab from the repository root, run `uv run --with jupyterlab --with ipykernel jupyter lab notebooks/03_depth.ipynb`. The first launch downloads the notebook tools. Run cells in order. To [verify the examples offline](docs/lessons.md#repeat-the-notebooks), use `uv run --offline --frozen pytest -q tests/test_notebooks.py`.
+
 ## Explore the science and code
 
 Guinea Drift reads gridded velocities from HYCOM GOFS 3.1 experiment 93.0 and uses OpenDrift for its native reference calculations. The regional replay samples 0, 10 and 30 m. The application does not solve the regional ocean circulation. The plastic, biology and current-strength parameters are illustrative.
@@ -144,7 +163,7 @@ uv run python -m scripts.benchmark
 cd web
 pnpm lint
 pnpm build
-pnpm exec playwright test
+pnpm exec playwright test --workers=1
 ```
 
 See [Contributing](CONTRIBUTING.md) and the [glossary](GLOSSARY.md).

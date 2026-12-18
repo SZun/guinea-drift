@@ -2,7 +2,9 @@
 
 Use a trusted, local NetCDF subset small enough to fit in memory. Ask the project team for a regional history file with at least two CF time stamps and permission to use it. The [Rutgers workflow](https://github.com/Ocean-Atmosphere-modeling/gulf-of-guinea/blob/main/WORKFLOW.md) motivates this adapter. Compatibility with that specific setup still needs a representative file.
 
-From the repository root run the following. Omit `--grid grid.nc` if the history includes the grid. Choose an unused output filename. The CLI refuses to overwrite files and embeds input SHA-256 digests.
+For the browser workflow in the tour, open [Guinea Drift](https://szun.github.io/guinea-drift/), choose **Python → ROMS**, select the history file and any separate grid, then choose **Convert currents**. Save the download as `currents.nc` for the Python example below. The tour uses a [synthetic fixture](../walkthrough/examples.py). Conversion leaves the map on HYCOM.
+
+For the command line, run the following from the repository root. Omit `--grid grid.nc` if the history includes the grid. Choose an unused output filename. The CLI refuses to overwrite files and embeds input SHA-256 digests.
 
 ```sh
 uv run --offline --frozen python -m scripts.roms history.nc currents.nc --grid grid.nc

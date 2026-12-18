@@ -21,7 +21,7 @@ Diffusion limits approximate five standard errors using Gaussian coordinate incr
 
 The original framework rotation test missed the target by 72.52 m at 150 s. Inspection showed a half-distance evaluation at the fourth stage. The local stage calculation uses full distance and meets the unchanged threshold. The tests also check exact wet nodes next to a mask, unsupported samples, zero and nonzero initial spread, terminal states, reference stability, a barrier between wet endpoints, data decoding, concurrent replay, empty clouds and out-of-window requests. Reproduce via `uv run pytest -qs`.
 
-## Historical performance
+## Historical performance on the original smaller grid
 
 One local timing per case in seconds. Includes model and hourly statistics after imports and cache loading. Excludes HTTP encoding, browser drawing and server startup. Rerun with `uv run python -m scripts.benchmark`. Load and thermal conditions will vary.
 
@@ -33,7 +33,7 @@ One local timing per case in seconds. Includes model and hourly statistics after
 | 5,000 | 1.639 | 6.331 |
 | 10,000 | 3.220 | 12.589 |
 
-The default 2,000-marker surface experiment ended at 5.25298°N, 0.16296°E with RMS radius 2,520.93 m. All remained active. The seed was 212, horizontal K was 16 m²/s and initial per-axis spread was 450 m. See [three matched demonstrations](interview.md) for data digest and controls.
+The default 2,000-marker surface experiment ended at 5.25298°N, 0.16296°E with RMS radius 2,520.93 m. All remained active. The seed was 212, horizontal K was 16 m²/s and initial per-axis spread was 450 m. For the current regional field, use the [laboratory checks](labs-validation.md) and [browser verification](browser.md).
 
 ## Offline and limits
 
@@ -41,8 +41,8 @@ The cold Python check denied outbound socket connections, DNS lookups and datagr
 
 The cache is a 24-hour slice with only three depth levels. A 48-hour download timed out. Deep releases with mixing may lose many markers below 30 m. The active mean can therefore be affected by survivor selection. These results do not establish accuracy for emergencies, coastal accumulation, larvae or forecasts. No calibrated containment regions are supplied.
 
-## Release checks
+## Original release checks
 
-The verified checkout passed 31 Python tests, 16 Vitest tests and one Chrome end-to-end test. Ruff checks and formatting, ESLint, TypeScript and the Vite production build passed. A test-only Starlette warning flags eventual migration of TestClient from httpx to httpx2. The installed browser automation Chromium reported a newer security update available. Keep testing local. The browser acceptance run used installed Google Chrome.
+The original checkout passed 31 Python tests, 16 Vitest tests and one Chrome end-to-end test. Ruff checks and formatting, ESLint, TypeScript and the Vite production build passed. A test-only Starlette warning flags eventual migration of TestClient from httpx to httpx2. The installed browser automation Chromium reported a newer security update available. Keep testing local. The browser acceptance run used installed Google Chrome.
 
 Replaying the downloaded DAP responses reproduced the cache byte for byte. A fresh remote preparation depends on the HYCOM server. The interview cache has SHA-256 `00f023cf897c83dc61a77c286c0c3712eedb6dd0de70c0545ce01c56745e752e`.
