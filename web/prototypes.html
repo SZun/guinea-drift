@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- Disposable comparison: side panels or a bottom inspector? Switch via ?variant=A or B. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guinea Drift • Layout preview</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#081c30;color:#eefaff;font:15px/1.45 system-ui;font-variant-numeric:tabular-nums;
+ display:flex;flex-direction:column;min-height:100dvh;padding-bottom:64px}
+header,footer,.timeline,nav {display:flex;align-items:center;gap:20px;padding:12px 22px;flex-wrap:wrap}
+header,footer {justify-content:space-between}
+h1 {font-size:24px;letter-spacing:-1px;margin:0}
+strong,.particles {color:#73edff}
+.reference {color:#ffbf58}
+main {display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:1fr auto;flex:1;border-block:1px solid #39546b}
+details {padding:20px;background:#102840;width:260px}
+details:not([open]) {width:auto}
+summary {cursor:pointer;font-size:18px;font-weight:650}
+dl {display:grid;grid-template-columns:auto auto;gap:12px;margin-bottom:0}
+dd {text-align:right;margin:0}
+dt,p,footer {color:#bed2e2}
+table {width:100%;text-align:right;border-spacing:0 8px}
+th {font-weight:500;color:#bed2e2}
+td:first-child,th:first-child {text-align:left}
+figure {margin:0;position:relative;background:#0d3550;min-height:292px}
+svg {position:absolute;width:100%;height:100%;fill:#edfcff;font:16px system-ui}
+figcaption {position:absolute;inset:auto 0 0;display:flex;justify-content:center;gap:14px;padding:8px;
+ background:#081c30dc;font-size:14px;flex-wrap:wrap}
+.timeline {grid-column:1/-1;background:#132e46}
+.track {height:4px;background:#55768e;flex:1;position:relative}
+.track::after {content:"";position:absolute;background:#73edff;border-radius:100%;width:14px;height:14px;top:-5px}
+footer {font-size:14px}
+nav {position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:white;
+ color:#081c30;box-shadow:0 2px 12px #0007;border-radius:40px;padding:3px;flex-wrap:nowrap;white-space:nowrap;gap:6px}
+a {text-decoration:none;padding:5px 12px;color:inherit;font-size:22px}
+:focus-visible {outline:3px solid #ffbf58}
+.B svg {font-size:21px}
+.B main {grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto}
+.B figure {grid-area:1/1/2/-1}
+.B .timeline {grid-row:2}
+.B details {width:auto;padding:12px 22px}
+.B dl {grid-template-columns:repeat(4,auto);gap:4px 18px}
+.B p {margin:4px 0}
+.B table {border-spacing:0 2px}
+@media(max-width:950px) {
+ main,.B main {display:flex;flex-direction:column}
+ details {width:auto}
+ figure {order:-2;min-height:max(330px,60vw)}
+ .timeline {order:-1}
+ .B dl {grid-template-columns:auto auto}
+ header,footer,.timeline {gap:8px;font-size:13px}
+ figcaption {font-size:12px;gap:6px}
+}
+</style>
+<header>
+ <h1>Guinea Drift</h1>
+ <span>Historical HYCOM GOFS GLBy0.08 · 93.0</span>
+ <b>8 May 2022 · 09:00 model time</b>
+ <strong>Layout preview</strong>
+</header>
+<main>
+ <details open>
+  <summary>Surface release</summary>
+  <p>Offshore of Accra</p>
+  <dl>
+   <dt>Latitude</dt><dd>5.20° N</dd>
+   <dt>Longitude</dt><dd>0.20° W</dd>
+   <dt>Duration</dt><dd>48 h</dd>
+   <dt>Particles</dt><dd>2,000</dd>
+   <dt>Spread σ</dt><dd>100 m</dd>
+   <dt>Horizontal K</dt><dd>10 m²/s</dd>
+   <dt>Seed</dt><dd>42</dd>
+   <dt>Depth</dt><dd>0 m</dd>
+  </dl>
+ </details>
+ <figure>
+  <svg viewBox="0 0 800 480" style="overflow:hidden" role="img" aria-label="Schematic Ghana coastline with a proposed release south of Accra and a separate HYCOM sample offshore">
+   <defs>
+    <pattern id="grid" width="160" height="160" patternUnits="userSpaceOnUse">
+     <path d="M0 160V0H160" stroke="#92c4dc" stroke-opacity=".42" fill="none"/>
+    </pattern>
+   </defs>
+   <path fill="#476675" stroke="#b0d6d9" stroke-width="2" d="M-1000 0V154L-820 132 -670 148 -550 119 -398 140 -202 116 -72 132 0 141 39 151 77 164 111 191 124 181 143 176 155 182 183 165 202 166 241 146 269 141 301 126 331 119 368 95 399 91 434 76 452 71 478 59 494 58 521 44 555 30 577 38 591 28 620 14 665 0Z"/>
+   <rect x="-1000" width="2800" height="480" fill="url(#grid)"/>
+   <text x="190" y="69" letter-spacing="6">Ghana</text>
+   <circle cx="450" cy="68" r="4"/><text x="384" y="55">Accra</text>
+   <g stroke="#73edff" stroke-width="2" fill="none">
+    <circle cx="448" cy="128" r="11"/><path d="M430 128h36M448 110v36"/>
+   </g>
+   <text x="473" y="134">Proposed release</text>
+   <text x="120" y="247" fill="#a4cedd" font-size="24" letter-spacing="3">Gulf of Guinea</text>
+   <rect x="461" y="314" width="12" height="12" fill="none" stroke="white" stroke-width="2"/>
+   <text x="486" y="326">HYCOM profile</text>
+   <g fill="#bdddeb">
+    <text x="12" y="190">5° N</text><text x="12" y="338">4° N</text>
+    <text x="290" y="402">1° W</text><text x="461" y="402">0°</text><text x="619" y="402">1° E</text>
+   </g>
+  </svg>
+  <figcaption><span>Schematic coast</span><span class="particles">● Particles</span>
+   <span class="reference">◆ Reference</span><span>No run yet</span></figcaption>
+ </figure>
+ <details open>
+  <summary>Current profile</summary>
+  <p>4° N · 0.08° W<br>Model velocity in m/s</p>
+  <table>
+   <tr><th>Depth</th><th>East</th><th>North</th></tr>
+   <tr><td>0 m</td><td>0.063</td><td>−0.178</td></tr>
+   <tr><td>10 m</td><td>0.014</td><td>−0.244</td></tr>
+   <tr><td>30 m</td><td>−0.168</td><td>−0.109</td></tr>
+  </table>
+ </details>
+ <div class="timeline"><b>0 h</b>8 May 09:00<div class="track"></div>10 May 09:00</div>
+</main>
+<footer><span>Passive markers at the surface · Constant horizontal diffusion · No vertical mixing</span>
+ <b>Education only · Do not use for rescue or forecasting</b></footer>
+<nav aria-label="Compare layouts">
+ <a aria-label="Previous layout">←</a><b></b><a aria-label="Next layout">→</a>
+</nav>
+<script>
+const bottom = new URLSearchParams(location.search).get("variant") === "B";
+document.body.className = bottom ? "B" : "A";
+if (bottom) document.querySelector("svg").setAttribute("viewBox", "0 0 800 465");
+document.querySelector("nav b").textContent = bottom ? "B · Bottom inspector" : "A · Side panels";
+const next = bottom ? "?variant=A" : "?variant=B";
+document.querySelectorAll("nav a").forEach(link => link.href = next);
+document.addEventListener("keydown", event => {
+ if (event.target.matches("input,textarea,[contenteditable]") || event.altKey || event.metaKey || event.ctrlKey) return;
+ if (["ArrowLeft","ArrowRight"].includes(event.key)) location.search = next;
+});
+</script>
+</html>
