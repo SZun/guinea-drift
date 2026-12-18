@@ -1,0 +1,380 @@
+import { useRef, useEffect, useState, useLayoutEffect } from "react";
+import { Crosshair, Plus, Minus } from "lucide-react";
+import "./map.css";
+import type { Frame } from "./types";
+
+type Point = [number, number];
+interface Props {
+  frame: Frame | undefined;
+  history: Frame[];
+  bounds: number[];
+  release: Point;
+  onRelease: (lon: number, lat: number) => void;
+}
+
+const places: [string, number, number][] = [
+  ["Accra", -0.187, 5.56],
+  ["Tema", 0.015, 5.67],
+  ["Cape Coast", -1.246, 5.105],
+  ["Takoradi", -1.755, 4.895],
+  ["Lomé", 1.225, 6.14],
+  ["Keta", 0.989, 5.918],
+  ["Winneba", -0.625, 5.353],
+  ["Ada", 0.633, 5.78],
+];
+function Shoreline({ transform }: { transform: string }) {
+  const [land, setLand] = useState<string>();
+  useEffect(() => {
+    let subscribed = true;
+    fetch("/land.geojson")
+      .then((response) => response.json())
+      .then(
+        (payload: { features: { geometry: { coordinates: Point[][] } }[] }) => {
+          const path = payload.features
+            .flatMap((feature) => feature.geometry.coordinates)
+            .map((ring) => "M" + ring.join("L") + "Z")
+            .join("");
+          if (subscribed) setLand(path);
+        },
+      )
+      .catch(() => {
+        if (subscribed) setLand("");
+      });
+    return () => {
+      subscribed = false;
+    };
+  }, []);
+  if (land === "")
+    return (
+      <text role="alert" x="20" y="60">
+        Shoreline unavailable
+      </text>
+    );
+  return land ? (
+    <path
+      aria-label="Natural Earth shoreline"
+      d={land}
+      transform={transform}
+      fillRule="evenodd"
+      vectorEffect="non-scaling-stroke"
+      fill="#426775"
+      stroke="#9bbec2"
+      strokeWidth="1.5"
+    />
+  ) : null;
+}
+
+function ticks(center: number, span: number, scale: number) {
+  const delta =
+    [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].find((d) => d * scale > 92) ?? 5;
+  const start = Math.ceil((center - span / 2 / scale) / delta);
+  return Array.from({ length: Math.ceil(span / (delta * scale)) }, (_, index) =>
+    Number(((start + index) * delta).toFixed(2)),
+  );
+}
+function signed(n: number) {
+  return n.toFixed(2).replace("-", "−");
+}
+
+export default function Map({
+  release,
+  onRelease,
+  bounds,
+  frame,
+  history,
+}: Props) {
+  const [west, south, east, north] = bounds;
+  const container = useRef<HTMLDivElement>(null);
+  const [[width, height], setSize] = useState<Point>([800, 500]);
+  useLayoutEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width && height) setSize([width, height]);
+    });
+    observer.observe(container.current!);
+    return () => observer.disconnect();
+  }, []);
+  const [[dx, dy], setOffset] = useState<Point>([0, 0]);
+  const cx = release[0] + dx,
+    cy = release[1] + dy;
+  const [zoom, setZoom] = useState(1);
+  const sy = Math.min(height / 1.5, width / 2) * zoom,
+    sx = sy * Math.cos((release[1] * Math.PI) / 180);
+  const X = (lon: number) => width / 2 + (lon - cx) * sx;
+  const Y = (lat: number) => height / 2 - (lat - cy) * sy;
+  const km =
+    [100, 50, 20, 10, 5, 2, 1, 0.5, 0.2].find((d) => (d * sy) / 111.2 <= 96) ??
+    0.1;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    if (!frame || !el || typeof CanvasRenderingContext2D === "undefined")
+      return;
+    const ratio = window.devicePixelRatio || 1;
+    el.width = Math.round(width * ratio);
+    el.height = Math.round(height * ratio);
+    const ctx = el.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(ratio, ratio);
+    ctx.fillStyle = "#65f2ffba";
+    frame.lon.forEach((lon, i) => {
+      if (frame.status[i] !== "active") return;
+      ctx.beginPath();
+      ctx.arc(
+        X(lon),
+        Y(frame.lat[i]),
+        frame.lon.length < 100 ? 3 : 1.7,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    });
+  });
+  const drag = useRef<{ x: number; y: number; dx: number; dy: number } | null>(
+    null,
+  );
+  const moved = useRef(false);
+  return (
+    <div className="chart" ref={container}>
+      <svg
+        width="100%"
+        height="100%"
+        role="img"
+        aria-label="Gulf of Guinea release chart"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          drag.current = { x: event.clientX, y: event.clientY, dx, dy };
+          moved.current = false;
+        }}
+        onPointerMove={(event) => {
+          const start = drag.current;
+          if (!start) return;
+          const x = event.clientX - start.x,
+            y = event.clientY - start.y;
+          if (Math.hypot(x, y) < 4 && !moved.current) return;
+          moved.current = true;
+          setOffset([
+            Math.max(
+              west - release[0],
+              Math.min(east - release[0], start.dx - x / sx),
+            ),
+            Math.max(
+              south - release[1],
+              Math.min(north - release[1], start.dy + y / sy),
+            ),
+          ]);
+        }}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+        onClick={(event) => {
+          if (moved.current) {
+            moved.current = false;
+            return;
+          }
+          const rect = event.currentTarget.getBoundingClientRect();
+          const lon = cx + (event.clientX - rect.left - width / 2) / sx;
+          const lat = cy - (event.clientY - rect.top - height / 2) / sy;
+          if (lon >= west && lon <= east && lat >= south && lat <= north)
+            onRelease(lon, lat);
+        }}
+      >
+        <Shoreline
+          transform={`translate(${width / 2 - cx * sx},${height / 2 + cy * sy}) scale(${sx},${-sy})`}
+        />
+        <g className="graticule">
+          {ticks(cx, width, sx).map((lon) => (
+            <g key={lon} transform={`translate(${X(lon)} 0)`}>
+              <path d={`M0 0V${height}`} />
+              <text x={5} y={19}>
+                {Math.abs(lon)}°{lon < 0 ? "W" : lon > 0 ? "E" : ""}
+              </text>
+            </g>
+          ))}
+          {ticks(cy, height, sy).map((lat) => (
+            <g key={lat} transform={`translate(0 ${Y(lat)})`}>
+              <path d={`M0 0H${width}`} />
+              <text x={10} y={-5}>
+                {Math.abs(lat)}°{lat < 0 ? "S" : "N"}
+              </text>
+            </g>
+          ))}
+        </g>
+        <path
+          fill="none"
+          stroke="#aec9d5"
+          strokeDasharray="5 5"
+          d={`M${X(west)} ${Y(north)}H${X(east)}V${Y(south)}H${X(west)}Z`}
+        />
+        {frame && (
+          <>
+            <g
+              className="velocities"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {frame.vectors.map(([lon, lat, u, v]) => {
+                const x = X(lon),
+                  y = Y(lat),
+                  speed = Math.hypot(u, v);
+                if (speed === 0 || x < 0 || x > width || y < 0 || y > height)
+                  return null;
+                const length = 60 * speed;
+                return (
+                  <g
+                    key={lon + "," + lat}
+                    transform={`translate(${x} ${y}) rotate(${(Math.atan2(-v, u) * 180) / Math.PI})`}
+                  >
+                    <title>{`East ${signed(u)}, North ${signed(v)} m/s`}</title>
+                    <path d={`M0 0H${length}m-4 -3 4 3 -4 3`} />
+                  </g>
+                );
+              })}
+            </g>
+            <g
+              aria-label="Sampled particle trajectories"
+              fill="none"
+              stroke="#67eaff"
+              strokeOpacity=".34"
+            >
+              {Array.from(
+                { length: Math.min(frame.lon.length, 24) },
+                (_, i) => {
+                  const id = Math.floor(
+                    (i * frame.lon.length) / Math.min(frame.lon.length, 24),
+                  );
+                  return (
+                    <polyline
+                      key={id}
+                      points={history
+                        .map((f) => `${X(f.lon[id])},${Y(f.lat[id])}`)
+                        .join(" ")}
+                    />
+                  );
+                },
+              )}
+            </g>
+            <foreignObject
+              x="0"
+              y="0"
+              width={width}
+              height={height}
+              pointerEvents="none"
+            >
+              <canvas
+                ref={canvas}
+                aria-label={`${frame.stats.active} active particle positions`}
+                style={{ width, height }}
+              />
+            </foreignObject>
+            <polyline
+              aria-label="Reference trajectory"
+              stroke="#ffbf58"
+              fill="none"
+              strokeWidth="2.5"
+              points={history
+                .map((f) => `${X(f.reference[0])},${Y(f.reference[1])}`)
+                .join(" ")}
+            />
+            <path
+              d="M0 -8L8 0 0 8 -8 0Z"
+              fill="#ffbf58"
+              stroke="#462908"
+              strokeWidth="1.5"
+              transform={`translate(${X(frame.reference[0])} ${Y(frame.reference[1])})`}
+            />
+          </>
+        )}
+        <g
+          transform={`translate(${X(release[0])} ${Y(release[1])})`}
+          stroke="#fff"
+          strokeWidth="1.6"
+          fill="none"
+        >
+          <circle r="10" />
+          <path d="M-15 0h8M7 0h8M0 -15v8M0 7v8" />
+        </g>
+        {places
+          .filter(([, lon, lat], index) =>
+            places
+              .slice(0, index)
+              .every(
+                ([, x, y]) =>
+                  Math.abs(X(x) - X(lon)) > 86 || Math.abs(Y(y) - Y(lat)) > 27,
+              ),
+          )
+          .map(([name, lon, lat]) => (
+            <g
+              className="port"
+              key={name}
+              transform={`translate(${X(lon)} ${Y(lat)})`}
+            >
+              <circle r="3" />
+              <text textAnchor="end" x="-6" y="-5">
+                {name}
+              </text>
+            </g>
+          ))}
+        <g transform={`translate(16 ${height - 18})`}>
+          <path
+            stroke="#f5ffff"
+            fill="none"
+            strokeWidth="2"
+            d={`M0 -6V0H${(km * sy) / 111.2}V-6`}
+          />
+          <text y="-10">{km} km</text>
+        </g>
+      </svg>
+      <div className="chart-key" aria-label="Map legend">
+        <span>
+          <b>⊕</b> Release
+        </span>
+        <span>
+          <b>●</b> Active
+        </span>
+        <span>
+          <b>◆</b> Reference
+        </span>
+        <span>
+          <svg aria-hidden="true" width="32" height="12">
+            <path
+              stroke="#a9d5e5"
+              strokeWidth="1.6"
+              fill="none"
+              d="M1 6H31m-4 -3 4 3 -4 3"
+            />
+          </svg>{" "}
+          Current 0.5 m/s
+        </span>
+      </div>
+      <div className="chart-tools">
+        <button
+          type="button"
+          aria-label="Zoom in"
+          disabled={zoom >= 32}
+          onClick={() => setZoom(zoom * 2)}
+        >
+          <Plus />
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          disabled={zoom <= 0.5}
+          onClick={() => setZoom(zoom / 2)}
+        >
+          <Minus />
+        </button>
+        <button
+          type="button"
+          aria-label="Center on release"
+          onClick={() => {
+            setOffset([0, 0]);
+            setZoom(1);
+          }}
+        >
+          <Crosshair />
+        </button>
+      </div>
+    </div>
+  );
+}

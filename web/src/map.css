@@ -1,0 +1,110 @@
+.chart {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 45% 5%,
+    #124864 0%,
+    #0a2d48 67%,
+    #09253b 100%
+  );
+  color: #ecfafc;
+}
+.chart > svg {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  fill: #f1fbff;
+  font: 12px system-ui;
+}
+.chart > svg:active {
+  cursor: grabbing;
+}
+.chart text {
+  paint-order: stroke;
+  stroke: #09253bbf;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.chart .graticule path {
+  stroke: #accfdf2e;
+  stroke-dasharray: 3 4;
+}
+.chart .graticule text {
+  fill: #c4dce8;
+  font-size: 11px;
+}
+.chart .port text {
+  font-size: 14px;
+  font-weight: 600;
+}
+.chart .velocities {
+  stroke: #a9d5e5;
+  stroke-width: 1.6;
+  fill: none;
+  opacity: 0.8;
+}
+.chart-tools,
+.chart-key {
+  position: absolute;
+  display: flex;
+  background: #081c30eb;
+  border: 1px solid #90bfdb4d;
+  border-radius: 7px;
+  box-shadow: 0 2px 8px #05213566;
+}
+.chart-tools {
+  right: 14px;
+  top: 32px;
+  flex-direction: column;
+}
+.chart-tools button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.chart-tools button svg {
+  width: 18px;
+  height: 18px;
+}
+.chart-tools button:hover {
+  background: #36637f;
+}
+.chart-tools button:focus-visible {
+  outline: 2px solid #ffbf58;
+}
+.chart-tools button:disabled {
+  opacity: 0.45;
+}
+.chart-key {
+  pointer-events: none;
+  right: 12px;
+  bottom: 12px;
+  font-size: 12px;
+  gap: 3px 13px;
+  padding: 6px 12px;
+  max-width: calc(100% - 120px);
+  flex-wrap: wrap;
+}
+.chart-key span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.chart-key b {
+  font-size: 16px;
+  line-height: 20px;
+}
+.chart-key span:nth-child(2) b {
+  color: #65f2ff;
+}
+.chart-key span:nth-child(3) b {
+  color: #ffbf58;
+}
