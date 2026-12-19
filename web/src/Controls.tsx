@@ -1,7 +1,7 @@
 import { ModelPicker } from "./ModelPicker";
 import type { CurrentModel, Run, Metadata } from "./types";
 import { modes, ScenarioControls } from "./Experiments";
-import { MapPin, Play, SlidersHorizontal } from "lucide-react";
+import { MapPin, Calculator, SlidersHorizontal } from "lucide-react";
 
 type Props = {
   research: boolean;
@@ -192,8 +192,8 @@ export default function Controls({
         <p>Illustrative Kz. No vertical advection.</p>
       )}
       <button className="primary" disabled={busy}>
-        <Play size={15} fill="currentColor" />
-        {busy ? "Computing…" : "Run simulation"}
+        <Calculator size={16} aria-hidden="true" />
+        {busy ? "Computing…" : "Compute simulation"}
       </button>
     </form>
   );

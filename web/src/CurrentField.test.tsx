@@ -327,3 +327,33 @@ it("fetches the selected model's currents even when depth stays unchanged", asyn
     vi.unstubAllGlobals();
   }
 });
+
+it("recenters when the previous grid center is outside the new coverage", () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise(() => {})),
+  );
+  try {
+    const chart = (bounds: number[]) => (
+      <Map
+        bounds={bounds}
+        release={[0, 5]}
+        second={[0, 5]}
+        history={[]}
+        frame={undefined}
+        onRelease={() => {}}
+      />
+    );
+    const view = render(chart([-3, 3, 10, 7]));
+    const marker = () =>
+      screen.getByLabelText("Second release").getAttribute("transform");
+    const center = marker();
+    fireEvent.click(screen.getByLabelText("Fit current grid"));
+    expect(marker()).not.toBe(center);
+    view.rerender(chart([-1.5, 4.375, 1.5, 5.83]));
+    expect(marker()).toBe(center);
+  } finally {
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});

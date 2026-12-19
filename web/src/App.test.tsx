@@ -102,13 +102,13 @@ test("map and edits set the release, enforce the end date and report server reje
   change("Seed", "43");
   change("Start (UTC)", "2022-05-09T09:00");
   change("Duration (h)", "25");
-  click("Run simulation");
+  click("Compute simulation");
   expect(api).toHaveBeenCalledTimes(2);
   change("Duration (h)", "24");
   api.mockResolvedValueOnce(
     Response.json({ detail: "On land" }, { status: 422 }),
   );
-  click("Run simulation");
+  click("Compute simulation");
   expect((await screen.findByRole("alert")).textContent).toContain("On land");
   expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
     seed: 43,
@@ -125,10 +125,10 @@ test("slow earlier responses cannot replace a later run", async () => {
   const old = Promise.withResolvers<Response>();
   api.mockReturnValueOnce(old.promise);
   change("Seed", "43");
-  click("Run simulation");
+  click("Compute simulation");
   change("Seed", "44");
   api.mockResolvedValueOnce(response({ ...defaults, seed: 44 }));
-  click("Run simulation");
+  click("Compute simulation");
   await screen.findByText(/10:00 UTC/);
   await act(async () => {
     old.resolve(Response.json({ detail: "Stale error" }, { status: 422 }));
@@ -162,7 +162,7 @@ test("surface release removes mixing while preserving context and measurements",
   change("Depth (m)", "0");
   expect(screen.queryByLabelText("Vertical Kz (m²/s)")).toBeNull();
   api.mockResolvedValueOnce(response());
-  click("Run simulation");
+  click("Compute simulation");
   await screen.findByText(/10:00 UTC/);
   expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
     depth_m: 0,
@@ -209,7 +209,7 @@ test("research exposes transport assumptions and submitted integration interval"
   expect(screen.getByText(/2KΔt/)).toBeTruthy();
   change("Time step (s)", "150");
   api.mockResolvedValueOnce(response({ ...defaults, step_s: 150 }));
-  click("Run simulation");
+  click("Compute simulation");
   await screen.findByText(/10:00 UTC/);
   expect(JSON.parse(api.mock.calls[2][1].body).step_s).toBe(150);
 });
@@ -235,7 +235,7 @@ test("a failed mixed run exits presentation to expose the reason and retry contr
   change("Vertical Kz (m²/s)", "0.001");
   const pending = Promise.withResolvers<Response>();
   api.mockReturnValueOnce(pending.promise);
-  click("Run simulation");
+  click("Compute simulation");
   click("Present");
   expect(screen.getByRole("contentinfo").textContent).toMatch(
     /illustrative Kz.*no vertical advection/i,
@@ -246,7 +246,9 @@ test("a failed mixed run exits presentation to expose the reason and retry contr
     );
   });
   expect(screen.getByRole("alert").textContent).toContain("Outside water");
-  expect(screen.getByRole("button", { name: "Run simulation" })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Compute simulation" }),
+  ).toBeTruthy();
 });
 
 test("switches experiments without leaking previous results or parameters", async () => {
@@ -257,7 +259,7 @@ test("switches experiments without leaking previous results or parameters", asyn
   change("Mass (kg)", "20");
   change("Windage", "0.02");
   api.mockResolvedValueOnce(response());
-  click("Run simulation");
+  click("Compute simulation");
   await screen.findByText(/10:00 UTC/);
   expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
     mode: "debris",
@@ -277,7 +279,7 @@ test("pinning preserves an earlier frame, restoring a run clears the pin on requ
   click("Pin run");
   change("Seed", "111");
   api.mockResolvedValueOnce(response({ ...defaults, seed: 111 }));
-  click("Run simulation");
+  click("Compute simulation");
   await screen.findByText(/10:00 UTC/);
   expect(screen.getByText(/Pinned seed 42/)).toBeTruthy();
   click("Clear comparison");
@@ -303,7 +305,7 @@ test("source accounting separates scheduled markers from represented release mas
       ],
     }),
   );
-  click("Run simulation");
+  click("Compute simulation");
   expect(await screen.findByText("Released mass")).toBeTruthy();
   expect(screen.getAllByText("50.00 kg").length).toBeGreaterThan(0);
 });
@@ -327,7 +329,7 @@ test("only offers sources inside the available regional grid", async () => {
   expect(screen.queryByText("Nun · Niger Delta")).toBeNull();
   click("Volta · Ada");
   api.mockResolvedValueOnce(response());
-  click("Run simulation");
+  click("Compute simulation");
   expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
     lat: 5.7,
     lon: 0.68,
@@ -347,7 +349,7 @@ test("connectivity denominator excludes larvae not yet spawned", async () => {
       frames: [{ ...frame, status: ["settled", "unreleased", "unreleased"] }],
     }),
   );
-  click("Run simulation");
+  click("Compute simulation");
   expect(await screen.findByText("1 / 1")).toBeTruthy();
   expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
 });
@@ -366,7 +368,9 @@ test("choosing a new experiment exits presentation and exposes run controls", as
   await screen.findByText(/10:00 UTC/);
   click("Present");
   change("Experiment", "debris");
-  expect(screen.getByRole("button", { name: "Run simulation" })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Compute simulation" }),
+  ).toBeTruthy();
 });
 test("depth shortcuts invalidate the old run, synchronize Research, and reset mixing at surface", async () => {
   const api = mount();
@@ -381,7 +385,7 @@ test("depth shortcuts invalidate the old run, synchronize Research, and reset mi
   click("Explore");
   click("0 m");
   api.mockResolvedValueOnce(response());
-  click("Run simulation");
+  click("Compute simulation");
   await screen.findByText(/10:00 UTC/);
   expect(JSON.parse(api.mock.calls[2][1].body)).toMatchObject({
     depth_m: 0,
@@ -402,14 +406,19 @@ test("changes the actual run source, preserving settings and the labeled pin", a
   await screen.findByText(/10:00 UTC/);
   click("Pin run");
   change("Seed", "1234");
-  api.mockResolvedValueOnce(Response.json(copernicus)).mockResolvedValueOnce(
-    Response.json({
-      ...(await response({ ...defaults, seed: 1234 }).json()),
-      sha256: copernicus.sha256,
-      source: copernicus.source,
-      current_model: "copernicus",
-    }),
-  );
+  api
+    .mockResolvedValueOnce(Response.json(copernicus))
+    .mockResolvedValueOnce(
+      Response.json({
+        ...(await response({ ...defaults, seed: 1234 }).json()),
+        sha256: copernicus.sha256,
+        source: copernicus.source,
+        current_model: "copernicus",
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({ depth: 0, sha256: copernicus.sha256 }),
+    );
   click("Copernicus");
   await screen.findByText(/10:00 UTC/);
   expect(api.mock.calls[2][0]).toBe("/metadata?model=copernicus");
@@ -422,9 +431,10 @@ test("changes the actual run source, preserving settings and the labeled pin", a
   expect(document.querySelector(".compare")?.textContent).toContain("HYCOM");
   api
     .mockResolvedValueOnce(Response.json(meta))
-    .mockResolvedValueOnce(response());
+    .mockResolvedValueOnce(response())
+    .mockResolvedValueOnce(Response.json({ depth: 0, sha256: meta.sha256 }));
   click("HYCOM");
-  await vi.waitFor(() => expect(api.mock.calls[5]?.[0]).toBe("/runs"));
+  await vi.waitFor(() => expect(api.mock.calls[6]?.[0]).toBe("/runs"));
   expect(screen.getByRole("contentinfo").textContent).toContain("HYCOM");
 });
 
@@ -456,15 +466,18 @@ test("the three-part picker selects Rutgers, moves dates and credits Wilkin", as
     start: settings.start,
     end: "2024-06-16T00:00:00Z",
   };
-  api.mockResolvedValueOnce(Response.json(next)).mockResolvedValueOnce(
-    Response.json({
-      config: settings,
-      frames: [{ ...frame, time: settings.start }],
-      current_model: "rutgers",
-      sha256: next.sha256,
-      rejected: 0,
-    }),
-  );
+  api
+    .mockResolvedValueOnce(Response.json(next))
+    .mockResolvedValueOnce(
+      Response.json({
+        config: settings,
+        frames: [{ ...frame, time: settings.start }],
+        current_model: "rutgers",
+        sha256: next.sha256,
+        rejected: 0,
+      }),
+    )
+    .mockResolvedValueOnce(Response.json({ depth: 0, sha256: next.sha256 }));
   click("ROMS");
   await screen.findByText(/00:00 UTC/);
   expect(
@@ -499,4 +512,101 @@ test("a release outside Rutgers coverage does not silently move or run", async (
   expect(
     (screen.getByLabelText("Latitude (°)") as HTMLInputElement).value,
   ).toBe("4");
+});
+
+test("keeps the labeled replay until both the next run and currents arrive", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  const run = Promise.withResolvers<Response>();
+  const grid = Promise.withResolvers<Response>();
+  api
+    .mockResolvedValueOnce(Response.json(copernicus))
+    .mockReturnValueOnce(run.promise)
+    .mockReturnValueOnce(grid.promise);
+  click("Copernicus");
+  await vi.waitFor(() => expect(api.mock.calls[3]?.[0]).toContain("/runs"));
+  const previous = () => {
+    expect(screen.getByRole("contentinfo").textContent).toContain("HYCOM");
+    expect(screen.getByLabelText("Elapsed hours")).toBeTruthy();
+    expect(screen.getByText(/10:00 UTC/)).toBeTruthy();
+  };
+  previous();
+  await act(async () =>
+    run.resolve(
+      Response.json({
+        ...(await response().json()),
+        current_model: "copernicus",
+        sha256: copernicus.sha256,
+      }),
+    ),
+  );
+  previous();
+  await act(async () =>
+    grid.resolve(Response.json({ depth: 0, sha256: copernicus.sha256 })),
+  );
+  expect(screen.getByRole("contentinfo").textContent).toContain("GLORYS");
+});
+
+test("a mismatched current grid leaves the previous replay usable", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  api
+    .mockResolvedValueOnce(Response.json(copernicus))
+    .mockResolvedValueOnce(
+      Response.json({
+        ...(await response().json()),
+        current_model: "copernicus",
+        sha256: copernicus.sha256,
+      }),
+    )
+    .mockResolvedValueOnce(Response.json({ depth: 0, sha256: meta.sha256 }));
+  click("Copernicus");
+  expect((await screen.findByRole("alert")).textContent).toMatch(/grid/i);
+  expect(screen.getByRole("contentinfo").textContent).toContain("HYCOM");
+  expect(screen.getByLabelText("Elapsed hours")).toBeTruthy();
+});
+
+test("the computation control is distinct from timeline playback", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  const button = screen.getByRole("button", { name: "Compute simulation" });
+  expect(button.querySelector(".lucide-calculator")).toBeTruthy();
+  api.mockReturnValueOnce(new Promise(() => {}));
+  fireEvent.click(button);
+  expect(button.textContent).toBe("Computing…");
+  expect(button.hasAttribute("disabled")).toBe(true);
+});
+
+test("choosing the displayed model cancels a pending switch", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  api
+    .mockResolvedValueOnce(Response.json(copernicus))
+    .mockReturnValueOnce(new Promise(() => {}))
+    .mockReturnValueOnce(new Promise(() => {}));
+  click("Copernicus");
+  await vi.waitFor(() => expect(api).toHaveBeenCalledTimes(5));
+  click("HYCOM");
+  expect(api.mock.calls[3][1].signal.aborted).toBe(true);
+  expect(
+    screen
+      .getByRole("group", { name: "Current model" })
+      .getAttribute("aria-busy"),
+  ).toBe("false");
+  expect(api).toHaveBeenCalledTimes(5);
+  expect(screen.getByText(/10:00 UTC/)).toBeTruthy();
+});
+
+test("switch errors remain visible after entering presentation mode", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  api
+    .mockResolvedValueOnce(Response.json(copernicus))
+    .mockRejectedValueOnce(new Error("Simulation failed"))
+    .mockReturnValueOnce(new Promise(() => {}));
+  click("Copernicus");
+  click("Present");
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Simulation failed",
+  );
 });

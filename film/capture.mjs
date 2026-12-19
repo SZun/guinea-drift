@@ -16,7 +16,7 @@ try {
     if (mode === "rescue") await page.goto("http://127.0.0.1:8000/");
     else {
       await page.getByLabel("Experiment", { exact: true }).selectOption(mode);
-      await button("Run simulation").click();
+      await button("Compute simulation").click();
     }
     const result = await (await wait).json();
     if (result.config.mode !== mode || result.frames.length !== 25)

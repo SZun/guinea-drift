@@ -44,7 +44,7 @@ Local macOS speech synthesis at a requested rate of 150 words per minute read th
 
 > Each arrow shows a historical model current at a particular place and time. The east and north components give its direction and speed together. The amber diamond starts at the release center. It follows changing currents without random spreading. Each cyan point follows its own path.
 
-**1:10 to 1:55.** Move to the last hour. Record RMS radius and active count. Change horizontal K from 16 to 0. Keep seed 212. Select **Run simulation**.
+**1:10 to 1:55.** Move to the last hour. Record RMS radius and active count. Change horizontal K from 16 to 0. Keep seed 212. Select **Compute simulation**.
 
 > I changed how much unresolved spreading the model adds. The starting cloud still has width. Even without random steps, neighboring markers can encounter different currents. We should compare the radius and the number still active. Losing distant markers can shrink the radius without moving the others closer together.
 

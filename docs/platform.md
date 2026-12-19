@@ -4,7 +4,7 @@ The [regional field](methods.md#inputs) covers 3.04°W–10°E and 3.6–6.8°N 
 
 ## A five-minute demonstration
 
-Start with the same release offshore of Accra in every mode. Keep the 24 h defaults and seed 212. The first experiment runs automatically. Select each subsequent experiment at the top and press **Run simulation**. Changing experiments resets the controls. Changing one input clears the old result. A pinned comparison survives edits.
+Start with the same release offshore of Accra in every mode. Keep the 24 h defaults and seed 212. The first experiment runs automatically. Select each subsequent experiment at the top and press **Compute simulation**. Changing experiments resets the controls. Changing one input clears the old result. A pinned comparison survives edits.
 
 1. **Search and rescue**. Press Play to replay from the start. The amber path has no initial or diffusive spread. Follow the cyan markers. In Layers select 75% containment, then focus on the cloud and change grid spacing. The displayed fraction can exceed the target because all equally occupied cells at the cutoff are included. Pin the result and change one input.
 2. **Marine plastic**. The same release represents 100 illustrative kg. Windage of 0.01 adds 1% of a constant hypothetical wind. Try an interval of four hours and follow released mass on the timeline. Batch sizes can differ by one marker. Each marker represents total mass divided by count. The released mass equals active plus stranded plus exited plus missing mass. Missing is a data limit, never evidence of beaching. A second source shares the total inventory.

@@ -31,7 +31,7 @@ async function measure(name) {
   await snap(name);
 }
 async function run(name) {
-  await button("Run simulation").click();
+  await button("Compute simulation").click();
   await p.getByLabel("Elapsed hours").waitFor({ timeout: 60000 });
   await measure(name);
 }

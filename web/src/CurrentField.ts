@@ -59,7 +59,36 @@ export interface FieldSpec {
   factor: number;
   digest: string;
 }
-export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
+export async function fetchCurrentGrid(
+  { depth, digest, model }: Pick<FieldSpec, "depth" | "digest" | "model">,
+  signal: AbortSignal,
+): Promise<CurrentGrid> {
+  const load = async () => {
+    const response = await requestData(
+      modelRoute("/metadata/current?depth_m=" + depth, model),
+      {
+        signal,
+      },
+    );
+    if (!response.ok) throw Error("Current grid unavailable");
+    return response;
+  };
+
+  const response = await load().catch((error) => {
+    if (signal.aborted) throw error;
+    return load();
+  });
+  const value: CurrentGrid = await response.json();
+  if (value.sha256 !== digest || value.depth !== depth)
+    throw Error("Current grid does not match the selected source or depth.");
+  return model ? { ...value, model } : value;
+}
+
+export function useCurrentGrid(
+  field?: FieldSpec,
+  attempt = 0,
+  initialGrid?: CurrentGrid,
+) {
   const model = field?.model,
     depth = field?.depth,
     digest = field?.digest;
@@ -70,7 +99,9 @@ export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
     digest: string;
     attempt: number;
   }>();
-  const displayed = grid?.sha256 === digest ? grid : undefined;
+  const prepared = initialGrid?.sha256 === digest ? initialGrid : undefined;
+  const displayed =
+    prepared?.depth === depth || grid?.sha256 !== digest ? prepared : grid;
   const ready = displayed !== undefined && displayed.depth === depth;
   const valid =
     depth !== undefined && Number.isFinite(depth) && depth >= 0 && depth <= 30;
@@ -78,26 +109,10 @@ export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
     fail(undefined);
     if (!valid || !digest || ready) return;
     const controller = new AbortController();
-    const load = async () => {
-      const response = await requestData(
-        modelRoute("/metadata/current?depth_m=" + depth, model),
-        {
-          signal: controller.signal,
-        },
-      );
-      if (!response.ok) throw Error("Current grid unavailable");
-      return response;
-    };
-    load()
-      .catch((error) => {
-        if (controller.signal.aborted) throw error;
-        return load();
-      })
-      .then(async (r) => {
-        const value: CurrentGrid = await r.json();
-        if (value.sha256 !== digest || value.depth !== depth) throw Error();
+    fetchCurrentGrid({ depth, digest, model }, controller.signal)
+      .then((value) => {
         if (!controller.signal.aborted) {
-          save(model ? { ...value, model } : value);
+          save(value);
           fail(undefined);
         }
       })

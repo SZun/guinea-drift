@@ -265,7 +265,7 @@ test("PNG keeps the coastal estimate key inside the legend", async ({
   });
   await page.getByRole("button", { name: "30 m", exact: true }).click();
   await page
-    .getByRole("button", { name: "Run simulation", exact: true })
+    .getByRole("button", { name: "Compute simulation", exact: true })
     .click();
   await expect(page.getByLabel("Elapsed hours")).toHaveValue("24", {
     timeout: 45000,
@@ -302,4 +302,52 @@ test("PNG keeps the coastal estimate key inside the legend", async ({
     },
   );
   expect(letters).toBeGreaterThan(80);
+});
+
+test("the same painted ocean stays visible through all three model switches", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const elapsed = page.getByLabel("Elapsed hours");
+  await expect(elapsed).toHaveValue("24", { timeout: 45000 });
+  const texture = page.getByLabel("Current texture at 0 m");
+  await expect(texture).toBeVisible();
+  const canvas = await texture.elementHandle();
+  const pixels = () =>
+    canvas!.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  for (const name of ["Copernicus", "ROMS", "HYCOM"]) {
+    const previous = await pixels();
+    const source = await page.locator("footer").innerText();
+    const gate = Promise.withResolvers<void>();
+    const routePattern = "**/metadata/current?depth_m=0*";
+    await page.route(
+      routePattern,
+      async (route) => {
+        await gate.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    const pending = page.waitForRequest(routePattern);
+    const choice = page.getByRole("button", { name, exact: true });
+    await choice.click();
+    await pending;
+    try {
+      await expect(page.locator("footer")).toHaveText(source, {
+        useInnerText: true,
+      });
+      await expect(elapsed).toHaveValue("24");
+      expect(await canvas!.evaluate((c) => c.isConnected)).toBe(true);
+      expect((await pixels()) === previous).toBe(true);
+    } finally {
+      gate.resolve();
+    }
+    await expect(choice).toHaveAttribute("aria-pressed", "true", {
+      timeout: 30000,
+    });
+    expect(await canvas!.evaluate((c) => c.isConnected)).toBe(true);
+    expect((await pixels()) === previous).toBe(false);
+    expect((await sampleWater(page)).streaks).toBeGreaterThan(0);
+  }
 });

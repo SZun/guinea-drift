@@ -39,7 +39,7 @@ test("four historical experiments with layers, comparison and downloads", async 
       await button("Volta · Ada").click();
       await page.getByLabel("Interval (h)").fill("4");
     }
-    await button("Run simulation").click();
+    await button("Compute simulation").click();
     await expect(slider).toHaveValue("24", { timeout: 15000 });
     await expect(page.getByText(title, { exact: true })).toBeVisible();
     await expect(page.getByText("Pinned seed 212")).toBeVisible();

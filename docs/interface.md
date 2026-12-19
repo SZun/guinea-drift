@@ -14,7 +14,8 @@ The workspace keeps release settings next to the chart. Give the simulated track
 ## What the class should be able to read
 
 - **At a glance** — location, UTC time, depth, a visible release and a distinguishable endpoint. Keep land and water distinct in a bright room.
-- **After changing settings** — select **Run simulation** to update tracks and measurements. The current field remains visible between experiments. Playback describes successive simulation hours.
+- **When switching models** — the map and measurements keep showing the labeled replay until the new currents and tracks are ready. Select the original model again to cancel a pending switch.
+- **After changing settings** — select **Compute simulation** to update tracks and measurements. The current field remains visible between experiments. Select **Play** on the timeline to watch the simulation hour by hour.
 - **In a discussion** — identify displacement from the start separately from spread about the active centroid. Show the stationary baseline beside model error on the observed case.
 - **With a keyboard** — tab to settings, move the hour slider with arrow keys, and return focus to the launcher when closing a lesson. Put exact values in text beside graphics.
 

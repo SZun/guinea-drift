@@ -3,6 +3,7 @@ import {
   paintField,
   useCurrentGrid,
   type FieldSpec,
+  type CurrentGrid,
 } from "./CurrentField";
 import { markerLayers } from "./MarkerLayers";
 import { useLayers } from "./ChartLayers";
@@ -21,6 +22,7 @@ import type { Frame } from "./types";
 type Point = [number, number];
 interface Props {
   field?: FieldSpec;
+  initialGrid?: CurrentGrid;
   onReady?: () => void;
   comparison?: Frame;
   second?: Point;
@@ -144,6 +146,7 @@ function signed(n: number) {
 export default function Map({
   release,
   field,
+  initialGrid,
   onReady,
   onRelease,
   bounds,
@@ -157,7 +160,7 @@ export default function Map({
 }: Props) {
   const layers = useLayers(frame, !!field);
   const [attempt, retry] = useState(0);
-  const { grid, failed, pending } = useCurrentGrid(field, attempt);
+  const { grid, failed, pending } = useCurrentGrid(field, attempt, initialGrid);
   const texture = useMemo(() => grid && coastalTexture(grid), [grid]);
   const land = useShoreline();
   useEffect(() => {
@@ -202,6 +205,11 @@ export default function Map({
   const cx = anchorLon + dx,
     cy = anchorLat + dy;
   const [zoom, setZoom] = useState(1);
+  // A regional view can be entirely outside the smaller Rutgers grid.
+  if (cx < west || cx > east || cy < south || cy > north) {
+    setOffset([0, 0]);
+    setZoom(1);
+  }
   const base = field
     ? Math.min(height / 0.93, width / 1.1)
     : Math.min(height / 1.5, width / 2);

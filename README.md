@@ -35,7 +35,7 @@ In **Experiment setup → Current model**, switch from **HYCOM** to **Copernicus
 
 [Four-mode walkthrough](docs/platform.md) · [Ten classroom activities](docs/lessons.md) · [Measured results](docs/labs-validation.md)
 
-The map shows current streaks as soon as the opening replay appears. Switching experiments clears the previous tracks and measurements. Select **Run simulation** to calculate the new tracks. The water colors and streaks describe currents at the displayed time and depth. Faint broken streaks mark [coastal estimates](docs/methods.md#coastal-texture). These fill gaps on the chart only. Simulations and measurements use the selected field with its original gaps.
+The map shows current streaks as soon as the opening replay appears. Switching experiments clears the previous tracks and measurements. Select **Compute simulation** to calculate the new tracks. The water colors and streaks describe currents at the displayed time and depth. Faint broken streaks mark [coastal estimates](docs/methods.md#coastal-texture). These fill gaps on the chart only. Simulations and measurements use the selected field with its original gaps.
 
 <details>
 <summary>See the coastal texture at 30 m</summary>

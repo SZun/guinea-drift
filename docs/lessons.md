@@ -1,6 +1,6 @@
 # Ten experiments off Ghana
 
-Open **Lessons** in Guinea Drift. Choose an experiment and write down a prediction. Select **Load settings**, inspect the controls in **Research**, then choose **Run simulation**. Lesson 5 uses its own slider. When comparing runs, choose **Pin run**, keep the start time fixed, and compare the same elapsed hour.
+Open **Lessons** in Guinea Drift. Choose an experiment and write down a prediction. Select **Load settings**, inspect the controls in **Research**, then choose **Compute simulation**. Lesson 5 uses its own slider. When comparing runs, choose **Pin run**, keep the start time fixed, and compare the same elapsed hour.
 
 Record the seed, release coordinates, active count, center, and RMS radius. Save the run JSON if you need to repeat the experiment. The historical input is a HYCOM model analysis. The search and rescue exercise uses passive markers for education only. Never use these runs for emergency guidance.
 

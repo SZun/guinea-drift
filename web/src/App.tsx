@@ -1,3 +1,4 @@
+import { fetchCurrentGrid, type CurrentGrid } from "./CurrentField";
 import { modelRoute } from "./models";
 import { requestData, isPages, loadRoms } from "./browserEngine";
 import { BrowserLab } from "./BrowserLab";
@@ -44,6 +45,28 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return data;
 }
 
+async function compute(settings: Run, dataset: Metadata, signal: AbortSignal) {
+  const data = await request<Result>(
+    modelRoute("/runs", dataset.current_model),
+    {
+      signal,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(settings),
+    },
+  );
+
+  if (
+    (data.sha256 && data.sha256 !== dataset.sha256) ||
+    (dataset.current_model &&
+      (data.current_model !== dataset.current_model ||
+        data.sha256 !== dataset.sha256))
+  )
+    throw Error("Run and current source do not match. Reload and try again.");
+
+  return { ...data, source: dataset.source };
+}
+
 export default function App() {
   const predict = useRef<(() => void) | null>(null);
   const [lesson, showLesson] = useState(false);
@@ -53,6 +76,7 @@ export default function App() {
   const [config, setConfig] = useState<Run>();
   const [pinned, pin] = useState<Result>();
   const [result, setResult] = useState<Result>();
+  const [initialGrid, setInitialGrid] = useState<CurrentGrid>();
   const [switching, setSwitching] = useState<CurrentModel>();
   const [hasRoms, setHasRoms] = useState(false);
   const [starting, setStarting] = useState(isPages);
@@ -88,26 +112,9 @@ export default function App() {
     setError("");
     setBusy(true);
     try {
-      const data = await request<Result>(
-        modelRoute("/runs", dataset.current_model),
-        {
-          signal,
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(settings),
-        },
-      );
+      const data = await compute(settings, dataset, signal);
       if (signal.aborted) return;
-      if (
-        (data.sha256 && data.sha256 !== dataset.sha256) ||
-        (dataset.current_model &&
-          (data.current_model !== dataset.current_model ||
-            data.sha256 !== dataset.sha256))
-      )
-        throw Error(
-          "Run and current source do not match. Reload and try again.",
-        );
-      setResult({ ...data, source: dataset.source });
+      setResult(data);
       setIndex(data.frames.length - 1);
     } catch (err) {
       if (!signal.aborted) {
@@ -121,6 +128,10 @@ export default function App() {
   }
   async function changeModel(model: CurrentModel, file?: File) {
     pending.current?.abort();
+    if (!file && switching && model === (meta?.current_model ?? "hycom")) {
+      setSwitching(undefined);
+      return;
+    }
     const controller = new AbortController();
     pending.current = controller;
     const { signal } = controller;
@@ -161,19 +172,45 @@ export default function App() {
             ? new Date(Date.parse(next.start) + offset).toISOString()
             : next.defaults.start;
       }
+      // A file import already replaced the worker's single local dataset.
+      // Retire its old exports immediately, even if the first run fails.
+      if (file) {
+        pin(undefined);
+        setInitialGrid(undefined);
+        setPresent(false);
+        setConfig(nextRun);
+        setMeta(next);
+        setPreviewTime(undefined);
+        setResult(undefined);
+        setIndex(0);
+        setSwitching(undefined);
+        void run(nextRun, next);
+        return;
+      }
+      // Commit the source, currents and replay together so the chart never goes bare.
+      const [data, grid] = await Promise.all([
+        compute(nextRun, next, signal),
+        fetchCurrentGrid(
+          { depth: nextRun.depth_m, digest: next.sha256, model },
+          signal,
+        ),
+      ]);
+      if (signal.aborted) return;
       if (local) pin(undefined);
+      setInitialGrid(grid);
       setPresent(false);
       setConfig(nextRun);
       setMeta(next);
       setPreviewTime(undefined);
-      setResult(undefined);
-      setIndex(0);
+      setResult(data);
+      setIndex(data.frames.length - 1);
       setSwitching(undefined);
-      void run(nextRun, next);
     } catch (err) {
       if (signal.aborted) return;
+      controller.abort();
       setSwitching(undefined);
       if (file) throw err;
+      setPresent(false);
       setError((err as Error).message);
     }
   }
@@ -309,12 +346,8 @@ export default function App() {
         <div className="viewer">
           <div className="ocean">
             <Map
-              key={
-                meta.current_model === "roms" ||
-                meta.current_model === "rutgers"
-                  ? meta.sha256
-                  : "regional"
-              }
+              key={meta.current_model === "roms" ? meta.sha256 : "regional"}
+              initialGrid={initialGrid}
               onReady={starting && frame ? () => setStarting(false) : undefined}
               field={{
                 time: fieldTime,
@@ -361,9 +394,9 @@ export default function App() {
             />
           ) : (
             <div className="timeline">
-              {busy
-                ? "Running simulation…"
-                : "Run a simulation to enable playback."}
+              {busy || switching
+                ? "Computing simulation…"
+                : "Compute a simulation to enable playback."}
             </div>
           )}
         </div>

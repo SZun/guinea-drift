@@ -173,7 +173,7 @@ export function ModelPicker({
               data-model={key}
               aria-pressed={active === key}
               onClick={() => {
-                if (active !== key) changeModel(key);
+                if ((switching ?? active) !== key) changeModel(key);
               }}
             >
               {label}

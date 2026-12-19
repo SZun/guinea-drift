@@ -104,7 +104,7 @@ try {
   await page.getByLabel("Particles", { exact: true }).first().fill("119");
   await page.getByLabel("Depth (m)").fill("10");
   await page.getByLabel("Vertical Kz (m²/s)").fill("0.001");
-  await button("Run simulation").click();
+  await button("Compute simulation").click();
   await ready();
   assert.equal(await page.getByLabel("Elapsed hours").inputValue(), "6");
   console.log("custom mixed-depth run verified");
@@ -123,7 +123,7 @@ try {
     await page.getByLabel("Experiment", { exact: true }).selectOption(mode);
     await page.getByLabel("Particles", { exact: true }).first().fill("120");
     if (mode === "debris") await page.getByLabel("Interval (h)").fill("4");
-    await button("Run simulation").click();
+    await button("Compute simulation").click();
     await ready();
     await page.getByText(label, { exact: true }).waitFor();
     console.log(mode, "verified");

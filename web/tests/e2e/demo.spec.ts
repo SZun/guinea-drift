@@ -46,7 +46,7 @@ test("cold historical replay without outside requests", async ({ page }) => {
   await field("Duration (h)").fill("6");
   await field("Depth (m)").fill("10");
   await field("Vertical Kz (m²/s)").fill("0.001");
-  await button("Run simulation").click();
+  await button("Compute simulation").click();
   await expect(slider).toHaveValue("6", { timeout: 15000 });
   await expect(page.getByText(/Vertical mixing ·/)).toBeVisible();
   await page.setViewportSize({ width: 2560, height: 1440 });
@@ -67,7 +67,7 @@ test("cold historical replay without outside requests", async ({ page }) => {
   await expect(slider).toHaveCount(0);
   await field("Latitude (°)").fill("5.1");
   await field("Longitude (°)").fill("-0.3");
-  await button("Run simulation").click();
+  await button("Compute simulation").click();
   await expect(slider).toHaveValue("6");
   expect(errors).toEqual([]);
 });
