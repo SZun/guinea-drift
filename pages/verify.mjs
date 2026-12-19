@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-const { chromium } = createRequire(
+const { chromium, expect } = createRequire(
   new URL("../web/package.json", import.meta.url),
 )("@playwright/test");
 const base = process.argv[2] ?? "http://127.0.0.1:8321/guinea-drift/";
@@ -87,10 +87,8 @@ try {
     assert.match(digest, /^[a-f0-9]{64}$/);
     sources.add(digest);
     if (name === "ROMS") {
-      assert.equal(
-        await choice.evaluate((b) => getComputedStyle(b).backgroundColor),
-        "rgb(204, 0, 51)",
-      );
+      // The pressed state starts a CSS transition when the replay commits.
+      await expect(choice).toHaveCSS("background-color", "rgb(204, 0, 51)");
       await button("Credits").click();
       const dialog = page.getByRole("dialog", { name: "Model credits" });
       assert.match(await dialog.innerText(), /John Wilkin/);
