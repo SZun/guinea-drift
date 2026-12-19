@@ -2,15 +2,33 @@
 
 ## Inputs
 
-The regional current field comes from [HYCOM GOFS 3.1 analysis](https://www.hycom.org/dataserver/gofs-3pt1/analysis), GLBy0.08 experiment 93.0, [velocity archive](https://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0/uv3z.das). This is assimilative model output. Use the [project attribution guidance](https://www.hycom.org/) and confirm redistribution terms before sharing copies. The [Natural Earth 1:10 million land polygons](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/) were clipped for local display and collision tests. The shoreline is approximate and does not resolve every harbor or barrier.
+The [three historical replays](current-models.md) provide modeled eastward and northward currents at 0, 10 and 30 m. The [Natural Earth 1:10 million land polygons](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/) were clipped for local display and collision tests. The shoreline is approximate and does not resolve every harbor or barrier.
+
+### HYCOM
+
+The default current field comes from [HYCOM GOFS 3.1 analysis](https://www.hycom.org/dataserver/gofs-3pt1/analysis), GLBy0.08 experiment 93.0, [velocity archive](https://tds.hycom.org/thredds/dodsC/GLBy0.08/expt_93.0/uv3z.das). This is assimilative model output. Use the [project attribution guidance](https://www.hycom.org/) and confirm redistribution terms before sharing copies.
 
 The [regional subset](../pages/data/regional.json) spans 8 May 2022 09 UTC to 9 May 09 UTC, with nine three-hour records covering approximately 3.04° W to 10° E and 3.6° N to 6.8° N. Output spacing is 0.08° longitude and 0.04° latitude. Output spacing does not establish effective resolution. Selected depths are 0, 10 and 30 m.
 
-The reader joins longitudes on both sides of Greenwich. Packed eastward water_u and northward water_v have scale 0.001 and offset zero in m/s. Mask −30000 before scaling. The decoded u and v arrays are indexed by time, positive-down depth, latitude and longitude. For each velocity component, interpolate linearly on each axis. A missing corner with positive weight invalidates the sample. A zero-weight missing neighbor has no effect. The display samples current vectors at release depth, even for mixed trajectories.
+The reader joins longitudes on both sides of Greenwich. Packed eastward water_u and northward water_v have scale 0.001 and offset zero in m/s. Mask −30000 before scaling.
+
+### Copernicus Marine
+
+The [GLORYS12V1 reanalysis](https://doi.org/10.48670/moi-00021) provides daily means on a 1/12° grid. The [preparation script](../scripts/copernicus.py) masks missing values, assigns each daily mean for 7–9 May 2022 to noon UTC, uses the shallowest layer (0.494 m) for the nominal surface and interpolates linearly to 10 and 30 m. The [derived field](../pages/data/copernicus.json) retains the HYCOM replay endpoints and the intervening noon. Linear interpolation between daily means cannot recover subdaily variability.
+
+### Rutgers ROMS
+
+The [Rutgers field](../pages/data/rutgers.json) uses 00 UTC records from 15 and 16 June 2024. The [run description](https://tds.marine.rutgers.edu/thredds/fileServer/projects/wilkin/coessing/roms/README.txt) calls the records snapshots, while the [file metadata](https://tds.marine.rutgers.edu/thredds/dodsC/projects/wilkin/coessing/roms/his/his_gg_004.nc.das) includes both point and mean in `cell_methods`. Guinea Drift interpolates between the two daily records. The replay cannot establish how the currents varied within the day.
+
+The [preparation script](../scripts/rutgers.py) verifies checksums for the metadata and selected archive data. The [ROMS converter](../drift/roms.py) uses the embedded grid, wet masks, water level, bathymetry and `Vtransform=2` to reconstruct 50 vertical levels. It interpolates velocities at cell faces, uses the uppermost level at the surface, averages adjacent faces at cell centers, rotates into east and north components and remaps onto a 73 × 36 grid near Accra. See [run 004 inputs and credits](current-models.md#sources-and-contributors).
+
+### Sampling the selected field
+
+The decoded u and v arrays are indexed by time, positive-down depth, latitude and longitude. For each velocity component, interpolate linearly on each axis. A missing corner with positive weight invalidates the sample. A zero-weight missing neighbor has no effect. The display samples current vectors at release depth, even for mixed trajectories.
 
 ## Coastal texture
 
-The shoreline is finer than the HYCOM grid. Near shore, especially at 30 m, the model may lack one or more neighboring velocities. To avoid a stair-step edge on the chart, the [renderer](../web/src/CurrentField.ts) makes a separate copy of the velocity grid for each depth and time. It fills missing pairs with the mean east and north components of available neighbors from the preceding pass. Each of six passes considers north and south neighbors. Every second pass also considers east and west neighbors because longitude spacing is twice latitude spacing. No values extend outside the grid.
+The shoreline is finer than the current grids. Near shore, especially at 30 m, the model may lack one or more neighboring velocities. To avoid a stair-step edge on the chart, the [renderer](../web/src/CurrentField.ts) makes a separate copy of the velocity grid for each depth and time. It fills missing pairs with the mean east and north components of available neighbors from the preceding pass. For HYCOM, each of six passes considers north and south neighbors. Every second pass also considers east and west neighbors because longitude spacing is twice latitude spacing. For Copernicus and ROMS, three passes each consider all four directions. No values extend outside the grid.
 
 The chart uses this copy for the water color and texture. Faint broken streaks mark estimates. The extension can cross unresolved coastline features and cannot establish water depth, flow along the coast or whether a release is supported. Particle transport, current arrows, numerical readouts and exported velocity data retain the original mask. A chart PNG includes the visual estimates and their legend.
 
@@ -34,7 +52,7 @@ Compute active positions in a local azimuthal equidistant projection. Report the
 
 ## Use from Python or a notebook
 
-After `make prepare`, run from the repository root with the project environment. This example reproduces the opening surface experiment.
+After `make prepare`, run from the repository root with the project environment. This example reproduces the opening HYCOM surface experiment.
 
 ```python
 from pathlib import Path
@@ -51,7 +69,11 @@ tracks, _ = experiment(run, data)
 print(summarize(tracks)[-1])
 ```
 
+To repeat with Copernicus, use `load(Path("pages/data/copernicus.nc"), model="copernicus")`. For Rutgers ROMS, use `load(Path("pages/data/rutgers.nc"), model="rutgers")` and change the start to `"2024-06-15T00:00Z"`.
+
 ## Local HTTP interface
+
+Use the same `model` query parameter on `/metadata`, `/metadata/current`, `/runs` and `/netcdf`. For example, send the defaults from `GET /metadata?model=rutgers` to `POST /runs?model=rutgers`. The bundled choices are `hycom` (default), `copernicus` and `rutgers`. The separate `roms` value selects an [imported current field](roms.md) saved as `data/roms.nc` before server startup.
 
 GET /metadata returns bounds in west, south, east, north order, available UTC times, grid spacing, depths, provenance and defaults. POST /runs accepts the JSON equivalent of run.model_dump(mode="json"). Send defaults unchanged for a replay. Use a timezone-aware time and whole hours. Step seconds must divide 3600 and lie in 60–600. Mixing additionally requires a multiple of 30 and a submerged release. Limit 10,000 particles. Invalid input returns 422. A missing cache returns 503.
 
@@ -59,4 +81,4 @@ The response carries configuration, particle IDs, metadata and hourly frames. Ea
 
 ## Regional integration
 
-A new adapter must use authorized output and matching grid files. Inspect time calendars, snapshots versus averages, staggering at cell faces, grid rotation, wet masks, bathymetry, vertical coordinates, scaling, missing flags and tidal content. Reconstruct compatible physical depths and earth-relative velocities before sampling. Use grid-aware interpolation on curvilinear grids. Test against known native samples and verify any tide or wind additions independently. The [public regional project](https://github.com/Ocean-Atmosphere-modeling/gulf-of-guinea) has no live connection to this app.
+A new adapter must use authorized output and matching grid files. Inspect time calendars, snapshots versus averages, staggering at cell faces, grid rotation, wet masks, bathymetry, vertical coordinates, scaling, missing flags and tidal content. Reconstruct compatible physical depths and earth-relative velocities before sampling. Use grid-aware interpolation on curvilinear grids. Test against known native samples and verify any tide or wind additions independently. The [related Gulf of Guinea project](https://github.com/Ocean-Atmosphere-modeling/gulf-of-guinea) documents regional model setup. The Rutgers replay runs entirely from the prepared field.

@@ -1,6 +1,9 @@
+import type { CurrentModel } from "./types";
+import { modelRoute } from "./models";
 import { requestData } from "./browserEngine";
 import { useEffect, useState } from "react";
 export interface CurrentGrid {
+  model?: CurrentModel;
   depth: number;
   sha256: string;
   lon: number[];
@@ -50,13 +53,15 @@ export function velocityAt(grid: CurrentGrid, time: string, factor: number) {
 }
 
 export interface FieldSpec {
+  model?: CurrentModel;
   time?: string;
   depth: number;
   factor: number;
   digest: string;
 }
 export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
-  const depth = field?.depth,
+  const model = field?.model,
+    depth = field?.depth,
     digest = field?.digest;
   // Keep the last verified field visible while the next depth loads.
   const [grid, save] = useState<CurrentGrid>();
@@ -74,9 +79,12 @@ export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
     if (!valid || !digest || ready) return;
     const controller = new AbortController();
     const load = async () => {
-      const response = await requestData("/metadata/current?depth_m=" + depth, {
-        signal: controller.signal,
-      });
+      const response = await requestData(
+        modelRoute("/metadata/current?depth_m=" + depth, model),
+        {
+          signal: controller.signal,
+        },
+      );
       if (!response.ok) throw Error("Current grid unavailable");
       return response;
     };
@@ -89,7 +97,7 @@ export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
         const value: CurrentGrid = await r.json();
         if (value.sha256 !== digest || value.depth !== depth) throw Error();
         if (!controller.signal.aborted) {
-          save(value);
+          save(model ? { ...value, model } : value);
           fail(undefined);
         }
       })
@@ -97,7 +105,7 @@ export function useCurrentGrid(field?: FieldSpec, attempt = 0) {
         if (!controller.signal.aborted) fail({ depth, digest, attempt });
       });
     return () => controller.abort();
-  }, [depth, digest, attempt, ready, valid]);
+  }, [depth, digest, attempt, ready, valid, model]);
   const failed =
     failure !== undefined &&
     failure.depth === depth &&
@@ -111,15 +119,15 @@ export function coastalTexture(grid: CurrentGrid): CurrentGrid {
   const width = grid.lon.length;
   const uv = grid.uv.map((row) => {
     let values = row;
-    // The regional grid is 0.04° north-south and 0.08° east-west. Advance
-    // one row per pass and one column every other pass, up to ~27 km per axis.
-    for (let pass = 1; pass <= 6; pass++) {
+    // HYCOM's rows are twice as dense as its columns. GLORYS is square.
+    const square = grid.model !== undefined && grid.model !== "hycom";
+    for (let pass = 1; pass <= (square ? 3 : 6); pass++) {
       const next = values.slice();
       for (let i = 0; i < values.length; i += 2) {
         if (values[i] !== null && values[i + 1] !== null) continue;
         const column = (i / 2) % width;
         const neighbors = [i - 2 * width, i + 2 * width];
-        if (pass % 2 === 0) {
+        if (square || pass % 2 === 0) {
           if (column > 0) neighbors.push(i - 2);
           if (column < width - 1) neighbors.push(i + 2);
         }

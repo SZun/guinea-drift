@@ -54,6 +54,51 @@ try {
   assert.equal(await page.getByLabel("Elapsed hours").inputValue(), "24");
   await page.getByText("41.54 km", { exact: true }).first().waitFor();
   console.log("default run verified");
+  const picker = page.getByRole("group", { name: "Current model" });
+  assert.deepEqual(await picker.getByRole("button").allTextContents(), [
+    "HYCOM",
+    "Copernicus",
+    "ROMS",
+  ]);
+  const sources = new Set();
+  for (const [name, model, distance, month] of [
+    ["Copernicus", "GLORYS12V1", "29.22 km", "May 2022"],
+    ["ROMS", "Rutgers ROMS", "37.19 km", "Jun 2024"],
+    ["HYCOM", "HYCOM GOFS", "41.54 km", "May 2022"],
+  ]) {
+    const choice = picker.getByRole("button", { name, exact: true });
+    await choice.click();
+    await picker
+      .locator('[aria-pressed="true"]')
+      .filter({ hasText: name })
+      .waitFor();
+    await ready();
+    assert.equal(await page.getByLabel("Elapsed hours").inputValue(), "24");
+    assert.equal(
+      await page.getByLabel("Distance from release").innerText(),
+      distance,
+    );
+    assert.ok((await page.locator("footer").innerText()).includes(model));
+    assert.ok((await page.locator("header time").innerText()).includes(month));
+    const digest = await page
+      .locator("footer [title]")
+      .first()
+      .getAttribute("title");
+    assert.match(digest, /^[a-f0-9]{64}$/);
+    sources.add(digest);
+    if (name === "ROMS") {
+      assert.equal(
+        await choice.evaluate((b) => getComputedStyle(b).backgroundColor),
+        "rgb(204, 0, 51)",
+      );
+      await button("Credits").click();
+      const dialog = page.getByRole("dialog", { name: "Model credits" });
+      assert.match(await dialog.innerText(), /John Wilkin/);
+      await dialog.getByRole("button", { name: "Close" }).click();
+    }
+    console.log("verified", model, distance, month, digest.slice(0, 8));
+  }
+  assert.equal(sources.size, 3);
   await button("Research").click();
   await page.getByLabel("Duration (h)").fill("6");
   await page.getByLabel("Particles", { exact: true }).first().fill("119");

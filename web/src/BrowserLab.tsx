@@ -1,17 +1,19 @@
 import PythonEditor from "./PythonEditor";
+import { labArchive, type LabMeta } from "./DepthLab";
 import { useRef, useState, useEffect } from "react";
 import { executePython, convertRoms } from "./browserEngine";
 import "./field.css";
 import "./BrowserLab.css";
 
-const release = `Run(lon=-0.2, lat=5.16, start="2022-05-08T09:00:00Z",
+function exercisesFor(start: string) {
+  const release = `Run(lon=-0.2, lat=5.16, start="${start}",
               hours=hours, seed=212, spread_m=0,`;
-const exercises = {
-  depth: {
-    name: "Compare depths",
-    prompt:
-      "Add 10 m between 0 and 30. Try 12 hours. A positive longitude change means east.",
-    code: `depths = [0, 30]
+  return {
+    depth: {
+      name: "Compare depths",
+      prompt:
+        "Add 10 m between 0 and 30. Try 12 hours. A positive longitude change means east.",
+      code: `depths = [0, 30]
 hours = 24
 for depth in depths:
     run = ${release}
@@ -22,12 +24,12 @@ for depth in depths:
         print(depth, "m", round(change, 5), "degrees")
     else:
         print(depth, "m", tracks.reference_status[-1])`,
-  },
-  spread: {
-    name: "Measure diffusion",
-    prompt:
-      "Compare diffusivities of 5 and 20 m²/s. How does the simulated radius compare with the theoretical value in still water?",
-    code: `from drift.stats import summarize
+    },
+    spread: {
+      name: "Measure diffusion",
+      prompt:
+        "Compare diffusivities of 5 and 20 m²/s. How does the simulated radius compare with the theoretical value in still water?",
+      code: `from drift.stats import summarize
 
 hours = 6
 for k in [5, 20]:
@@ -37,35 +39,45 @@ for k in [5, 20]:
     radius = summarize(tracks)[-1]["rms_m"]
     theory = np.sqrt(4 * k * hours * 3600)
     print(k, "m²/s", round(radius), "m vs", round(theory), "m")`,
-  },
-};
+    },
+  };
+}
 
-type Lesson = keyof typeof exercises;
-function PythonExercise() {
+type Lesson = keyof ReturnType<typeof exercisesFor>;
+function PythonExercise({ meta }: { meta?: LabMeta }) {
+  const { model, source, start } = labArchive(meta);
+  const exercises = exercisesFor(start);
   const [lesson, select] = useState<Lesson>("depth");
-  const [drafts, setDrafts] = useState<Partial<Record<Lesson, string>>>({});
+  // HYCOM and Copernicus share a release window. Keep Rutgers drafts separate.
+  const draftKey = start + "/" + lesson;
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState("");
-  const [error, setError] = useState("");
+  const [output, setOutput] = useState<{
+    model: typeof model;
+    result?: string;
+    error?: string;
+  }>();
+  const current = output?.model === model ? output : undefined;
   const exercise = exercises[lesson];
-  const code = drafts[lesson] ?? exercise.code;
+  const code = drafts[draftKey] ?? exercise.code;
   function clear() {
-    setResult("");
-    setError("");
+    setOutput(undefined);
   }
   function edit(value: string) {
-    setDrafts({ ...drafts, [lesson]: value });
+    setDrafts({ ...drafts, [draftKey]: value });
     clear();
   }
   async function run() {
     setBusy(true);
     clear();
     try {
-      setResult(
-        (await executePython(code)) || "Finished without printed output.",
-      );
+      const result = await executePython(code, model);
+      setOutput({
+        model,
+        result: result || "Finished without printed output.",
+      });
     } catch (err) {
-      setError(String(err));
+      setOutput({ model, error: String(err) });
     } finally {
       setBusy(false);
     }
@@ -89,7 +101,9 @@ function PythonExercise() {
           ))}
         </select>
       </label>
-      <p>{exercise.prompt}</p>
+      <p>
+        <strong>{source}</strong> · {exercise.prompt}
+      </p>
       <PythonEditor code={code} readOnly={busy} edit={edit} />
       <div className="python-actions">
         <button
@@ -103,8 +117,10 @@ function PythonExercise() {
           Reset code
         </button>
       </div>
-      <pre role="status">{busy ? "Running in your browser…" : result}</pre>
-      {error && <pre role="alert">{error}</pre>}
+      <pre role="status">
+        {busy ? "Running in your browser…" : current?.result}
+      </pre>
+      {current?.error && <pre role="alert">{current.error}</pre>}
       <p>
         Only run code you trust. Python can access browser resources and the
         network.
@@ -113,32 +129,50 @@ function PythonExercise() {
   );
 }
 
-function RomsConverter() {
+type UseRoms = (file: File) => Promise<void>;
+
+function RomsConverter({ onRoms }: { onRoms?: UseRoms }) {
   const [history, setHistory] = useState<File>();
   const [grid, setGrid] = useState<File>();
-  const [busy, setBusy] = useState(false);
-  const [url, setUrl] = useState("");
+  const [task, setTask] = useState<"convert" | "load">();
+  const busy = !!task;
+  const [converted, setConverted] = useState<{ file: File; url: string }>();
   const [error, setError] = useState("");
   useEffect(
     () => () => {
-      if (url) URL.revokeObjectURL(url);
+      if (converted) URL.revokeObjectURL(converted.url);
     },
-    [url],
+    [converted],
   );
   function reset() {
-    setUrl("");
+    setConverted(undefined);
     setError("");
   }
   async function convert() {
     if (!history) return;
-    setBusy(true);
+    setTask("convert");
     reset();
     try {
-      setUrl(URL.createObjectURL(await convertRoms(history, grid)));
+      const file = new File([await convertRoms(history, grid)], "currents.nc", {
+        type: "application/x-netcdf",
+      });
+      setConverted({ file, url: URL.createObjectURL(file) });
     } catch (err) {
       setError(String(err));
     } finally {
-      setBusy(false);
+      setTask(undefined);
+    }
+  }
+  async function load(file: File) {
+    if (!onRoms) return;
+    setTask("load");
+    setError("");
+    try {
+      await onRoms(file);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setTask(undefined);
     }
   }
   return (
@@ -180,26 +214,54 @@ function RomsConverter() {
         >
           Convert currents
         </button>
+        {onRoms && converted && (
+          <button disabled={busy} onClick={() => load(converted.file)}>
+            Use on map
+          </button>
+        )}
       </div>
       <div role="status">
-        {busy
-          ? "Converting in your browser…"
-          : url && (
-              <a download="currents.nc" href={url}>
-                Download currents.nc
-              </a>
-            )}
+        {task === "convert" && "Converting in your browser…"}
+        {task === "load" && "Loading currents… "}
+        {converted && (
+          <a download="currents.nc" href={converted.url}>
+            Download currents.nc
+          </a>
+        )}
       </div>
+      {onRoms && (
+        <>
+          <label>
+            Open converted currents.nc
+            <input
+              type="file"
+              accept=".nc"
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void load(file);
+              }}
+            />
+          </label>
+          <p>
+            Map replay needs at least one hour of currents within the Gulf of
+            Guinea map area.
+          </p>
+        </>
+      )}
       {error && <pre role="alert">{error}</pre>}
-      <p>
-        Use the converted currents in Python. The main map continues to use the
-        historical HYCOM dataset.
-      </p>
     </>
   );
 }
 
-export function BrowserLab() {
+export function BrowserLab({
+  meta,
+  onRoms,
+}: {
+  meta?: LabMeta;
+  onRoms?: UseRoms;
+}) {
   const [roms, setRoms] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   return (
@@ -228,10 +290,18 @@ export function BrowserLab() {
           <button onClick={() => dialog.current?.close()}>Close</button>
         </div>
         <div hidden={roms}>
-          <PythonExercise />
+          <PythonExercise meta={meta} />
         </div>
         <div hidden={!roms}>
-          <RomsConverter />
+          <RomsConverter
+            onRoms={
+              onRoms &&
+              (async (file) => {
+                await onRoms(file);
+                dialog.current?.close();
+              })
+            }
+          />
         </div>
       </dialog>
     </>

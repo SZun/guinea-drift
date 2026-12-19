@@ -209,6 +209,16 @@ export function Comparison({
       {pinned && (
         <>
           <h3>Pinned seed {pinned.config.seed}</h3>
+          {pinned.source && (
+            <p>
+              {pinned.source} · {pinned.config.start.slice(0, 10)}
+            </p>
+          )}
+          {previous &&
+            f &&
+            Date.parse(previous.time) !== Date.parse(f.time) && (
+              <p>Different dates. Comparing elapsed time only.</p>
+            )}
           <p>
             {pinned.config.mode ?? "rescue"} · K {pinned.config.kh_m2_s} m²/s ·{" "}
             {pinned.config.depth_m} m

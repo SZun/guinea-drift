@@ -158,6 +158,27 @@ export default function Inspector({
             {meta.end.slice(0, 16).replace("T", " ")} UTC
           </p>
           <p>
+            {meta.current_model === "rutgers" && (
+              <>
+                John Wilkin, Rutgers University. COESSING run 004 uses
+                Copernicus boundary conditions without tides or rivers. The
+                replay interpolates between two daily records.{" "}
+              </>
+            )}
+            {meta.current_model === "copernicus" && (
+              <>
+                Daily means are interpolated in time. Surface uses the top layer
+                (0.49 m). Generated using{" "}
+                <a
+                  href="https://doi.org/10.48670/moi-00021"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  E.U. Copernicus Marine Service Information
+                </a>
+                .{" "}
+              </>
+            )}
             Grid spacing{" "}
             {meta.grid_step_deg
               .map((step) => step.toFixed(3) + "°")

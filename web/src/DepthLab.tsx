@@ -1,19 +1,37 @@
 import { requestData } from "./browserEngine";
 import { useRef, useState } from "react";
-import type { Result } from "./types";
+import type { Metadata, Result } from "./types";
+import { modelRoute } from "./models";
 import "./DepthLab.css";
 import notebook from "../../notebooks/03_depth.ipynb?url";
 
 const levels = [0, 10, 30];
 const colors = ["#79edff", "#ffc96a", "#ffabc9"];
-const start = "2022-05-08T09:00:00Z";
 const origin = [-0.2, 5.16];
 type Point = [number, number];
 
-async function compare() {
+export type LabMeta = Pick<
+  Metadata,
+  "current_model" | "source" | "sha256" | "start"
+>;
+
+export function labArchive(meta?: LabMeta) {
+  // An imported file may not cover the Accra release and full day of the exercises.
+  const archive = meta?.current_model === "roms" ? undefined : meta;
+  const start = new Date(archive?.start ?? "2022-05-08T09:00:00Z");
+  return {
+    model: archive?.current_model ?? "hycom",
+    source: archive?.source ?? "HYCOM GOFS 3.1",
+    start: start.toISOString().replace(".000Z", "Z"),
+    sha256: archive?.sha256,
+  };
+}
+type Archive = ReturnType<typeof labArchive>;
+
+async function compare({ model, start, sha256: expected }: Archive) {
   const runs = await Promise.all(
     levels.map(async (depth_m) => {
-      const response = await requestData("/runs", {
+      const response = await requestData(modelRoute("/runs", model), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -37,7 +55,7 @@ async function compare() {
   return runs.map(({ frames, sha256, config }, i) => {
     if (
       !sha256 ||
-      sha256 !== runs[0].sha256 ||
+      sha256 !== (expected ?? runs[0].sha256) ||
       config.depth_m !== levels[i] ||
       frames.length !== 25
     )
@@ -130,7 +148,19 @@ function Chart({ paths, hour }: { paths: Point[][]; hour: number }) {
     </svg>
   );
 }
-export function DepthLab() {
+export function DepthLab({ meta }: { meta?: LabMeta }) {
+  return <DepthExercise key={meta?.sha256} archive={labArchive(meta)} />;
+}
+
+function DepthExercise({ archive }: { archive: Archive }) {
+  const release = new Date(archive.start).toLocaleString("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   const title = useRef<HTMLHeadingElement>(null);
   const [prediction, predict] = useState("");
   const [paths, setPaths] = useState<Point[][]>([]);
@@ -140,7 +170,7 @@ export function DepthLab() {
     title.current?.focus();
     setState("busy");
     try {
-      setPaths(await compare());
+      setPaths(await compare(archive));
       setState("ready");
     } catch {
       setState("error");
@@ -158,13 +188,14 @@ export function DepthLab() {
       <h3 tabIndex={-1} ref={title}>
         Does the current change with depth?
       </h3>
-      <p>Off Accra · 8 May 2022, 09 UTC · Historical HYCOM currents</p>
+      <p>
+        Off Accra · {release} UTC · {archive.source}
+      </p>
       {!paths.length ? (
         <>
           <p>
-            The surface marker travels east. Release another marker at the same
-            spot, 30 metres below the surface. Both stay at their original
-            depth.
+            Release three markers at the same spot, at the surface and at 10 and
+            30 metres. Each stays at its original depth.
           </p>
           <fieldset disabled={state === "busy"}>
             <legend>
@@ -269,7 +300,7 @@ export function DepthLab() {
         <a download="03_depth.ipynb" href={notebook}>
           Download editable Python exercises
         </a>{" "}
-        · Save in the project folder and open with the project Python kernel.
+        · The notebook uses the local HYCOM archive and project Python kernel.
       </p>
     </div>
   );

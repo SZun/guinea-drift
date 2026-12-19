@@ -492,3 +492,7 @@ button:enabled:hover {
 .startup ~ * {
   visibility: hidden;
 }
+
+.inspector a {
+  color: var(--ice);
+}

@@ -1,3 +1,6 @@
+import { modelRoute } from "./models";
+import type { CurrentModel, Metadata } from "./types";
+
 // Pages hosts only static assets. Keep the HTTP adapter for the native server.
 export const isPages = import.meta.env.MODE === "pages";
 type RequestPayload = {
@@ -86,7 +89,9 @@ export async function requestData(route: string, init?: RequestInit) {
     return new Response(value, {
       headers: {
         "Content-Type":
-          route === "/netcdf" ? "application/x-netcdf" : "application/json",
+          route.split("?")[0] === "/netcdf"
+            ? "application/x-netcdf"
+            : "application/json",
       },
     });
   } catch (error) {
@@ -119,8 +124,26 @@ async function isolated(payload: RequestPayload) {
     engine.close();
   }
 }
-export async function executePython(code: string): Promise<string> {
-  return String(await isolated({ route: "python", body: code }));
+export async function executePython(
+  code: string,
+  model?: CurrentModel,
+): Promise<string> {
+  return String(
+    await isolated({ route: modelRoute("python", model), body: code }),
+  );
+}
+
+export async function loadRoms(file: File): Promise<Metadata> {
+  if (!isPages)
+    throw Error("Place converted currents in data/roms.nc and restart.");
+  if (file.size > 64 * 1024 * 1024)
+    throw Error("Select a smaller converted file (64 MiB maximum).");
+  await cacheReady;
+  const result = await (shared ??= createEngine()).call({
+    route: "load-roms",
+    history: file,
+  });
+  return JSON.parse(String(result));
 }
 export async function convertRoms(history: File, grid?: File): Promise<Blob> {
   return new Blob([await isolated({ route: "roms", history, grid })], {

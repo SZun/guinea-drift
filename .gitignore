@@ -12,4 +12,6 @@ data/hycom.json
 data/regional.json
 .pages-cache/
 !pages/data/regional.nc
+!pages/data/copernicus.nc
+!pages/data/rutgers.nc
 web/pages-dist/

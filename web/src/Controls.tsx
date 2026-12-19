@@ -1,4 +1,5 @@
-import type { Run, Metadata } from "./types";
+import { ModelPicker } from "./ModelPicker";
+import type { CurrentModel, Run, Metadata } from "./types";
 import { modes, ScenarioControls } from "./Experiments";
 import { MapPin, Play, SlidersHorizontal } from "lucide-react";
 
@@ -9,6 +10,9 @@ type Props = {
   edit: (changes: Partial<Run>) => void;
   submit: () => void;
   busy: boolean;
+  changeModel: (model: CurrentModel) => void;
+  hasRoms: boolean;
+  switching?: CurrentModel;
 };
 const utcField = (iso: string) =>
   iso ? new Date(iso).toISOString().slice(0, 16) : "";
@@ -19,6 +23,9 @@ export default function Controls({
   edit,
   submit,
   busy,
+  changeModel,
+  hasRoms,
+  switching,
 }: Props) {
   const mode = config.mode ?? "rescue";
   const [w, s, e, n] = meta.bounds;
@@ -92,13 +99,8 @@ export default function Controls({
               : "Surface drift"
             : modes[mode]}
         </h2>
-        <span>0{Object.keys(modes).indexOf(mode) + 1} / 04</span>
       </div>
-      <p>
-        {mode === "rescue"
-          ? "Passive markers · Gulf of Guinea"
-          : "Illustrative experiment"}
-      </p>
+      <ModelPicker {...{ meta, hasRoms, switching, changeModel }} />
       <h3>
         <MapPin />
         Release point

@@ -2,6 +2,7 @@ import io
 import json
 import sys
 from importlib.metadata import version
+from pathlib import Path
 
 import pytest
 import xarray as xr
@@ -16,7 +17,7 @@ def test_direct_calls_reproduce_http_wire_format():
     from drift import service
 
     ds = uniform(0.1)
-    client = TestClient(create_app(ds))
+    client = TestClient(create_app(ds, rutgers_path=Path("absent.nc")))
     config = run()
     metadata = service.metadata(ds)
     assert metadata["start"] == "2022-05-08T09:00:00+00:00"

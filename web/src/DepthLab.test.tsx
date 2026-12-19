@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { render, fireEvent, screen, cleanup } from "@testing-library/react";
 import { DepthLab } from "./DepthLab";
@@ -6,7 +7,10 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-function launch(broken = false) {
+function launch(
+  broken = false,
+  meta?: ComponentProps<typeof DepthLab>["meta"],
+) {
   const api = vi.fn(async (_url: string, { body }: { body: string }) => {
     const config = JSON.parse(body);
     if (broken && config.depth_m === 10)
@@ -19,16 +23,16 @@ function launch(broken = false) {
     return Response.json({ frames, config, sha256: "abc" });
   });
   vi.stubGlobal("fetch", api);
-  render(<DepthLab />);
+  const { rerender } = render(<DepthLab meta={meta} />);
   const button = screen.getByRole("button", { name: "Compare depths" });
   expect(button.hasAttribute("disabled")).toBe(true);
   fireEvent.click(screen.getByLabelText("West"));
   expect(api).not.toHaveBeenCalled();
   fireEvent.click(button);
-  return api;
+  return { api, rerender };
 }
 test("predict first, then compare fixed-depth trajectories at a shared hour", async () => {
-  const api = launch();
+  const { api } = launch();
   await screen.findByRole("img", { name: /three/i });
   const inputs = api.mock.calls.map(([url, { body }]) => {
     expect(url).toBe("/runs");
@@ -73,4 +77,74 @@ test("keep focus in the lesson as controls are replaced", async () => {
   reset.focus();
   fireEvent.click(reset);
   expect(document.activeElement === title).toBe(true);
+});
+
+const copernicus = {
+  current_model: "copernicus",
+  start: "2022-05-08T09:00:00Z",
+  source: "Copernicus GLORYS12V1",
+  sha256: "abc",
+} as const;
+
+test("the depth lesson follows the selected archive and clears tracks on a switch", async () => {
+  const { api, rerender } = launch(false, copernicus);
+  await screen.findByRole("slider");
+  expect(api.mock.calls.map(([url]) => url)).toEqual(
+    Array(3).fill("/runs?model=copernicus"),
+  );
+  expect(screen.getByText(/Off Accra.*Copernicus/)).toBeTruthy();
+  rerender(
+    <DepthLab
+      meta={{
+        ...copernicus,
+        current_model: "hycom",
+        source: "HYCOM",
+        sha256: "def",
+      }}
+    />,
+  );
+  expect(screen.queryByRole("img")).toBeNull();
+  expect(
+    screen
+      .getByRole("button", { name: "Compare depths" })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+});
+
+test("reject even three consistent tracks from the wrong archive", async () => {
+  launch(false, { ...copernicus, sha256: "another" });
+  await screen.findByRole("alert");
+  expect(screen.queryByRole("img")).toBeNull();
+});
+
+test("the fixed 2022 depth lesson stays on labeled HYCOM when a local ROMS file is active", async () => {
+  const { api } = launch(false, {
+    current_model: "roms",
+    start: "2019-01-01T00:00:00Z",
+    source: "ROMS",
+    sha256: "local",
+  });
+  await screen.findByRole("slider");
+  expect(api.mock.calls.map(([url]) => url)).toEqual(Array(3).fill("/runs"));
+  expect(screen.getByText(/Off Accra.*HYCOM/)).toBeTruthy();
+});
+
+test("Rutgers depth tracks use the June 2024 start on all three requests", async () => {
+  const { api } = launch(false, {
+    current_model: "rutgers",
+    source: "Rutgers ROMS · COESSING 004",
+    start: "2024-06-15T00:00:00+00:00",
+    sha256: "abc",
+  });
+  await screen.findByRole("slider");
+  expect(
+    screen.getByText(/Off Accra.*15 Jun 2024.*00:00 UTC.*Rutgers ROMS/),
+  ).toBeTruthy();
+  expect(api).toHaveBeenCalledTimes(3);
+  for (const [url, { body }] of api.mock.calls) {
+    expect(url).toBe("/runs?model=rutgers");
+    expect(Date.parse(JSON.parse(body).start)).toBe(
+      Date.parse("2024-06-15T00:00:00Z"),
+    );
+  }
 });

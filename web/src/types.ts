@@ -1,3 +1,4 @@
+export type CurrentModel = "hycom" | "copernicus" | "rutgers" | "roms";
 export type Mode = "rescue" | "debris" | "larvae" | "ensemble";
 export interface Run {
   mode?: Mode;
@@ -33,6 +34,10 @@ export interface Run {
 }
 
 export interface Metadata {
+  current_model?: CurrentModel;
+  attribution?: string;
+  roms_available?: boolean;
+  rutgers_available?: boolean;
   engine: string;
   grid_step_deg: [number, number];
   depths_m: number[];
@@ -74,6 +79,9 @@ export interface Frame {
 }
 
 export interface Result {
+  current_model?: CurrentModel;
+  attribution?: string;
+  source?: string;
   source_ids?: number[];
   released_hour?: number[];
   member_ids?: number[];

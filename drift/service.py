@@ -28,11 +28,20 @@ def instant(t):
     return datetime.fromtimestamp(int(t.astype("datetime64[s]").astype(int)), UTC)
 
 
+def provenance(ds):
+    return {
+        "attribution": ds.attrs.get("attribution", ""),
+        "current_model": ds.attrs.get("current_model", "hycom"),
+        "source": ds.attrs.get("current_source", SOURCE),
+        "sha256": ds.attrs.get("sha256", ""),
+    }
+
+
 def metadata(ds) -> dict:
     start, end = map(instant, ds.time.values[[0, -1]])
     defaults = Run(
-        lon=-0.2,
-        lat=5.16,
+        lon=ds.attrs.get("release_lon", -0.2),
+        lat=ds.attrs.get("release_lat", 5.16),
         start=start,
         hours=min(24, int((end - start).total_seconds() / 3600)),
         count=2000,
@@ -50,14 +59,13 @@ def metadata(ds) -> dict:
             float(ds.lat.max()),
         ],
         "defaults": defaults.model_dump(mode="json"),
-        "sha256": ds.attrs.get("sha256", ""),
         "depths_m": ds.depth.values.tolist(),
         "grid_step_deg": [
             round(float(np.median(np.diff(axis.values))), 4)
             for axis in (ds.lon, ds.lat)
         ],
         "engine": engine(),
-        "source": SOURCE,
+        **provenance(ds),
     }
 
 
@@ -116,12 +124,11 @@ def compute(ds, c: Run) -> dict:
         "config": c.model_dump(mode="json"),
         "frames": frames,
         "rejected": t.rejected,
-        "sha256": ds.attrs.get("sha256", ""),
         "engine": engine(),
         "scheme": c.method.upper()
         + " + horizontal random walk"
         + (" + vertical mixing" if c.kz_m2_s else ""),
-        "source": SOURCE,
+        **provenance(ds),
         "particle_ids": list(range(c.count)),
         "reference_depth_m": c.depth_m,
         "crs": "EPSG:4326",

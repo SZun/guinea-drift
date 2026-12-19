@@ -23,6 +23,8 @@ def netcdf(payload: dict) -> bytes:
         "engine",
         "model",
         "source",
+        "current_model",
+        "attribution",
         "scheme",
         "crs",
         "weight_per_particle",

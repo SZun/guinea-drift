@@ -72,14 +72,22 @@ def stage():
     files += [
         "scripts/roms.py",
         "data/land.geojson",
+        "data/copernicus.nc",
+        "data/copernicus.json",
         "data/regional.nc",
         "data/regional.json",
         "pages/bridge.py",
+        "data/rutgers.nc",
+        "data/rutgers.json",
     ]
     for file in files:
         path = RUNTIME / file
         path.parent.mkdir(parents=True, exist_ok=True)
-        source = ROOT / "pages" if file.startswith("data/regional.") else ROOT
+        source = (
+            ROOT / "pages"
+            if file.startswith(("data/regional.", "data/copernicus.", "data/rutgers."))
+            else ROOT
+        )
         shutil.copyfile(source / file, path)
         if file.startswith("data/"):
             digests[file] = hashlib.sha256(path.read_bytes()).hexdigest()

@@ -4,11 +4,15 @@
 
 ## Start with a question
 
+Use **Experiment setup → Current model** to switch among **HYCOM**, **Copernicus** and **ROMS**. HYCOM and Copernicus cover 8–9 May 2022. The Rutgers ROMS replay covers 15–16 June 2024 on a smaller grid near Accra. See [current models and credits](current-models.md) for the time sampling and provenance.
+
 Choose **Research**, select a 10 m release, set the duration to six hours and run the model. Change horizontal diffusivity and repeat with the first run pinned. The timeline lets you compare the two clouds at the same elapsed hour.
 
-**Python → Compare depths** exposes the model loop. The editor highlights Python syntax. [Compare 24 hours with 12 hours](../README.md#run-the-python-shown-in-the-tour) using **Run Python**. Each exercise keeps its edits while you switch between them. **Measure diffusion** compares the cloud radius with the still-water prediction. Code executes in a fresh worker with NumPy, the release class, the experiment function and the historical dataset available as `np`, `Run`, `experiment` and `ds`. Each execution starts over and has a two-minute limit. Run only code you trust. The worker can access browser APIs. Keep a copy of edits before reloading.
+**Python → Compare depths** exposes the model loop. The Python exercises and Field lab depth lesson use the selected historical model. Select HYCOM to reproduce the tour. The editor highlights Python syntax. [Compare 24 hours with 12 hours](../README.md#run-the-python-shown-in-the-tour) using **Run Python**. Each exercise keeps its edits while you switch between them. **Measure diffusion** compares the cloud radius with the still-water prediction. Code executes in a fresh worker with NumPy, the release class, the experiment function and the historical dataset available as `np`, `Run`, `experiment` and `ds`. Each execution starts over and has a two-minute limit. Run only code you trust. The worker can access browser APIs. Keep a copy of edits before reloading.
 
-**Python → ROMS** converts a small trusted history file and an optional grid to fixed-depth NetCDF in browser memory. Download the result for the [Python simulation workflow](roms.md). The chart uses the bundled historical HYCOM field. The converter has been tested on a synthetic fixture. A representative file from a particular regional ROMS configuration still needs validation.
+**Python → ROMS** converts a small trusted history file and an optional grid to fixed-depth NetCDF in browser memory. Select **Convert currents** and then **Use on map**, or use **Open converted currents.nc** to load a previous conversion. The replay needs at least one hour of currents inside the map area. Download `currents.nc` to keep it for later or use it in the [Python simulation workflow](roms.md).
+
+**Imported ROMS** appears separately from Rutgers ROMS. Switching into or out of an imported file resets the experiment and clears the pinned run. While an imported file drives the map, the Python exercises and depth lesson use HYCOM because the file may lack the full day off Accra. **Real drifter** always shows the saved HYCOM comparison for 21–22 May 2022.
 
 ## What runs where
 
@@ -18,7 +22,7 @@ On the first visit, the browser downloads about 45 MB. A service worker stores t
 
 The native installation uses OpenDrift. The browser uses [portable kernels](../drift/portable.py) for WGS84 position updates and horizontal and vertical random walks. Both paths share the interpolation, release scheduling, integration stages, shoreline handling, experiment rules, statistics, validation and export code. The two engines have distinct identifiers. Import a saved run with the matching engine and dataset. To compare across engines, enter the same parameters and seed explicitly.
 
-The [regional manifest](../pages/data/regional.json) identifies the public HYCOM subset and its checksum. The deployment uses a frozen copy so that class exercises remain reproducible when the archive is unavailable. The build checks runtime files against [pinned hashes](../pages/runtime.json) and each wheel against the Pyodide package index. All packages are served from the project site.
+The standard build includes three derived NetCDF fields and their [HYCOM](../pages/data/regional.json), [Copernicus](../pages/data/copernicus.json) and [Rutgers](../pages/data/rutgers.json) manifests. Each manifest identifies its source and checksum. Replays work without contacting the upstream archives. The build checks runtime files against [pinned hashes](../pages/runtime.json) and each wheel against the Pyodide package index. All packages are served from the project site.
 
 ## Reproduce the static build
 
@@ -40,7 +44,7 @@ Open [the local static preview](http://127.0.0.1:8321/guinea-drift/). In another
 
 ## Browser comparison for the initial release
 
-At [release 129cd39](https://github.com/SZun/guinea-drift/commit/129cd39), a Chrome worker and the native reference model ran the same bundled field for 24 hours. For each case, start with the service defaults, set the count to 117 and the seed to 9273, and apply the following overrides. The table uses configuration field names so the settings can be reproduced in Python.
+At [release 129cd39](https://github.com/SZun/guinea-drift/commit/129cd39), a Chrome worker and the native reference model ran the same bundled HYCOM field for 24 hours. For each case, start with the service defaults, set the count to 117 and the seed to 9273, and apply the following overrides. The table uses configuration field names so the settings can be reproduced in Python.
 
 | Mode | Overrides |
 | --- | --- |

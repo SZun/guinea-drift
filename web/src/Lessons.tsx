@@ -42,7 +42,7 @@ const lessons: Lesson[] = [
     {},
     "Where will the marker be after a full cycle?",
     "Move the slider to 3, 6 and 12 hours. Compare signed displacement with total distance traveled.",
-    "Motion reverses with current direction. Net displacement returns to zero after one period. This idealized calculation stays separate from HYCOM.",
+    "Motion reverses with current direction. Net displacement returns to zero after one period. This idealized calculation is independent of the selected current model.",
   ],
   [
     "Time step and error",

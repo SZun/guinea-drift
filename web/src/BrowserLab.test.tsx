@@ -1,5 +1,12 @@
+import type { ComponentProps } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { render, fireEvent, screen, cleanup } from "@testing-library/react";
+import {
+  render,
+  fireEvent,
+  screen,
+  cleanup,
+  waitFor,
+} from "@testing-library/react";
 import { BrowserLab } from "./BrowserLab";
 import { executePython, convertRoms } from "./browserEngine";
 
@@ -15,15 +22,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetAllMocks();
 });
-function openLab() {
+function openLab(props: ComponentProps<typeof BrowserLab> = {}) {
   Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
     configurable: true,
     value: function (this: HTMLDialogElement) {
       this.open = true;
     },
   });
-  render(<BrowserLab />);
+  const { rerender } = render(<BrowserLab {...props} />);
   fireEvent.click(screen.getByRole("button", { name: "Python & ROMS" }));
+  return rerender;
 }
 test("a student can edit, run, switch lessons and recover the original depth loop", async () => {
   openLab();
@@ -37,7 +45,7 @@ test("a student can edit, run, switch lessons and recover the original depth loo
   vi.mocked(executePython).mockResolvedValue("12");
   fireEvent.click(screen.getByText("Run Python"));
   expect(await screen.findByText("12")).toBeTruthy();
-  expect(executePython).toHaveBeenCalledWith("print(12)");
+  expect(executePython).toHaveBeenCalledWith("print(12)", "hycom");
   const lesson = screen.getByLabelText("Exercise");
   fireEvent.change(lesson, { target: { value: "spread" } });
   expect(screen.queryByText("12")).toBeNull();
@@ -61,7 +69,11 @@ test("on a Python error keep edits available for correction", async () => {
   expect(screen.getByText("Run Python").hasAttribute("disabled")).toBe(false);
 });
 test("ROMS conversion uses selected files, retries failed reads and offers a downloadable NetCDF file", async () => {
-  openLab();
+  const onRoms = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("Outside Gulf of Guinea"))
+    .mockResolvedValue(undefined);
+  openLab({ onRoms });
   fireEvent.click(screen.getByRole("button", { name: "ROMS" }));
   const convert = screen.getByRole("button", { name: "Convert currents" });
   expect(convert.hasAttribute("disabled")).toBe(true);
@@ -94,6 +106,20 @@ test("ROMS conversion uses selected files, retries failed reads and offers a dow
   expect(link.getAttribute("href")).toBe("blob:converted");
   expect(link.getAttribute("download")).toBe("currents.nc");
   expect(convertRoms).toHaveBeenCalledWith(file, grid);
+  const use = screen.getByRole("button", { name: "Use on map" });
+  fireEvent.click(use);
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Outside Gulf of Guinea",
+  );
+  expect(onRoms.mock.calls[0][0]).toMatchObject({
+    name: "currents.nc",
+    size: blob.size,
+  });
+  expect(screen.getByRole("link")).toBe(link);
+  const close = vi.fn();
+  screen.getByRole<HTMLDialogElement>("dialog").close = close;
+  fireEvent.click(use);
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
   fireEvent.change(screen.getByLabelText("History file"), {
     target: { files: [] },
   });
@@ -117,4 +143,87 @@ test("Python syntax follows edits and preserves quotes, whitespace and markup as
   expect(new Set(colors).size).toBe(4);
   fireEvent.change(editor, { target: { value: "print(" } });
   expect(highlighted?.textContent).toBe("print(");
+});
+
+test("exercises preserve edits but never display results for another current model", async () => {
+  const rerender = openLab({
+    meta: {
+      current_model: "copernicus",
+      start: "2022-05-08T09:00:00+00:00",
+      source: "Copernicus GLORYS12V1",
+      sha256: "abc",
+    },
+  });
+  const editor = screen.getByRole<HTMLTextAreaElement>("textbox");
+  fireEvent.change(editor, { target: { value: "print(ds)" } });
+  vi.mocked(executePython)
+    .mockResolvedValueOnce("Copernicus output")
+    .mockResolvedValueOnce("HYCOM output");
+  fireEvent.click(screen.getByText("Run Python"));
+  await screen.findByText("Copernicus output");
+  expect(executePython).toHaveBeenCalledWith("print(ds)", "copernicus");
+  rerender(
+    <BrowserLab
+      meta={{
+        current_model: "roms",
+        source: "Local ROMS",
+        sha256: "def",
+        start: "2019-01-01T00:00:00Z",
+      }}
+    />,
+  );
+  expect(screen.queryByText("Copernicus output")).toBeNull();
+  expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe(
+    "print(ds)",
+  );
+  expect(screen.getByText(/HYCOM/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Run Python"));
+  await screen.findByText("HYCOM output");
+  expect(executePython).toHaveBeenLastCalledWith("print(ds)", "hycom");
+});
+
+test("open previously converted ROMS currents without a second conversion", async () => {
+  const onRoms = vi.fn().mockResolvedValue(undefined);
+  openLab({ onRoms });
+  fireEvent.click(screen.getByRole("button", { name: "ROMS" }));
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog");
+  dialog.close = vi.fn();
+  const file = new File(["test"], "currents.nc");
+  fireEvent.change(screen.getByLabelText("Open converted currents.nc"), {
+    target: { files: [file] },
+  });
+  await waitFor(() => expect(dialog.close).toHaveBeenCalledOnce());
+  expect(onRoms).toHaveBeenCalledWith(file);
+  expect(convertRoms).not.toHaveBeenCalled();
+});
+
+test("Rutgers exercises use their own release date and keep separate edits", async () => {
+  const rutgers = {
+    current_model: "rutgers",
+    source: "Rutgers ROMS · COESSING 004",
+    start: "2024-06-15T00:00:00+00:00",
+    sha256: "rutgers",
+  } as const;
+  const rerender = openLab();
+  const editor = screen.getByRole<HTMLTextAreaElement>("textbox");
+  fireEvent.change(editor, { target: { value: "# May 2022 edit" } });
+  rerender(<BrowserLab meta={rutgers} />);
+  expect(screen.getByText(rutgers.source)).toBeTruthy();
+  const template = editor.value;
+  expect(template).toContain('start="2024-06-15T00:00:00Z"');
+  vi.mocked(executePython).mockResolvedValue("June output");
+  fireEvent.click(screen.getByText("Run Python"));
+  await screen.findByText("June output");
+  expect(executePython).toHaveBeenCalledWith(template, "rutgers");
+  fireEvent.change(editor, { target: { value: "# June 2024 edit" } });
+  rerender(<BrowserLab />);
+  expect(editor.value).toBe("# May 2022 edit");
+  rerender(<BrowserLab meta={rutgers} />);
+  expect(editor.value).toBe("# June 2024 edit");
+  fireEvent.click(screen.getByText("Reset code"));
+  expect(editor.value).toBe(template);
+  fireEvent.change(screen.getByLabelText("Exercise"), {
+    target: { value: "spread" },
+  });
+  expect(editor.value).toContain('start="2024-06-15T00:00:00Z"');
 });

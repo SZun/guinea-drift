@@ -31,6 +31,7 @@ const meta = {
   start,
   end: "2022-05-10T09:00:00Z",
   source: "HYCOM",
+  rutgers_available: true,
   bounds: [-3, 3, 2, 6],
   sha256: "abcdef",
 };
@@ -152,8 +153,8 @@ test("keyboard stepping, presentation and research share the current hour", asyn
 test("surface release removes mixing while preserving context and measurements", async () => {
   const api = mount();
   await screen.findByText(/10:00 UTC/);
-  expect(screen.getByText(/HYCOM/)).toBeTruthy();
-  expect(screen.getByText(/educational/i)).toBeTruthy();
+  expect(screen.getByRole("contentinfo").textContent).toContain("HYCOM");
+  expect(screen.getByText(/Educational use only/i)).toBeTruthy();
   expect(screen.getByText(/RMS/)).toBeTruthy();
   click("Research");
   change("Depth (m)", "10");
@@ -388,4 +389,114 @@ test("depth shortcuts invalidate the old run, synchronize Research, and reset mi
   });
   change("Experiment", "debris");
   expect(screen.queryByRole("button", { name: "30 m" })).toBeNull();
+});
+
+const copernicus = {
+  ...meta,
+  source: "Copernicus GLORYS12V1 · daily means",
+  current_model: "copernicus",
+  sha256: "cdef12",
+};
+test("changes the actual run source, preserving settings and the labeled pin", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  click("Pin run");
+  change("Seed", "1234");
+  api.mockResolvedValueOnce(Response.json(copernicus)).mockResolvedValueOnce(
+    Response.json({
+      ...(await response({ ...defaults, seed: 1234 }).json()),
+      sha256: copernicus.sha256,
+      source: copernicus.source,
+      current_model: "copernicus",
+    }),
+  );
+  click("Copernicus");
+  await screen.findByText(/10:00 UTC/);
+  expect(api.mock.calls[2][0]).toBe("/metadata?model=copernicus");
+  expect(api.mock.calls[3][0]).toBe("/runs?model=copernicus");
+  expect(JSON.parse(api.mock.calls[3][1].body)).toEqual({
+    ...defaults,
+    seed: 1234,
+  });
+  expect(screen.getByRole("contentinfo").textContent).toContain("GLORYS12V1");
+  expect(document.querySelector(".compare")?.textContent).toContain("HYCOM");
+  api
+    .mockResolvedValueOnce(Response.json(meta))
+    .mockResolvedValueOnce(response());
+  click("HYCOM");
+  await vi.waitFor(() => expect(api.mock.calls[5]?.[0]).toBe("/runs"));
+  expect(screen.getByRole("contentinfo").textContent).toContain("HYCOM");
+});
+
+test("unavailable or mislabeled sources never replace a working replay", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  api.mockResolvedValueOnce(Response.json(meta));
+  click("Copernicus");
+  expect((await screen.findByRole("alert")).textContent).toMatch(/source/i);
+  expect(screen.getByRole("contentinfo").textContent).toContain("HYCOM");
+  expect(screen.getByLabelText("Elapsed hours")).toBeTruthy();
+  expect(api).toHaveBeenCalledTimes(3);
+});
+
+test("the three-part picker selects Rutgers, moves dates and credits Wilkin", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  const group = screen.getByRole("group", { name: "Current model" });
+  expect(
+    [...group.querySelectorAll("button")].map((b) => b.textContent),
+  ).toEqual(["HYCOM", "Copernicus", "ROMS"]);
+  const settings = { ...defaults, start: "2024-06-15T00:00:00Z" };
+  const next = {
+    ...meta,
+    current_model: "rutgers",
+    source: "Rutgers ROMS · COESSING 004",
+    sha256: "roms-digest",
+    defaults: settings,
+    start: settings.start,
+    end: "2024-06-16T00:00:00Z",
+  };
+  api.mockResolvedValueOnce(Response.json(next)).mockResolvedValueOnce(
+    Response.json({
+      config: settings,
+      frames: [{ ...frame, time: settings.start }],
+      current_model: "rutgers",
+      sha256: next.sha256,
+      rejected: 0,
+    }),
+  );
+  click("ROMS");
+  await screen.findByText(/00:00 UTC/);
+  expect(
+    screen.getByRole("button", { name: "ROMS" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  expect(api.mock.calls[2][0]).toBe("/metadata?model=rutgers");
+  expect(api.mock.calls[3][0]).toBe("/runs?model=rutgers");
+  expect(Date.parse(JSON.parse(api.mock.calls[3][1].body).start)).toBe(
+    Date.parse(settings.start),
+  );
+  expect(screen.getByRole("contentinfo").textContent).toContain("Rutgers ROMS");
+  expect(screen.getByText(/Jun 2024 · John Wilkin/)).toBeTruthy();
+});
+
+test("a release outside Rutgers coverage does not silently move or run", async () => {
+  const api = mount();
+  await screen.findByText(/10:00 UTC/);
+  click("Choose location");
+  api.mockResolvedValueOnce(
+    Response.json({
+      ...meta,
+      current_model: "rutgers",
+      bounds: [-1.5, 4.375, 1.5, 5.83],
+    }),
+  );
+  click("ROMS");
+  expect((await screen.findByRole("alert")).textContent).toContain("outside");
+  expect(api).toHaveBeenCalledTimes(3);
+  expect(
+    screen.getByRole("button", { name: "HYCOM" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  expect(
+    (screen.getByLabelText("Latitude (°)") as HTMLInputElement).value,
+  ).toBe("4");
 });

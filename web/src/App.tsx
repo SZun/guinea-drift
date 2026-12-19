@@ -1,8 +1,9 @@
-import { requestData, isPages } from "./browserEngine";
+import { modelRoute } from "./models";
+import { requestData, isPages, loadRoms } from "./browserEngine";
 import { BrowserLab } from "./BrowserLab";
 import { FieldLab } from "./FieldLab";
 import { useEffect, useState, useRef } from "react";
-import type { Metadata, Run, Result } from "./types";
+import type { CurrentModel, Metadata, Run, Result } from "./types";
 import {
   Waves,
   Maximize,
@@ -52,6 +53,8 @@ export default function App() {
   const [config, setConfig] = useState<Run>();
   const [pinned, pin] = useState<Result>();
   const [result, setResult] = useState<Result>();
+  const [switching, setSwitching] = useState<CurrentModel>();
+  const [hasRoms, setHasRoms] = useState(false);
   const [starting, setStarting] = useState(isPages);
   const [previewTime, setPreviewTime] = useState<string>();
   const [index, setIndex] = useState(0);
@@ -60,6 +63,7 @@ export default function App() {
   const pending = useRef<AbortController | null>(null);
   function edit(changes: Partial<Run>) {
     pending.current?.abort();
+    setSwitching(undefined);
     setConfig({
       ...config!,
       ...changes,
@@ -76,21 +80,34 @@ export default function App() {
     setError("");
     setBusy(false);
   }
-  async function run(settings: Run) {
+  async function run(settings: Run, dataset = meta!) {
+    pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
     const { signal } = controller;
     setError("");
     setBusy(true);
     try {
-      const data = await request<Result>("/runs", {
-        signal,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
-      });
+      const data = await request<Result>(
+        modelRoute("/runs", dataset.current_model),
+        {
+          signal,
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(settings),
+        },
+      );
       if (signal.aborted) return;
-      setResult(data);
+      if (
+        (data.sha256 && data.sha256 !== dataset.sha256) ||
+        (dataset.current_model &&
+          (data.current_model !== dataset.current_model ||
+            data.sha256 !== dataset.sha256))
+      )
+        throw Error(
+          "Run and current source do not match. Reload and try again.",
+        );
+      setResult({ ...data, source: dataset.source });
       setIndex(data.frames.length - 1);
     } catch (err) {
       if (!signal.aborted) {
@@ -102,12 +119,71 @@ export default function App() {
       if (!signal.aborted) setBusy(false);
     }
   }
+  async function changeModel(model: CurrentModel, file?: File) {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+    setBusy(false);
+    setSwitching(model);
+    setError("");
+    try {
+      const next = file
+        ? await loadRoms(file)
+        : await request<Metadata>(modelRoute("/metadata", model), { signal });
+      if (signal.aborted) return;
+      if ((next.current_model ?? "hycom") !== model || !next.sha256)
+        throw Error(
+          "Current source did not match the selection. Reload and try again.",
+        );
+      if (model === "roms") setHasRoms(true);
+      const local = model === "roms" || meta?.current_model === "roms";
+      const nextRun = local ? next.defaults : { ...config! };
+      const [west, south, east, north] = next.bounds;
+      const outside = (lon: number, lat: number) =>
+        lon < west || lon > east || lat < south || lat > north;
+      if (
+        !local &&
+        (outside(nextRun.lon, nextRun.lat) ||
+          (nextRun.second_lon != null &&
+            nextRun.second_lat != null &&
+            outside(nextRun.second_lon, nextRun.second_lat)))
+      ) {
+        throw Error(
+          `Release outside ${next.source} coverage. Move the release closer to Accra (${next.defaults.lat}° N, ${Math.abs(next.defaults.lon)}° W) and try again.`,
+        );
+      }
+      if (!local && meta!.start !== next.start) {
+        // Rutgers covers a later day. Carry elapsed time and the experiment over.
+        const offset = Date.parse(config!.start) - Date.parse(meta!.start);
+        nextRun.start =
+          offset > 0
+            ? new Date(Date.parse(next.start) + offset).toISOString()
+            : next.defaults.start;
+      }
+      if (local) pin(undefined);
+      setPresent(false);
+      setConfig(nextRun);
+      setMeta(next);
+      setPreviewTime(undefined);
+      setResult(undefined);
+      setIndex(0);
+      setSwitching(undefined);
+      void run(nextRun, next);
+    } catch (err) {
+      if (signal.aborted) return;
+      setSwitching(undefined);
+      if (file) throw err;
+      setError((err as Error).message);
+    }
+  }
   useEffect(() => {
     request<Metadata>("/metadata")
       .then((metadata) => {
         setMeta(metadata);
         setConfig(metadata.defaults);
-        return run(metadata.defaults);
+        setHasRoms(!!metadata.roms_available);
+        return run(metadata.defaults, metadata);
       })
       .catch((err) =>
         setError(
@@ -176,8 +252,13 @@ export default function App() {
               ? "Depth lab"
               : "Search and rescue · Passive surface markers"}
         </span>
-        <FieldLab predict={predict} />
-        {isPages && <BrowserLab />}
+        <FieldLab predict={predict} meta={meta} />
+        {isPages && (
+          <BrowserLab
+            meta={meta}
+            onRoms={(file) => changeModel("roms", file)}
+          />
+        )}
         <button onClick={() => showLesson(true)}>Lessons</button>
         {lesson && (
           <Lessons
@@ -214,7 +295,10 @@ export default function App() {
               config={config}
               edit={edit}
               submit={() => run(config)}
-              busy={busy}
+              busy={busy || !!switching}
+              hasRoms={hasRoms}
+              switching={switching}
+              changeModel={changeModel}
             />
             <button className="predict" onClick={() => predict.current?.()}>
               <BookOpen /> Try a prediction <ChevronRight />
@@ -225,12 +309,19 @@ export default function App() {
         <div className="viewer">
           <div className="ocean">
             <Map
+              key={
+                meta.current_model === "roms" ||
+                meta.current_model === "rutgers"
+                  ? meta.sha256
+                  : "regional"
+              }
               onReady={starting && frame ? () => setStarting(false) : undefined}
               field={{
                 time: fieldTime,
                 depth: config.depth_m,
                 factor: config.current_factor ?? 1,
                 digest: meta.sha256,
+                model: meta.current_model,
               }}
               comparison={
                 pinned && result && pinned !== result
@@ -295,7 +386,8 @@ export default function App() {
       </main>
       <footer>
         <span title={meta.sha256}>
-          Historical {meta.source}
+          {meta.current_model !== "roms" && "Historical "}
+          {meta.source}
           {config.current_factor !== undefined &&
             config.current_factor !== 1 && (
               <strong> · Current ×{config.current_factor}</strong>

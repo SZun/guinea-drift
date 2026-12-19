@@ -1,3 +1,4 @@
+import { modelRoute } from "./models";
 import { requestData, engineLabel } from "./browserEngine";
 import { toCanvas } from "html-to-image";
 import "./exchange.css";
@@ -12,6 +13,8 @@ export function saveRun(result: Result, meta: Metadata) {
       sha256: result.sha256 ?? meta.sha256,
       engine: result.engine ?? meta.engine,
       source: meta.source,
+      current_model: meta.current_model,
+      attribution: meta.attribution,
       config: result.config,
     },
     null,
@@ -24,7 +27,9 @@ export function replay(text: string, meta: Metadata): Run {
   if (saved?.schema !== schema)
     throw new Error("Select a Guinea Drift run JSON file.");
   if (!meta.sha256 || saved.sha256 !== meta.sha256)
-    throw new Error("This run needs a different historical cache.");
+    throw new Error(
+      "This run needs a different historical cache. Select the matching current model first.",
+    );
   if (saved.engine !== meta.engine)
     throw new Error("This run needs a matching simulation engine.");
   const c = saved.config;
@@ -121,6 +126,8 @@ export function trajectories(data: Tracks) {
     "depth_m",
     "status",
     ...Object.keys(identity(data, 0)),
+    "current_model",
+    "source_sha256",
   ];
   const ids = data.frames[0].lon.map((_, i) =>
     Object.values(identity(data, i)),
@@ -139,6 +146,8 @@ export function trajectories(data: Tracks) {
           ...coordinates,
           frame.status[i],
           ...ids[i],
+          data.current_model,
+          data.sha256,
         ].join(","),
       );
     });
@@ -167,7 +176,13 @@ export function paths(data: Tracks) {
       },
     };
   });
-  return JSON.stringify({ type: "FeatureCollection", features });
+  return JSON.stringify({
+    type: "FeatureCollection",
+    source: data.source,
+    attribution: data.attribution,
+    sha256: data.sha256,
+    features,
+  });
 }
 
 function report(data: Result, meta: Metadata, index: number) {
@@ -176,6 +191,7 @@ function report(data: Result, meta: Metadata, index: number) {
     "Guinea Drift | Historical transport",
     "Educational simulation only. Never use for rescue decisions.",
     meta.source + " · " + engineLabel(meta.engine),
+    ...(meta.attribution ? [meta.attribution] : []),
     "Cache SHA-256 " + meta.sha256,
     "Start " + data.config.start + " · End " + data.frames.at(-1)!.time,
     "Selected hour +" + index + " · " + frame.time,
@@ -199,8 +215,8 @@ function download(blob: Blob, extension: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-async function netcdf(config: Run) {
-  const res = await requestData("/netcdf", {
+async function netcdf(config: Run, meta: Metadata) {
+  const res = await requestData(modelRoute("/netcdf", meta.current_model), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(config),
@@ -366,7 +382,7 @@ export default function Exchange({ meta, restore, result, index }: Props) {
           download(await screenshot(result, meta, index), "png");
           break;
         case "NetCDF":
-          download(await netcdf(result.config), "nc");
+          download(await netcdf(result.config, meta), "nc");
           break;
       }
     } catch (err) {

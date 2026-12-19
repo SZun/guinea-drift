@@ -1,0 +1,23 @@
+{
+  "sha256": "09399de70097706da3a09f03aeebe1d0e9de91a41b2d95b9075e01ab29b6c14f",
+  "source": "https://s3.waw3-1.cloudferro.com/mdl-arco-time-025/arco/GLOBAL_MULTIYEAR_PHY_001_030/cmems_mod_glo_phy_my_0.083deg_P1D-m_202311/timeChunked.zarr",
+  "catalogue": "https://stac.marine.copernicus.eu/metadata/GLOBAL_MULTIYEAR_PHY_001_030/cmems_mod_glo_phy_my_0.083deg_P1D-m_202311/dataset.stac.json",
+  "product": "GLOBAL_MULTIYEAR_PHY_001_030",
+  "dataset": "cmems_mod_glo_phy_my_0.083deg_P1D-m_202311",
+  "query": [
+    "uo, vo; daily means 2022-05-07 through 2022-05-09",
+    "elevation indices 34, 35, 41, 42, 49; latitude 3.58 to 6.84; longitude -3.09 to 10"
+  ],
+  "prepared": "2026-12-19T02:54:41.074556+00:00",
+  "start": "2022-05-08T09:00:00.000000000",
+  "end": "2022-05-09T09:00:00.000000000",
+  "time_basis": "ARCO 00 UTC marks the start of each daily mean. Use noon UTC as its center.",
+  "time_reference": "https://help.marine.copernicus.eu/en/articles/8630590-copernicus-marine-toolbox-faq",
+  "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00021",
+  "terms_source": "https://marine.copernicus.eu/user-corner/service-commitments-and-licence",
+  "processing": "Mask -32767 before CF scaling to m/s. Represent 0 m with the 0.494025 m layer. Interpolate linearly to 10 and 30 m and between daily centers, preserving missing support. Keep the native 1/12 degree grid, both replay endpoints and the intervening noon. These are interpolated daily means, not subdaily model output.",
+  "versions": {
+    "xarray": "2026.12.0",
+    "scipy": "1.18.1"
+  }
+}

@@ -294,3 +294,36 @@ it("breaks streaks that cross from supported water into a masked cell", () => {
     spy.mockRestore();
   }
 });
+
+it("fetches the selected model's currents even when depth stays unchanged", async () => {
+  const request = vi.fn(async (url: string) =>
+    Response.json({
+      ...grid,
+      sha256: url.includes("copernicus") ? "456" : "123",
+    }),
+  );
+  vi.stubGlobal("fetch", request);
+  try {
+    const hook = renderHook(
+      (other: boolean) =>
+        useCurrentGrid({
+          depth: 0,
+          factor: 1,
+          digest: other ? "456" : "123",
+          model: other ? "copernicus" : "hycom",
+        }),
+      { initialProps: false },
+    );
+    await waitFor(() => expect(hook.result.current.grid?.sha256).toBe("123"));
+    hook.rerender(true);
+    expect(hook.result.current.grid).toBeUndefined();
+    await waitFor(() => expect(hook.result.current.grid?.sha256).toBe("456"));
+    expect(request).toHaveBeenLastCalledWith(
+      "/metadata/current?depth_m=0&model=copernicus",
+      expect.anything(),
+    );
+  } finally {
+    cleanup();
+    vi.unstubAllGlobals();
+  }
+});

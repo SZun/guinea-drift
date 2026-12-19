@@ -1,10 +1,15 @@
 """Convert a regional ROMS Vtransform 1 or 2 history slice to fixed-depth currents."""
 
+import hashlib
+import re
+from pathlib import Path
+
 import numpy as np
 import xarray as xr
 from scipy.spatial import Delaunay
 
 from .forcing import AXES
+from .land import is_land
 
 DEPTHS = [0.0, 10.0, 30.0]
 
@@ -206,3 +211,96 @@ def _wet_faces(ds, wet, name, axis):
     if mask in ds:
         valid &= ds[mask].values == 1
     return np.where(valid, ds[name].values[::-1], np.nan)
+
+
+def load_replay(path: Path) -> xr.Dataset:
+    """Load a converted ROMS subset for the chart, never a raw history or grid."""
+    with xr.open_dataset(path) as raw:
+        source = str(raw.attrs.get("source", ""))
+        history_sha = str(raw.attrs.get("history_sha256", ""))
+        if not re.fullmatch(
+            r"ROMS Vtransform=[12](?:\.0)?", source
+        ) or not re.fullmatch(r"[a-f0-9]{64}", history_sha):
+            raise ValueError("Select currents.nc from the Guinea Drift ROMS converter")
+        for name in ("u", "v"):
+            if (
+                name not in raw
+                or raw[name].dims != AXES
+                or raw[name].dtype.kind != "f"
+                or raw[name].attrs.get("units") != "m/s"
+            ):
+                raise ValueError(
+                    f"Expected ROMS {name} on time, depth, lat, lon in m/s"
+                )
+        for axis, units in (
+            ("depth", "m"),
+            ("lon", "degrees_east"),
+            ("lat", "degrees_north"),
+        ):
+            if (
+                axis not in raw.coords
+                or raw[axis].dims != (axis,)
+                or raw[axis].attrs.get("units") != units
+                or raw[axis].dtype.kind not in "fiu"
+                or not np.isfinite(raw[axis].values).all()
+                or not (raw[axis].values[1:] > raw[axis].values[:-1]).all()
+            ):
+                raise ValueError(f"Invalid ROMS {axis} grid or units")
+        if raw.depth.attrs.get("positive") != "down" or not np.array_equal(
+            raw.depth, DEPTHS
+        ):
+            raise ValueError("Expected ROMS levels of 0, 10 and 30 m positive down")
+        t = raw.time.values
+        if (
+            raw.time.dims != ("time",)
+            or t.dtype.kind != "M"
+            or t.size < 2
+            or not (t == t.astype("datetime64[s]")).all()
+            or not (np.diff(t) > np.timedelta64(0, "s")).all()
+            or t[-1] - t[0] < np.timedelta64(1, "h")
+        ):
+            raise ValueError(
+                "Need increasing ROMS timestamps spanning at least one hour"
+            )
+
+        # Limit collision checks to the mapped region and bound worker memory.
+        ds = raw[["u", "v"]].sel(lon=slice(-3.04, 10), lat=slice(3.6, 6.8))
+        if min(ds.lon.size, ds.lat.size) < 2:
+            raise ValueError("Select a ROMS subset covering the Gulf of Guinea chart")
+        if ds.time.size * ds.lat.size * ds.lon.size > 1_000_000:
+            raise ValueError("Select a smaller ROMS region or shorter time window")
+        ds.load()
+
+    lon, lat = _release_point(ds)
+    with path.open("rb") as src:
+        digest = hashlib.file_digest(src, "sha256").hexdigest()
+    ds.attrs.update(
+        current_model="roms",
+        current_source="ROMS · local history",
+        sha256=digest,
+        release_lon=float(lon),
+        release_lat=float(lat),
+    )
+    return ds
+
+
+def _release_point(ds):
+    """Require a wet cell through the first interval for a spread release."""
+    wet = np.isfinite(ds.u.values[:, 0]) & np.isfinite(ds.v.values[:, 0])
+    if not wet.any(axis=(1, 2)).all():
+        raise ValueError("Missing ROMS surface currents in the chart area")
+    valid = wet[0] & wet[1]
+    cells = valid[:-1, :-1] & valid[1:, :-1] & valid[:-1, 1:] & valid[1:, 1:]
+    x, y = ds.lon.values, ds.lat.values
+    i, j = np.searchsorted(x, -0.2) - 1, np.searchsorted(y, 5.16) - 1
+    if 0 <= i < len(x) - 1 and 0 <= j < len(y) - 1 and cells[j, i]:
+        return -0.2, 5.16
+    rows, cols = np.nonzero(cells)
+    lon = (x[cols] + x[cols + 1]) / 2
+    lat = (y[rows] + y[rows + 1]) / 2
+    water = ~is_land(lon, lat)
+    if not water.any():
+        raise ValueError("No supported open-water release in the ROMS subset")
+    distance = np.hypot(lon - (x[0] + x[-1]) / 2, lat - (y[0] + y[-1]) / 2)
+    k = np.argmin(np.where(water, distance, np.inf))
+    return lon[k], lat[k]

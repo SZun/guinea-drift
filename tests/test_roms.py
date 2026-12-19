@@ -1,8 +1,10 @@
+import hashlib
+
 import numpy as np
 import pytest
 import xarray as xr
 
-from drift.roms import currents
+from drift.roms import currents, load_replay
 
 
 @pytest.fixture
@@ -106,7 +108,12 @@ def test_cli_regional_curved_grid_to_transport(history, tmp_path):
         map(str, [tmp_path / "history.nc", out, "--grid", tmp_path / "grid.nc"])
     )
     main(args)
-    ds = xr.load_dataset(out)
+    ds = load_replay(out)
+    assert ds.attrs["current_model"] == "roms"
+    assert ds.attrs["current_source"] == "ROMS · local history"
+    assert ds.attrs["sha256"] == hashlib.sha256(out.read_bytes()).hexdigest()
+    assert -0.2 < ds.attrs["release_lon"] < 0.2
+    assert 4.1 < ds.attrs["release_lat"] < 4.5
     assert len(ds.attrs["history_sha256"]) == 64
     assert len(ds.attrs["grid_sha256"]) == 64
     tracks = simulate(
@@ -170,3 +177,72 @@ def test_explicit_incompatible_grid_units_rejected(history, field, units):
     history[field].attrs["units"] = units
     with pytest.raises(ValueError, match=field):
         currents(history)
+
+
+@pytest.fixture
+def converted(history):
+    ds = currents(history)
+    ds.attrs.update(source="ROMS Vtransform=2", history_sha256="a" * 64)
+    return ds
+
+
+def test_replay_clips_to_chart_and_preserves_accra_when_wet(converted, tmp_path):
+    path = tmp_path / "currents.nc"
+    converted = converted.assign_coords(
+        lon=("lon", [-4, -1, 0, 1, 11], converted.lon.attrs),
+        lat=("lat", [3, 4, 5, 6, 7], converted.lat.attrs),
+    )
+    converted.to_netcdf(path, engine="scipy")
+    ds = load_replay(path)
+    np.testing.assert_array_equal(ds.lon, [-1, 0, 1])
+    np.testing.assert_array_equal(ds.lat, [4, 5, 6])
+    assert ds.attrs["release_lon"] == -0.2
+    assert ds.attrs["release_lat"] == 5.16
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        "history",
+        "digest",
+        "speed",
+        "depth",
+        "time",
+        "bounds",
+        "latitude",
+        "dry",
+        "land",
+        "shape",
+        "isolated",
+    ],
+)
+def test_replay_rejects_unusable_currents(converted, tmp_path, invalid):
+    ds = converted
+    if invalid == "history":
+        ds.attrs.clear()
+    elif invalid == "digest":
+        ds.attrs["history_sha256"] = "x" * 64
+    elif invalid == "speed":
+        ds.u.attrs["units"] = "cm/s"
+    elif invalid == "depth":
+        ds.depth.attrs["positive"] = "up"
+    elif invalid == "time":
+        ds = ds.assign_coords(
+            time=ds.time.values[0] + np.arange(2) * np.timedelta64(59, "m")
+        )
+    elif invalid == "bounds":
+        ds = ds.assign_coords(lon=("lon", ds.lon.values - 50, ds.lon.attrs))
+    elif invalid == "latitude":
+        ds = ds.isel(lat=slice(None, None, -1))
+    elif invalid == "dry":
+        ds.v.values[-1, 0] = np.nan
+    elif invalid == "isolated":
+        ds.u.values[:, 0, ::2] = np.nan
+    elif invalid == "land":
+        ds = ds.assign_coords(lat=("lat", ds.lat.values + 2.1, ds.lat.attrs))
+    elif invalid == "shape":
+        ds["v"] = ds.v.transpose("time", "depth", "lon", "lat")
+    path = tmp_path / "invalid.nc"
+    ds.to_netcdf(path, engine="scipy")
+    with pytest.raises(ValueError):
+        load_replay(path)

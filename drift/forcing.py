@@ -1,4 +1,4 @@
-"""HYCOM historical current cache. Network access is confined to prepare."""
+"""Historical current caches. Network access is confined to prepare."""
 
 import hashlib
 import json
@@ -123,12 +123,19 @@ def _save(ds: xr.Dataset, target: Path, grid, queries) -> Path:
     return target
 
 
-def load(path: Path) -> xr.Dataset:
+def load(path: Path, *, model: str = "hycom") -> xr.Dataset:
     manifest = json.loads(path.with_suffix(".json").read_text())
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if manifest["sha256"] != digest:
-        raise ValueError("HYCOM checksum mismatch")
+        raise ValueError(f"{model.upper()} checksum mismatch")
     ds = xr.load_dataset(path)
+    products = {"copernicus": "GLOBAL_MULTIYEAR_PHY_001_030", "rutgers": "COESSING-004"}
+    if ds.attrs.get("current_model", "hycom") != model or (
+        model in products and manifest.get("product") != products[model]
+    ):
+        raise ValueError("Historical current source mismatch")
+    if "attribution" in manifest:
+        ds.attrs["attribution"] = manifest["attribution"]
     ds.attrs["sha256"] = digest
     return ds
 
